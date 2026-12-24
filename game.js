@@ -1,6 +1,6 @@
 // Crimpossible: screens, rounds and saved progress. The rules live in engine.js, the pictures in art.js.
 'use strict';
-const VERSION = '1.0.0', KEY = 'crimpossible.v1', B = BANK, N = 7;
+const VERSION = '1.1.0', KEY = 'crimpossible.v1', B = BANK, N = 7;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], app = $('#app');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const plural = (n, w, ws) => `${n.toLocaleString('en-GB')} ${n === 1 ? w : ws || w + 's'}`;
@@ -77,8 +77,8 @@ async function submit(text, final) {
   if (j.empty) return final ? land(0, null, '') : tell('Type an answer first.');
   if (j.multi) return final ? land(0, null, text) : tell('One hold at a time. Give a single answer.');
   const k = keyStem(words(text));
-  if (r.rej.some(x => x[1] === k)) return final ? land(0, null, text) : retry(`You’ve already tried “${text}”.`);
-  const no = msg => { r.rej.push([text, k]); save(); if (final) return land(0, null, text); sfx.no(); retry(msg); };
+  const had = r.rej.find(x => x[1] === k); if (had) return final ? land(0, null, text, 0, had[2]) : retry(had[2] ? had[2] + ' Try another.' : `You’ve already tried “${text}”.`);
+  const no = (msg, why) => { r.rej.push(why ? [text, k, why] : [text, k]); save(); if (final) return land(0, null, text); sfx.no(); retry(msg); };
   if (j.out) return no(`“${text}” doesn’t count here. Try another hold.`);
   if (/!/.test(p.f)) return no(`“${text}” isn’t on this list, and the list is complete. Try another.`);
   if (!API) return no(`“${text}” isn’t on our list. Try another hold.`);
@@ -92,7 +92,7 @@ async function submit(text, final) {
   if (v && v.v === 'new') return land(3, text.charAt(0).toUpperCase() + text.slice(1), text, 1);
   if (v && v.v === 'wrong') return no(`“${text}” spins. It doesn’t fit the prompt, so try another.`);
   const why = v && v.v === 'limit' ? `The checker has reached its limit for ${r.m === 'daily' ? 'today' : 'practice today'}, so “${text}” couldn’t be tested.` : `“${text}” isn’t on our list, and we couldn’t reach the checker.`;
-  if (final) return land(0, null, text, 0, why); no(why + ' Try another.');
+  if (final) return land(0, null, text, 0, why); no(why + ' Try another.', why);
 }
 const retry = msg => { tell(msg); const i = $('#guess'); if (i) { i.value = ''; draftSet(''); i.focus(); } };
 function land(t, name, typed, ai, why) {
@@ -273,7 +273,7 @@ const screens = {
       const g = $('#guess'); g.value = draftGet(); g.focus({ preventScroll: true }); if (r.i === 0 || !r.spoke || r.spoke !== r.i + 1) { r.spoke = r.i + 1; say(p.q); }
       if (r.secs) { lastSec = -1; tick(); timer = setInterval(tick, 200); }
     } else {
-      const nm = x.t ? esc(x.n) : 'Slipped!', mean = meaning(x.n), same = x.n && keyExact(words(x.g)) === keyExact(words(x.n)), best = p.a.filter(a => a[1] > 3 && a[0] !== x.n && meaning(a[0]))[(r.i + p.id) % 5];
+      const nm = x.t ? esc(x.n) : x.u ? 'Not checked' : 'Slipped!', mean = meaning(x.n), same = x.n && keyExact(words(x.g)) === keyExact(words(x.n)), best = p.a.filter(a => a[1] > 3 && a[0] !== x.n && meaning(a[0]))[(r.i + p.id) % 5];
       const said = x.t ? (x.ai ? '<p>That wasn’t on our list, so the AI checker tested it. It holds.</p>' : same ? '' : `<p>You said “${esc(x.g)}”.</p>`) : `<p>${x.u ? esc(x.u) : x.g ? `You ended on “${esc(x.g)}”.` : 'You let go of that one.'}</p>`, about = mean ? `<p class="mean">${mean}</p>` : '', head = `<header class="bar"><h1 tabindex="-1">${what} ${r.i + 1} of ${n}</h1><b class="secs">${scoreOf(r)} pts</b></header>`, name = `<h2>${nm}</h2><p class="tl" style="color:${TIERS[x.t].dark}">${tierLine(x)}</p>${said}`;
       app.innerHTML = `<div class="play reveal">${!flat() ? `<div class="first">${head}<div class="card got t${x.t}${landing && gym && !calm() ? ' wait' : ''}">${name}</div><div class="gap" id="gap"></div></div>` : `${head}
         <p class="tape small">${esc(p.q)}</p>
@@ -296,7 +296,7 @@ const screens = {
       <div class="btns">${btn('Share result', 'share', 'big')}${btn('Save picture', 'picture', 'big alt')}</div></div>
       ${got && last.fresh ? rewards(got) : ''}
       ${rec.m === 'daily' && API ? boardJoin(day) : ''}
-      <div class="card"><h2>Move by move</h2><ol class="moves">${rec.res.map((x, i) => `<li>${holdIcon(x.t, 40)}<div><p>${esc(x.q)}</p><b>${x.t ? esc(x.n) : x.g ? `“${esc(x.g)}” didn’t hold` : 'No answer'}</b> <span style="color:${TIERS[x.t].dark}">${tierLine(x)}</span>${promptOf(B, x.id) ? `<details><summary>What else was up there</summary>${othersHtml(promptOf(B, x.id), x.n)}</details>` : ''}</div></li>`).join('')}</ol></div>
+      <div class="card"><h2>Move by move</h2><ol class="moves">${rec.res.map((x, i) => `<li>${holdIcon(x.t, 40)}<div><p>${esc(x.q)}</p><b>${x.t ? esc(x.n) : x.g ? `“${esc(x.g)}” ${x.u ? 'couldn’t be checked' : 'didn’t hold'}` : 'No answer'}</b> <span style="color:${TIERS[x.t].dark}">${tierLine(x)}</span>${promptOf(B, x.id) ? `<details><summary>What else was up there</summary>${othersHtml(promptOf(B, x.id), x.n)}</details>` : ''}</div></li>`).join('')}</ol></div>
       <div class="card"><h2>${rec.m === 'daily' ? `Next route in <span class="cd">${countdown()}</span>` : 'Keep climbing'}</h2><div class="btns">${misses ? btn(`Work the ${plural(misses, 'move')} that beat you`, 'work', 'small') : ''}${rec.m === 'boulder' ? btn('Another session', 'go:practice', 'small') : btn('Go bouldering', 'go:practice', 'small')}${btn('Home', 'go:home', 'small alt')}</div></div></div></div>`;
     topped = last.fresh; if (flat() && last.fresh && !calm()) animate($('.route'), R, tiers, 1.05, 390, h, -1, n - 1);
     if (last.fresh) say(`${title} finished. Grade ${recGrade(rec)}, ${plural(rec.score, 'point')}.`); last.fresh = false;
@@ -337,7 +337,7 @@ const screens = {
   },
   board(d) {
     if (!API) return go('home', null, true); d = d || today(); const t = today();
-    app.innerHTML = `${bar('Leaderboard')}<div class="card"><div class="chips tabs">${[[t, 'Today'], [addDays(t, -1), 'Yesterday']].filter(x => routeNo(x[0]) > 0).map(([k, n]) => btn(n, 'board:' + k, k === d ? 'on' : '', `aria-pressed="${k === d}"`)).join('')}</div><h2>Route ${routeNo(d)}</h2><div id="bd"><p>Loading…</p></div></div>${d === t ? boardJoin(d) : ''}<p class="hint wide">Only you choose whether to join. Names are checked, scores are worked out again by our server, and nobody can see anything else about you.</p>`;
+    app.innerHTML = `${bar('Leaderboard')}<div class="card"><div class="chips tabs">${[[t, 'Today'], [addDays(t, -1), 'Yesterday']].filter(x => routeNo(x[0]) > 0).map(([k, n]) => btn(n, 'board:' + k, k === d ? 'on' : '', `aria-pressed="${k === d}"`)).join('')}</div><h2>Route ${routeNo(d)}</h2><div id="bd"><p>Loading…</p></div></div>${d === t ? boardJoin(d) : ''}<p class="hint wide">Only you choose whether to join. Names are checked and scores are worked out again by our server. Others on the board can compare answers with you, but see nothing else about you.</p>`;
     loadBoard(d);
   },
   guide() {
@@ -399,7 +399,7 @@ function week() {
 const weekList = W => `<ul class="wk"><li><b>${W.n}</b> of 7 routes climbed</li><li><b>${W.pts.toLocaleString('en-GB')}</b> points</li><li><b>${W.best}</b> hardest route</li><li><b>${W.tiers[5]}</b> ${W.tiers[5] === 1 ? 'mono' : 'monos'} and <b>${W.tiers[4]}</b> ${W.tiers[4] === 1 ? 'crimp' : 'crimps'}</li>${W.top ? `<li>Best hold: <b>${esc(W.top.n)}</b></li>` : ''}</ul>`;
 
 // ---- leaderboard ----
-const boardJoin = d => { const r = S.days[d]; if (S.lb && S.lb.on) return `<div class="card"><div class="mini-board" id="mb"><p>You’re on the leaderboard as <b>${esc(S.lb.name)}</b>.</p></div>${cur.s === 'board' ? '' : btn('See the leaderboard', 'go:board', 'small')}</div>`; return `<div class="card"><h2>Put it on the board</h2>${r && !r.late ? `<p>Pick a name, or leave it blank and we’ll give you one. Please don’t use your real name.</p><form id="jf" class="inline"><label class="sr" for="nm">Leaderboard name</label><input id="nm" maxlength="18" autocomplete="off" placeholder="Like Crimpy Gecko"><button class="small">Join</button></form><p id="jm" role="status"></p>` : `<p>Finish today’s route first, then you can add your score.</p>${btn('Climb today’s route', 'daily', 'small')}`}</div>`; };
+const boardJoin = d => { const r = S.days[d]; if (S.lb && S.lb.on) return `<div class="card"><div class="mini-board" id="mb"><p>You’re on the leaderboard as <b>${esc(S.lb.name)}</b>.</p></div>${cur.s === 'board' ? '' : btn('See the leaderboard', 'go:board', 'small')}</div>`; if (d !== today()) return ''; return `<div class="card"><h2>Put it on the board</h2>${r && !r.late ? `<p>Pick a name, or leave it blank and we’ll give you one. Please don’t use your real name.</p><form id="jf" class="inline" data-d="${d}"><label class="sr" for="nm">Leaderboard name</label><input id="nm" maxlength="18" autocomplete="off" placeholder="Like Crimpy Gecko"><button class="small">Join</button></form><p id="jm" role="status"></p>` : `<p>Finish today’s route first, then you can add your score.</p>${btn('Climb today’s route', 'daily', 'small')}`}</div>`; };
 async function join(d, name) {
   const r = S.days[d]; if (!r || r.late) return null;
   if (!S.lb) S.lb = { key: uuid(), name: '', on: 0 };
@@ -535,7 +535,7 @@ document.addEventListener('submit', e => {
   e.preventDefault(); const f = e.target;
   if (f.id === 'f') submit($('#guess').value, false);
   if (f.id === 'pf') { const v = new FormData(f), t = v.getAll('t'), n = +v.get('n'), secs = +v.get('s'); S.seen.pr = { t, n, secs }; const ids = boulderIds(t, n); start('boulder', { ids, secs }); }
-  if (f.id === 'jf') { const b = $('button', f); b.disabled = true; join(today(), $('#nm').value.trim()).then(v => { b.disabled = false; if (v && v.name) { toast(`You’re on the board as ${v.name}.`); render(); } else $('#jm').textContent = v && v.e ? v.e : 'The leaderboard isn’t answering. Try again in a minute.'; }); }
+  if (f.id === 'jf') { const b = $('button', f); b.disabled = true; join(f.dataset.d, $('#nm').value.trim()).then(v => { b.disabled = false; if (v && v.name) { toast(`You’re on the board as ${v.name}.`); render(); } else $('#jm').textContent = v && v.e ? v.e : 'The leaderboard isn’t answering. Try again in a minute.'; }); }
 });
 document.addEventListener('input', e => { if (e.target.id === 'guess') draftSet(e.target.value); });
 document.addEventListener('change', e => {

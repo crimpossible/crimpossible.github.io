@@ -1,8 +1,10 @@
 # Putting Crimpossible live: Noah's steps
 
+**Done on 24 December 2026:** every step marked ✅. The game is at https://crimpossible.github.io/ and its Worker is at https://crimpossible.giffen-game.workers.dev. The one thing left to confirm is the spending limit (step 3, number 5).
+
 The game works without steps 2 to 5; they switch on the AI checker, leaderboard and stats. Ask Claude to do anything marked **Claude**. Never paste a key into a chat.
 
-## 1. Give the game its own address
+## 1. Give the game its own address ✅
 
 It shouldn't sit inside giffen-game.github.io, because two games on one address share offline storage and could get in each other's way.
 
@@ -13,12 +15,12 @@ It shouldn't sit inside giffen-game.github.io, because two games on one address 
 5. In that repository: Settings, then Pages. Under "Branch" choose `main` and `/ (root)`, then Save.
 6. After a few minutes the page shows the game's address. Copy it.
 
-## 2. Make the database
+## 2. Make the database ✅
 
 1. In the Cloudflare dashboard, open **Storage & databases**, then **D1 SQL database**, then **Create**.
 2. Name it `crimpossible` and create it. You don't need to add anything to it.
 
-## 3. Make the Worker
+## 3. Make the Worker ✅ (numbers 1 to 4)
 
 1. Open **Workers & Pages**, then **Create**, then start from the "Hello World" Worker. Name it `crimpossible` and deploy it.
 2. Press **Edit code**. Delete everything there, paste in the whole of `worker/worker.js`, and press **Deploy**.
@@ -28,13 +30,13 @@ It shouldn't sit inside giffen-game.github.io, because two games on one address 
    - `DAILY_CAP` (Text): `600`. This is the most AI checks in a day.
    - `ANTHROPIC_API_KEY` (type **Secret**): a new key from the Anthropic Console, made just for this game
    - `ADMIN_KEY` (type **Secret**): a long password you make up, at least 12 characters. It opens your stats page.
-5. Set a monthly spending limit in the Anthropic Console too.
+5. **To confirm:** set a monthly spending limit in the Anthropic Console too.
 
-## 4. Check it
+## 4. Check it ✅
 
 Open the Worker's address in your browser. It should say `"ok":1` and show `true` four times. A `false` names the thing that's missing.
 
-## 5. Connect the game
+## 5. Connect the game ✅
 
 Tell **Claude** the Worker's address (it isn't secret). Claude puts it in `config.js`, sets launch day, and sends you a last preview.
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0 (24 December 2026)
+
+- The AI answer checker, leaderboard and player counts are on. The game now talks to the Crimpossible Worker.
+- An answer the checker couldn't test is never shown as wrong: it says "Not checked", and the results page says it couldn't be checked.
+- The "Put it on the board" form only shows for today's route.
+- The privacy page says exactly what's sent, what's kept and where it runs.
+- The tests never use the real Worker.
+
 ## 1.0.0 (launched 24 December 2026)
 
 - First version: the Daily (seven prompts), Bouldering, Projects, Archive, Logbook with trophies and weekly summary, Locker, leaderboard, owner's stats page, AI answer checker, offline play.
