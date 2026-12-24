@@ -14,7 +14,7 @@ export function makeScene(cv, look, on = {}) {
   sd = 7; const gl = new T.WebGLRenderer({ canvas: cv, antialias: true }), full = Math.min(devicePixelRatio || 1, 2); let dpr = full; gl.setPixelRatio(dpr); gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFShadowMap;
   const sc = new T.Scene(), cam = new T.PerspectiveCamera(33, 1, .5, 60); sc.background = new T.Color(HALL); sc.fog = new T.Fog(HALL, 17, 44);
   // ---------- the print: flat colour, with ink dots that grow where the light falls away
-  const uDot = { value: 4.6 * dpr }, mats = [];
+  const uDot = { value: 4.6 * dpr };
   function mat(color, o = {}) {
     const { map, ...x } = o, m = new T.MeshLambertMaterial({ color, ...(map && { map }), ...x }); m.onBeforeCompile = s => {
       s.uniforms.uDot = uDot; s.fragmentShader = 'uniform float uDot;\n' + s.fragmentShader.replace('#include <opaque_fragment>', `
@@ -23,9 +23,9 @@ export function makeScene(cv, look, on = {}) {
         float ink = clamp((.86 - lum) * 1.25, 0., .74); float k = smoothstep(ink + .07, ink - .07, d);
         vec3 sh = diffuseColor.rgb * vec3(.42, .36, .62); outgoingLight = mix(diffuseColor.rgb, sh, k) + totalEmissiveRadiance;
         #include <opaque_fragment>`);
-    }; mats.push(m); return m;
+    }; return m;
   }
-  const lines = {}; function line(w, map) { if (!map && lines[w]) return lines[w]; const m = new T.MeshBasicMaterial({ color: map ? 0xffffff : INK, side: T.BackSide, ...(map && { map, alphaTest: .5 }) }); m.onBeforeCompile = s => { s.uniforms.uW = { value: w }; s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position + normalize(normal) * uW;').replace('void main', 'uniform float uW;\nvoid main'); if (map) s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight = vec3(.0116, .0065, .0513);\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => 'line' + !!map; if (!map) lines[w] = m; mats.push(m); return m; }
+  const lines = {}; function line(w, map) { if (!map && lines[w]) return lines[w]; const m = new T.MeshBasicMaterial({ color: map ? 0xffffff : INK, side: T.BackSide, ...(map && { map, alphaTest: .5 }) }); m.onBeforeCompile = s => { s.uniforms.uW = { value: w }; s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position + normalize(normal) * uW;').replace('void main', 'uniform float uW;\nvoid main'); if (map) s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight = vec3(.0116, .0065, .0513);\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => 'line' + !!map; if (!map) lines[w] = m; return m; }
   const kit = { mat, line };
   const mesh = (geo, m, p, par = sc, o = {}) => { const x = new T.Mesh(geo, m); if (p) x.position.set(...p); x.castShadow = o.cast !== false; x.receiveShadow = true; if (o.line !== false) x.add(new T.Mesh(geo, line(.02))); par.add(x); return x; };
   const ball = (r, d = 20) => new T.SphereGeometry(r, d, Math.round(d * .75)), box = (a, b, c) => new T.BoxGeometry(a, b, c), pill = (r, l) => new T.CapsuleGeometry(r, l, 5, 12);
@@ -140,6 +140,6 @@ export function makeScene(cv, look, on = {}) {
     softer() { if (dpr <= 1) return false; quality(Math.max(1, dpr * .72)); return true; },
     // one picture at a set size, drawn straight on to another canvas
     snap(ctx, w, h, v, g) { const was = [W, Hh, view, gap, dpr, dress]; quality(1); uDot.value = h / 180; posing = true; dress = v === 'dress'; view = v; gap = g; size(w, h); while (more()); figure(); draw(0); ctx.drawImage(cv, 0, 0, w, h); [, , view, gap, , dress] = was; posing = false; quality(was[4]); W = 0; size(was[0], was[1]); if (was[0]) still(); },
-    info: () => ({ ...gl.info.render, ...gl.info.memory }), dispose() { gl.dispose(); gl.forceContextLoss(); } };
+    info: () => ({ ...gl.info.render, ...gl.info.memory }), dispose() { me.dispose(); gl.dispose(); gl.forceContextLoss(); } };
   api.wear(look); return api;
 }

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.1
+
+- The locker no longer uses more and more memory as you try outfits on (about 10 MB a tap before, now nothing), which very likely caused the climber to vanish and the page to freeze.
+- Tapping quickly in the locker changes the words at once and only draws the latest outfit.
+- If a phone takes the 3D picture away while the locker is open, it comes back in the outfit being tried on. Before, it could come back broken. If it can't come back, the flat climber steps in.
+- The results page only says a move "beat you" if it did. Jugs get their own button, "Find something rarer".
+- An email address for bugs, missing answers and feedback, on the home screen, How to play, Privacy and Settings.
+
 ## 1.2.0 (24 December 2026)
 
 - Four new pages: types of climbing holds (with pictures from the game's own wall), an A to Z of climbing terms, climbing grades explained with conversion tables, and a 20-question climbing quiz. Each links to the others and to today's route.

@@ -1,6 +1,6 @@
 // Crimpossible: screens, rounds and saved progress. The rules live in engine.js, the pictures in art.js.
 'use strict';
-const VERSION = '1.2.0', KEY = 'crimpossible.v1', B = BANK, N = 7;
+const VERSION = '1.2.1', KEY = 'crimpossible.v1', B = BANK, N = 7;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], app = $('#app');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const plural = (n, w, ws) => `${n.toLocaleString('en-GB')} ${n === 1 ? w : ws || w + 's'}`;
@@ -178,14 +178,18 @@ function loadGym() {
   if (gym) return; if (!can3d()) { gym = false; toast('This browser can’t show the 3D gym.'); return; } gym = undefined;
   if (window.GYM) return showGym(); const s = document.createElement('script'); s.src = 'gym.js'; s.onload = showGym; s.onerror = () => { gym = false; render(); }; document.head.append(s);
 }
-function dropGym() { const g = gym, c = cv; gym = false; cv = null; worn = ''; if (c) { c.remove(); try { g && g.dispose(); } catch (e) {} } }
+function dropGym() { const g = gym, c = cv; gym = false; cv = null; worn = ''; if (c) { c.remove(); try { g ? g.dispose() : c.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext(); } catch (e) {} } }
+// the 3D picture broke or was taken away: draw it again, but don't fight over it. After that it's the flat drawings.
+function lostGym() { dropGym(); if (++lost < 4) { gym = undefined; setTimeout(showGym, 300); } else render(); }
 function makeGym() {
   cv = document.createElement('canvas'); cv.id = 'gym'; cv.setAttribute('aria-hidden', 'true'); document.body.prepend(cv); const mine = cv;
-  try { gym = GYM.makeScene(cv, S.look, { chalk: () => sfx.chalk() }); worn = JSON.stringify(S.look); if (calm()) while (gym.more()); } catch (e) { dropGym(); render(); return; }
-  // a phone can take the picture away while the game is in the background: draw it again, but don't fight over it
-  mine.addEventListener('webglcontextlost', () => { if (cv !== mine) return; dropGym(); if (++lost < 4) { gym = undefined; setTimeout(showGym, 300); } else render(); });
+  try { gym = GYM.makeScene(cv, S.look, { chalk: () => sfx.chalk() }); worn = JSON.stringify(S.look); if (cur.s === 'locker') gym.load(N, [1, 3, 2], 3); if (calm()) while (gym.more()); } // the locker never loads a route itself, and drawing without one fails
+  catch (e) { dropGym(); render(); return; }
+  mine.addEventListener('webglcontextlost', () => { if (cv === mine) lostGym(); }); // a phone can do this while the game is in the background, or when it runs short of memory
 }
-const dressGym = () => { const l = cur.s === 'locker' && trying ? trying : S.look, k = JSON.stringify(l); if (k !== worn) { gym.wear(l); worn = k; } if (!moving()) gym.still(); };
+const dressGym = () => { const l = cur.s === 'locker' && trying ? trying : S.look, k = JSON.stringify(l); try { if (k !== worn) { gym.wear(l); worn = k; } if (!moving()) gym.still(); } catch (e) { lostGym(); } };
+// Dressing the climber is slow, so the new words show first, and fast tapping only ever draws the latest outfit.
+let dressing = false; const dressSoon = () => { if (dressing) return; dressing = true; requestAnimationFrame(() => setTimeout(() => { dressing = false; if (gym) dressGym(); })); };
 // the part of the picture this screen leaves clear, then whatever sits on top of it
 function place() {
   const g = $('#gap'); if (!g) return; const a = g.getBoundingClientRect();
@@ -257,7 +261,7 @@ const screens = {
       ${targetCard()}
       <nav class="tiles" aria-label="More climbing">${[['practice', 'Bouldering', 'Pick topics, climb with or without a clock', 1], ['projects', 'Projects', 'Go back to the moves that beat you', 4], ['archive', 'Archive', 'Climb any route you missed', 3], ...(API ? [['board', 'Leaderboard', 'Today’s highest scores', 5]] : []), ['log', 'Logbook', 'Your grades, stats and trophies', 2], ['locker', 'Locker', 'Dress your climber', 1]].map(([s, n, t, k], i) => btn(`${holdIcon(k, 44)}<span><b>${n}</b><small>${t}</small></span>`, 'go:' + s, 'tile t' + i)).join('')}</nav>
       ${floorArt()}
-      <footer><p>Crimpossible is free, with no sign-up. Hold sizes are our own estimate of how rare an answer is, not live player data.</p><p><a href="climbing-holds/">Types of climbing holds</a> <a href="climbing-terms/">Climbing terms</a> <a href="climbing-grades/">Climbing grades</a> <a href="climbing-quiz/">Climbing quiz</a></p><p><a href="how-to-play.html">How to play</a> <a href="privacy.html">Privacy</a></p></footer></section>`;
+      <footer><p>Crimpossible is free, with no sign-up. Hold sizes are our own estimate of how rare an answer is, not live player data.</p><p><a href="climbing-holds/">Types of climbing holds</a> <a href="climbing-terms/">Climbing terms</a> <a href="climbing-grades/">Climbing grades</a> <a href="climbing-quiz/">Climbing quiz</a></p><p><a href="how-to-play.html">How to play</a> <a href="privacy.html">Privacy</a></p><p>Found a bug, or a right answer we missed? ${mail}</p></footer></section>`;
     idle(!rec || !flat());
   },
   play() {
@@ -288,7 +292,7 @@ const screens = {
   },
   result() {
     if (!last) return go('home', null, true); const { rec, got } = last, day = rec.day, tiers = rec.res.map(x => x.t), n = tiers.length, st = streak(), h = Math.max(360, n * 74 + 40);
-    const title = rec.m === 'boulder' ? 'Bouldering session' : rec.m === 'project' ? 'Project session' : `Route ${rec.n}`, misses = rec.res.filter(x => x.t < 2).length, vs = beat && beat.n === rec.n && rec.m === 'daily' ? rec.score - beat.s : null;
+    const title = rec.m === 'boulder' ? 'Bouldering session' : rec.m === 'project' ? 'Project session' : `Route ${rec.n}`, misses = again(rec, 0).length, jugs = again(rec, 1).length, vs = beat && beat.n === rec.n && rec.m === 'daily' ? rec.score - beat.s : null;
     const label = `Your route, bottom to top: ${rec.res.map(x => TIERS[x.t].n.toLowerCase()).join(', ')}.`, R = !flat() ? { svg: `<div class="gap" id="gap" role="img" aria-label="${label}"></div>` } : routeSvg({ w: 390, h, tiers, seed: rec.n || 3, s: 1.05, climberAt: calm() || !last.fresh ? n - 1 : -1, look: S.look, bg: false, top: 70, bottom: 60, cls: 'route', label });
     app.innerHTML = `${bar(title)}<div class="cols"><div class="col"><div class="wallroute">${R.svg}</div></div><div class="col">
       <div class="card sum"><b class="grade">${recGrade(rec)}</b><p class="pts">${plural(rec.score, 'point')}</p><p>${rec.m === 'daily' || rec.m === 'archive' ? `${rec.late || rec.m === 'archive' ? 'Climbed from the Archive.' : ''}` : ''} ${got && got.pb ? '<b>Your hardest route yet.</b>' : ''} ${rec.m === 'daily' && st.now > 1 ? `${st.now}-day streak.` : ''}</p>
@@ -297,7 +301,7 @@ const screens = {
       ${got && last.fresh ? rewards(got) : ''}
       ${rec.m === 'daily' && API ? boardJoin(day) : ''}
       <div class="card"><h2>Move by move</h2><ol class="moves">${rec.res.map((x, i) => `<li>${holdIcon(x.t, 40)}<div><p>${esc(x.q)}</p><b>${x.t ? esc(x.n) : x.g ? `“${esc(x.g)}” ${x.u ? 'couldn’t be checked' : 'didn’t hold'}` : 'No answer'}</b> <span style="color:${TIERS[x.t].dark}">${tierLine(x)}</span>${promptOf(B, x.id) ? `<details><summary>What else was up there</summary>${othersHtml(promptOf(B, x.id), x.n)}</details>` : ''}</div></li>`).join('')}</ol></div>
-      <div class="card"><h2>${rec.m === 'daily' ? `Next route in <span class="cd">${countdown()}</span>` : 'Keep climbing'}</h2><div class="btns">${misses ? btn(`Work the ${plural(misses, 'move')} that beat you`, 'work', 'small') : ''}${rec.m === 'boulder' ? btn('Another session', 'go:practice', 'small') : btn('Go bouldering', 'go:practice', 'small')}${btn('Home', 'go:home', 'small alt')}</div></div></div></div>`;
+      <div class="card"><h2>${rec.m === 'daily' ? `Next route in <span class="cd">${countdown()}</span>` : 'Keep climbing'}</h2><div class="btns">${misses ? btn(`Work the ${plural(misses, 'move')} that beat you`, 'work:0', 'small') : ''}${jugs ? btn('Find something rarer', 'work:1', 'small') : ''}${rec.m === 'boulder' ? btn('Another session', 'go:practice', 'small') : btn('Go bouldering', 'go:practice', 'small')}${btn('Home', 'go:home', 'small alt')}</div></div></div></div>`;
     topped = last.fresh; if (flat() && last.fresh && !calm()) animate($('.route'), R, tiers, 1.05, 390, h, -1, n - 1);
     if (last.fresh) say(`${title} finished. Grade ${recGrade(rec)}, ${plural(rec.score, 'point')}.`); last.fresh = false;
     if (rec.m === 'daily' && API) loadBoard(day);
@@ -344,7 +348,8 @@ const screens = {
     app.innerHTML = `${bar('How to play')}<div class="card"><h2>Find the hold nobody else grabs</h2><p>Each day brings a new route: seven climbing prompts, 25 seconds each. Any right answer gets you a hold. The one everyone says is a big easy jug. The one hardly anyone thinks of is a one-finger mono, and it’s worth ten times as much.</p>${tierTable()}<p>Wrong answers cost nothing but time, so keep trying until the clock runs out. Miss a move and you score nothing for it.</p></div>
       <div class="card"><h2>Grades</h2><p>Your score, as a share of the most you could have scored, becomes a climbing grade. Routes run from 3 to 9c, like real sport climbs. Bouldering sessions run from VB to V17.</p><p class="hint">Hold sizes are our own estimate of how rare an answer is. They aren’t live player data.</p></div>
       <div class="card"><h2>Answers that aren’t on our list</h2><p>${plural(Math.floor(B.prompts.reduce((n, p) => n + p.a.length, 0) / 100) * 100, 'answer')} are built in, and spelling slips are fine. If yours isn’t there, an AI checker tests it while the clock is stopped. A right answer that’s new to us counts as a sloper.${API ? '' : ' The checker isn’t switched on yet.'}</p><p>Only the prompt and what you typed are sent. Don’t type anything personal. <a href="privacy.html">Privacy</a></p></div>
-      <div class="card"><h2>Streaks and rest days</h2><p>Climb the Daily every day to build a streak. Climbers need rest, so one missed day in any seven won’t break it. A new route goes up at midnight, London time.</p></div>${btn('Back to the wall', 'go:home', 'big')}`;
+      <div class="card"><h2>Streaks and rest days</h2><p>Climb the Daily every day to build a streak. Climbers need rest, so one missed day in any seven won’t break it. A new route goes up at midnight, London time.</p></div>
+      <div class="card"><h2>Get in touch</h2><p>Found a bug, think we’re missing an answer, or just have something to say? Email ${mail}.</p></div>${btn('Back to the wall', 'go:home', 'big')}`;
   },
   settings() {
     const tog = (k, t, h) => `<label class="tog"><span><b>${t}</b><small>${h}</small></span><input type="checkbox" role="switch" data-set="${k}" ${S.set[k] ? 'checked' : ''}><i aria-hidden="true"></i></label>`;
@@ -352,16 +357,20 @@ const screens = {
       ${S.lb ? `<div class="card"><h2>Leaderboard name</h2><p>You’re climbing as <b>${esc(S.lb.name)}</b>.</p>${btn('Change name', 'rename', 'small')}${btn('Leave the leaderboard', 'unjoin', 'small alt')}</div>` : ''}
       <div class="card"><h2>Your progress</h2><p>Everything is saved in this browser only. Save a copy if you’re changing phone or clearing your browser.</p><div class="btns">${btn('Save a copy', 'backup', 'small')}<label class="btn small alt">Load a copy<input type="file" id="restore" accept="application/json,.json" class="sr"></label></div></div>
       <div class="card"><h2>Keep it handy</h2><p>${installEvt ? 'Put Crimpossible on your home screen. It works without a signal too.' : 'Use your browser’s “Add to Home Screen” to keep Crimpossible as an app. It works without a signal too.'}</p>${installEvt ? btn('Install', 'install', 'small') : ''}</div>
+      <div class="card"><h2>Get in touch</h2><p>Found a bug, think we’re missing an answer, or just have something to say? Email ${mail}.</p></div>
       <div class="card"><h2>Start again</h2><p>Deletes your logbook, streak, chalk and kit from this browser. There’s no undo.</p>${btn('Delete everything', 'wipe', 'small danger')}</div><p class="hint wide">Version ${VERSION}. <a href="privacy.html">Privacy</a></p>`;
   },
 };
 
 // ---------------- pieces of screens ----------------
+const mail = '<a href="mailto:crimpossible.game@gmail.com">crimpossible.game@gmail.com</a>';
 const tierTable = () => `<table class="tiers"><caption class="sr">Hold types and points</caption><tbody>${[1, 2, 3, 4, 5].map(t => `<tr><td>${holdIcon(t, 46)}</td><th scope="row">${TIERS[t].n}<small>${TIERS[t].d}</small></th><td class="pt">${TIERS[t].p}</td></tr>`).join('')}</tbody></table>`;
 function othersHtml(p, mine) {
   return `<ul class="oth">${[5, 4, 3, 2, 1].map(t => { const l = p.a.filter(a => a[1] === t && a[0] !== mine).map(a => a[0]); if (!l.length) return ''; const k = (p.id * 7 + routeNo(today())) % l.length, s = [...l.slice(k), ...l.slice(0, k)].slice(0, 3); return `<li>${holdIcon(t, 30)}<span><b style="color:${TIERS[t].dark}">${TIERS[t].n}</b> ${s.map(esc).join(', ')}</span></li>`; }).join('')}</ul>`;
 }
 const fullList = p => [5, 4, 3, 2, 1].map(t => { const l = p.a.filter(a => a[1] === t); return l.length ? `<p><b style="color:${TIERS[t].dark}">${TIERS[t].n}s:</b> ${l.map(a => esc(a[0])).join(', ')}.</p>` : ''; }).join('');
+// moves of a finished climb worth another go. 0: the ones that beat you (not ones we couldn't check). 1: the ones that only gave a jug.
+const again = (r, t) => r.res.filter(x => x.t === t && !x.u && promptOf(B, x.id)).map(x => x.id);
 const targetCard = () => { const d = today(); if (!daily(d)) return ''; const done = S.tg.d === d ? S.tg.done : []; return `<div class="card tg"><h2>Today’s targets</h2><ul>${targets(d).map(t => `<li class="${done.includes(t[0]) ? 'on' : ''}"><i aria-hidden="true"></i>${t[1]}<span class="sr">${done.includes(t[0]) ? ', done' : ', not done'}</span></li>`).join('')}</ul><p class="hint">Any climb counts. Each one earns 50 chalk.</p></div>`; };
 const projIds = lim => Object.entries(S.best).filter(([id, b]) => b[1] <= lim && promptOf(B, +id)).sort((a, b) => a[1][1] - b[1][1] || (a[1][2] < b[1][2] ? -1 : 1)).map(x => +x[0]);
 function projectCard(full) {
@@ -385,7 +394,7 @@ function showFit(k) {
   for (const id of ['hat', 'top', 'legs', 'shoes']) if (kit(id).need > S.chalk) shut.push([id, kit(id)]);
   const s = shut.find(x => x[0] === k) || shut[0], what = { hat: '', top: ' top', legs: ' legs', shoes: ' shoes' };
   $('#fitnote').innerHTML = s ? `Just trying on. <b>${s[1].n}${what[s[0]]}</b> unlocks at ${s[1].need.toLocaleString('en-GB')} chalk. You have ${S.chalk.toLocaleString('en-GB')}.` : `You have <b>${S.chalk.toLocaleString('en-GB')} chalk</b>. Climb to earn more. It unlocks kit and is never spent.`;
-  if (flat()) $('#gap svg').innerHTML = climber({ c: [60, 62], h: [[34, 118], [86, 118]], f: [[50, 176], [70, 176]] }, trying); else if (gym) dressGym();
+  if (flat()) $('#gap svg').innerHTML = climber({ c: [60, 62], h: [[34, 118], [86, 118]], f: [[50, 176], [70, 176]] }, trying); else dressSoon();
 }
 const keepFit = () => { for (const k in LOOK) if (kit(k).need <= S.chalk) S.look[k] = trying[k]; save(); };
 const floorArt = () => `<div class="floor">${btn(`<svg viewBox="0 0 390 110" aria-hidden="true"><pattern id="dogp" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="2" cy="2" r="1.3" fill="#8a4f1f"/></pattern><g id="dog" stroke="#1b1440" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M158,62q-20,3 -26,-9q-2,-6 5,-5q8,7 22,2Z" fill="#e8a85c" class="tail"/><path d="M150,68q-5,-29 28,-31q24,-2 40,4q16,8 14,27Z" fill="#e8a85c"/><path d="M152,67q0,-9 5,-15q30,18 72,4q3,5 3,11Z" fill="url(#dogp)" stroke="none"/><path d="M160,68q2,-15 18,-15q15,1 16,15Z" fill="#e8a85c"/><path d="M206,68q0,-7 8,-7h22q7,0 7,7Z" fill="#fff3e0"/><path d="M222,55q-3,-25 20,-26q20,0 24,15q12,1 12,11q-1,11 -14,11h-26q-14,0 -16,-11Z" fill="#e8a85c"/><path d="M262,45q16,-1 16,10q-1,11 -14,11h-12q-3,-17 10,-21Z" fill="#fff3e0"/><path d="M230,32q-13,3 -11,24q9,5 15,-6q4,-10 2,-17Z" fill="#b8743a"/><path d="M244,48q4,4 9,0M262,59q5,2 9,-1" fill="none"/><ellipse cx="274" cy="49" rx="4.4" ry="3.6" fill="#1b1440"/></g><path d="M284,30h9l-9,10h9M298,14h12l-12,13h12" fill="none" stroke="#1b1440" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>`, 'egg:dog', 'dog', 'aria-label="A dog asleep on the crash mat"')}</div>`;
@@ -515,7 +524,7 @@ const acts = {
   day: d => { last = { rec: { ...S.days[d] }, got: null }; go('result'); }, rec: at => { last = { rec: all().find(r => r.at === +at), got: null }; go('result'); },
   arch: d => { const D = daily(d); start('archive', { day: d, n: D.n, ids: D.ids }); }, older: n => { go('archive', +n, true); },
   proj: k => { const ids = (+k ? projIds(1).filter(id => S.best[id][1] === 1) : projIds(0)).slice(0, N); if (ids.length) start('project', { ids, secs: 0 }); },
-  work: () => { const ids = last.rec.res.filter(x => x.t < 2 && promptOf(B, x.id)).map(x => x.id); if (ids.length) start('project', { ids, secs: 0 }); },
+  work: k => { const ids = again(last.rec, +k); if (ids.length) start('project', { ids, secs: 0 }); },
   board: d => go('board', d), cmp: (d, id) => compare(d, id), badname: async id => { await call('/badname', { id: +id }); $('#dlg').close(); toast('Thanks. We’ll look at that name.'); },
   share: () => share(shareText(last.rec)), picture: () => { const r = last.rec; picture(recGrade(r), plural(r.score, 'point'), [r.day ? `Route ${r.n}` : 'Bouldering', ...[5, 4, 3, 2, 1].map(t => [t, r.res.filter(x => x.t === t).length]).filter(x => x[1]).map(([t, n]) => plural(n, TIERS[t].n.toLowerCase()))], r.res, r.n || 3, `crimpossible-${r.n || 'boulders'}.png`); },
   weekpic: () => { const W = week(); picture(W.best, `${W.pts.toLocaleString('en-GB')} points`, ['My week on the wall', `${W.n} of 7 routes`, plural(W.tiers[5], 'mono'), plural(W.tiers[4], 'crimp'), plural(W.tiers[3], 'sloper')], [1, 2, 3, 4, 5].map(t => ({ t })), 7, 'crimpossible-week.png'); },

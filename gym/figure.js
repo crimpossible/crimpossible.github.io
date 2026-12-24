@@ -21,9 +21,9 @@ const headY = y => (y > 0 ? y * .215 : y * .225);
 const bend = (a, m, b, w = .16) => u => { const s = Math.abs(u - .5) < w ? (u - .5 + w) / (2 * w) : -1; if (s < 0) return u < .5 ? mix(a, m, u * 2) : mix(m, b, u * 2 - 1); const p = mix(a, m, 1 - 2 * w), q = mix(m, b, 2 * w); return mix(mix(p, m, s), mix(m, q, s), s); };
 
 export function makeFigure(kit, look, lo = false) {
-  const { mat, line } = kit, B = BUILD[look.build] || BUILD[0], root = new T.Group(), own = [], q = n => (lo ? Math.max(5, Math.round(n * .5)) : n);
+  const { mat } = kit, B = BUILD[look.build] || BUILD[0], root = new T.Group(), own = [], q = n => (lo ? Math.max(5, Math.round(n * .5)) : n);
   const L = k => LOOK[k][look[k]] || LOOK[k][0], skinC = L('skin'), hairC = L('hairc'), topC = cloth(L('top')[1]), legC = cloth(L('legs')[1]), shoeC = L('shoes')[1], hatC = L('hat')[1] || '#ffffff', cut = look.cut, fit = look.fit, hijab = look.hair === 6;
-  const keep = x => { own.push(x); return x; };
+  const keep = x => { own.push(x); return x; }, line = (w, map) => (map ? keep(kit.line(w, map)) : kit.line(w)); // plain outlines are shared by everyone, so they're never thrown away
   // ---------- drawn textures: colour, seams, folds and fabric, all in ink
   function tex(w, h, base, f) { if (lo) return null; const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); if (base) { g.fillStyle = base; g.fillRect(0, 0, w, h); } g.lineCap = g.lineJoin = 'round'; f(g, w, h); const t = keep(new T.CanvasTexture(c)); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; }
   const S = (g, pts, w, c, a = 1) => { g.globalAlpha = a; g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(pts[0], pts[1]); if (pts.length === 4) g.lineTo(pts[2], pts[3]); else g.quadraticCurveTo(pts[2], pts[3], pts[4], pts[5]); g.stroke(); g.globalAlpha = 1; };
@@ -192,7 +192,7 @@ export function makeFigure(kit, look, lo = false) {
     root.updateMatrixWorld(true); const inv = root.matrixWorld.clone().invert(), out = []; root.traverse(o => { if (!o.isMesh || o === mask || o.material.side === T.BackSide) return; for (let p = o; p; p = p.parent) if (!p.visible) return; const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(); g.applyMatrix4(inv.clone().multiply(o.matrixWorld)); if (o.matrixWorld.determinant() < 0) { for (const n of ['position', 'normal', 'color']) { const a = g.attributes[n]; if (!a) continue; for (let i = 0; i < a.count; i += 3) { const x = [a.getX(i), a.getY(i), a.getZ(i)]; a.setXYZ(i, a.getX(i + 1), a.getY(i + 1), a.getZ(i + 1)); a.setXYZ(i + 1, ...x); } } } g.deleteAttribute('uv'); if (!g.attributes.color) { const c = new T.Color(o.material.userData.base), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3); g.setAttribute('color', new T.BufferAttribute(a, 3)); } out.push(g); });
     const g = mergeGeometries(out), m = new T.Mesh(g, kit.vc ||= mat('#ffffff', { vertexColors: true })), hd = mask.clone(); hd.geometry = mask.geometry.clone().applyMatrix4(head.matrix); m.add(new T.Mesh(g, line(.02)), hd); m.castShadow = true; m.receiveShadow = true; return m;
   }
-  const fig = { root, head, update, bake, hairRoot: [0, 2.5, 0], look, dispose() { root.removeFromParent(); own.forEach(x => x.dispose()); } }; return fig;
+  const fig = { root, head, update, bake, hairRoot: [0, 2.5, 0], look, dispose() { root.removeFromParent(); own.forEach(x => { x.dispose(); if (x.isTexture) x.image.width = x.image.height = 0; }); } }; return fig;
 }
 // Standing, facing -z. arms: 'down', 'hip', 'up', 'rail', 'belay'
 export function stand(arms = 'down', t = 0, o = {}) {
