@@ -21,6 +21,9 @@ for (const [id, t, want] of [
 for (const [id, l] of [[101, 'big jug|pocket|bucket|side pull'], [206, 'foot slip|pumped|ran out of chalk'], [301, 'shoes|grigri|atc|slings'], [303, 'figure of eight|prussik|munter'], [404, 'im tired|my skin hurts|its reachy|greasy'], [602, 'america|england'], [603, 'font|el cap'], [701, 'honnold|janja|magnus midtbo'], [802, '7c+|v4|5.12a'], [804, 'lets go|cmon']]) for (const a of l.split('|')) ok(got(id, a) && got(id, a) !== 'MULTI', `${id} should know "${a}"`);
 // scoring
 assert.deepStrictEqual(E.TIERS.map(t => t.p), [0, 10, 25, 45, 70, 100]);
+{ // key words (~): any wording that has them all, unless an exact answer, a longer set of key words or a ruled-out one fits better
+  const K = { prompts: [{ id: 1, q: 'Name a mistake.', f: '', a: [['Bent arms', 1, '~bent arm'], ['Not warming up', 2, '~not warm'], ['Panicking', 3, '~fear'], ['Wrist bends', 4, 'bent wrist']], x: ['~fear cake', '~good'] }] }, p = K.prompts[0], k = t => { const r = E.judge(K, p, t); return 'hit' in r ? p.a[r.hit][0] : r.out ? 'OUT' : null; };
+  for (const [t, want] of [['their arms are always bent', 'Bent arms'], ['bending your arms too much', 'Bent arms'], ['bent', null], ['arms not bent', null], ['didnt warm up at all', 'Not warming up'], ['warm hands', null], ['a silly feer of heights', null], ['fear of heights', 'Panicking'], ['fear of falling into a cake', 'OUT'], ['good bent arms', 'Bent arms'], ['a good laugh', 'OUT'], ['bent wrist', 'Wrist bends']]) ok(k(t) === want, `key words: "${t}" should be ${want}, got ${k(t)}`); }
 ok(E.maxFor(S, [1, 2]) === 125, 'the most a climb can score');
 ok(E.gradeOf(0, 700) === '3' && E.gradeOf(700, 700) === '9c' && E.gradeOf(315, 700) === '7a' && E.gradeOf(315, 700, 1) === 'V7', 'grades');
 // London dates, including both clock changes

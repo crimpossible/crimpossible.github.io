@@ -25,7 +25,7 @@ const dailyFor = (B, day) => { const n = dayNo(B.start, day); if (n < 1) return 
 
 // ---- matcher ----
 const NUM = { one: '1', two: '2', three: '3', four: '4', five: '5', six: '6', seven: '7', eight: '8', nine: '9', ten: '10', fifteen: '15', twenty: '20' };
-const SPELL = { colour: 'color', grey: 'gray', centre: 'center', fibre: 'fiber', fibreglass: 'fiberglass', mould: 'mold', tyre: 'tire', karabiner: 'carabiner', carabina: 'carabiner', biner: 'carabiner', krab: 'carabiner', aluminium: 'aluminum', moustache: 'mustache', doughnut: 'donut', metre: 'meter', practise: 'practice', pyjama: 'pajama', trainer: 'trainer', arete: 'arete', arrete: 'arete', fav: 'favourite', mum: 'mom', mums: 'moms' };
+const SPELL = { colour: 'color', grey: 'gray', centre: 'center', fibre: 'fiber', fibreglass: 'fiberglass', mould: 'mold', tyre: 'tire', karabiner: 'carabiner', carabina: 'carabiner', biner: 'carabiner', krab: 'carabiner', aluminium: 'aluminum', moustache: 'mustache', doughnut: 'donut', metre: 'meter', practise: 'practice', pyjama: 'pajama', trainer: 'trainer', arete: 'arete', arrete: 'arete', fav: 'favourite', favorite: 'favourite', mum: 'mom', mums: 'moms', prussik: 'prusik', prussic: 'prusik', ur: 'your', thier: 'their' };
 const ARTICLE = new Set(['a', 'an', 'the', 'my', 'your', 'his', 'her', 'their', 'our', 'some', 'of']);
 // Words that change nothing about an answer. "no", "not", "without" and "never" are never dropped.
 const FILLER = new Set(('to in on at with for from by and is are was it its that this them they you i we me be being been get getting got have having has use using do doing go going make making put putting ' +
@@ -35,8 +35,11 @@ const SOFT = new Set('big large huge giant massive small little tiny mini old ne
 const fold = s => String(s).replace(/[łŁ]/g, 'l').replace(/[øØ]/g, 'o').replace(/ß/g, 'ss').replace(/ı/g, 'i').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const words = s => fold(s).replace(/['’‘`"“”]/g, '').replace(/&/g, ' and ').replace(/\bplus\b/g, '+').replace(/([0-9a-d]) \+/g, '$1+')
   .replace(/[^a-z0-9+.]+/g, ' ').replace(/\.(?!\d)|(?<!\d)\./g, ' ').replace(/(?<![0-9a-d])\+/g, ' ')
-  .split(' ').filter(Boolean).map(w => { w = NUM[w] || w; if (SPELL[w]) return SPELL[w]; const one = w.replace(/s$/, ''); return SPELL[one] ? SPELL[one] + 's' : w; });
+  .split(' ').filter(Boolean).map(w => { w = (NUM[w] || w).replace(/^(\w{4,})iz(e|es|ed|er|ing|ation)$/, '$1is$2'); if (SPELL[w]) return SPELL[w]; const one = w.replace(/s$/, ''); return SPELL[one] ? SPELL[one] + 's' : w; });
+// Plurals and past tenses that don't follow the rules.
+const ODD = { feet: 'foot', teeth: 'tooth', mice: 'mouse', calves: 'calf', broke: 'break', broken: 'break', lost: 'lose', forgot: 'forget', forgotten: 'forget', froze: 'freeze', frozen: 'freeze', bent: 'bend', held: 'hold', hung: 'hang', swung: 'swing', torn: 'tear', tore: 'tear', worn: 'wear', fell: 'fall', fallen: 'fall' };
 const stem = w => {
+  w = ODD[w] || w;
   if (/\d/.test(w) || w.length < 4) return w;
   if (/ies$/.test(w) && w.length > 4) w = w.slice(0, -3) + 'y';
   else if (/(ch|sh|x|ss|zz)es$/.test(w)) w = w.slice(0, -2);
@@ -68,27 +71,38 @@ function edits(a, b, max) {
 const slack = n => (n < 5 ? 0 : n < 8 ? 1 : n < 13 ? 2 : 3);
 
 // p = {id, q, f: flags, a: [[name, tier, alias, ...], ...], x: [ruled-out wordings]}. Compiled once, when first played.
+// A wording that starts with ~ is a set of key words: "~bent arm" is anything that mentions both, in any order. It's only tried when nothing else fits.
 function compile(p) {
   if (p.ix) return p.ix;
   const E = new Map(), S = new Map(), L = new Map(), G = new Map(), drop = new Set(plain(words(p.q)).map(stem));
   // A wording two answers share goes to the commoner one, so nobody gets a windfall from an ambiguous word.
   const put = (m, k, i) => { if (k && (!m.has(k) || p.a[i][1] < p.a[m.get(k)][1])) m.set(k, i); };
   p.a.forEach((a, i) => { for (let j = 0; j < a.length; j++) if (j !== 1) put(E, keyExact(words(a[j])), i); });
-  p.a.forEach((a, i) => { for (let j = 0; j < a.length; j++) if (j !== 1) { const w = words(a[j]); put(S, keyStem(w), i); put(L, bag(w), i); put(G, bag(w, drop), i); } });
+  p.a.forEach((a, i) => { for (let j = 0; j < a.length; j++) if (j !== 1) { const w = words(a[j]); put(S, keyStem(w), i); put(S, stem(keyExact(w)), i); put(L, bag(w), i); put(G, bag(w, drop), i); } });
   if (/p/.test(p.f || '')) { // people: a surname is enough, and so is the first name of the best known
     const firsts = new Map(); p.a.forEach(a => { const f = words(a[0])[0]; firsts.set(f, (firsts.get(f) || 0) + 1); });
     const sur = new Map();
     p.a.forEach((a, i) => { const w = words(a[0]); if (w.length < 2) return; const l = w[w.length - 1]; if (l.length > 2) put(sur, l, i); if (a[1] <= 2 && firsts.get(w[0]) === 1) put(sur, w[0], i); });
     for (const [k, i] of sur) if (!E.has(k)) E.set(k, i);
   }
-  const X = new Set((p.x || []).map(s => keyStem(words(s))));
-  return (p.ix = { E, S, L, G, X, drop });
+  const X = new Set((p.x || []).filter(s => s[0] !== '~').map(s => keyStem(words(s)))), K = [], key = (s, i) => { if (s[0] !== '~') return; const w = plain(words(s)); const h = [...new Set(w.filter(x => !NEG.test(x)).map(stem))]; if (h.length) K.push({ i, neg: h.length < w.length, w: h }); };
+  p.a.forEach((a, i) => a.forEach((x, j) => { if (j > 1) key(x, i); })); (p.x || []).forEach(x => key(x, -1));
+  return (p.ix = { E, S, L, G, X, K, drop });
 }
-let VOCAB = null; // every word in the bank: a real word is never read as a typo of another real word
-const vocab = B => { if (!VOCAB) { VOCAB = new Set(); for (const p of B.prompts) for (const a of p.a) for (let j = 0; j < a.length; j++) if (j !== 1) for (const w of words(a[j])) VOCAB.add(w).add(stem(w)); } return VOCAB; };
+// Every word in the bank: a real word is never read as a typo of another real word.
+const vocab = B => { if (!B.V) { B.V = new Set(); const put = s => { for (const w of words(s)) B.V.add(w).add(stem(w)); }; for (const p of B.prompts) { for (const a of p.a) a.forEach((x, j) => { if (j !== 1) put(x); }); (p.x || []).forEach(put); } } return B.V; };
 const NEG = /^(no|not|non|never|without|dont|cant|didnt|isnt|wont|doesnt|stop|avoid)$/;
 
-function find(p, ws, B) {
+// The answer whose key words are all there: the one with most key words, then ruled out (-1), then the commoner answer. null is none.
+function byKey(p, ws, B) {
+  const { K } = compile(p); if (!B || !K.length || ws.length > 9) return null;
+  const V = vocab(B), neg = ws.some(w => NEG.test(w)), t = plain(ws).map(stem), tier = k => (k.i < 0 ? 0 : p.a[k.i][1]); let b = null;
+  const has = w => t.some(x => x === w || (w.length > 4 && x[0] === w[0] && !V.has(x) && edits(x, w, 1) < 2));
+  for (const k of K) if (k.neg === neg && (!b || k.w.length > b.w.length || (k.w.length === b.w.length && tier(k) < tier(b))) && k.w.every(has)) b = k;
+  return b && b.i;
+}
+function find(p, ws, B) { const i = same(p, ws, B); if (i !== null) return i; const k = compile(p).X.has(keyStem(ws)) ? null : byKey(p, ws, B); return k === -1 ? null : k; }
+function same(p, ws, B) {
   const ix = compile(p), e = keyExact(ws), s = keyStem(ws);
   if (!e || ix.X.has(s)) return null;
   for (const [m, k] of [[ix.E, e], [ix.S, s], [ix.L, bag(ws)], [ix.G, bag(ws, ix.drop)]]) if (k && m.has(k)) return m.get(k);
@@ -111,7 +125,7 @@ function judge(B, p, text) {
   const ws = words(text);
   if (!plain(ws).length) return { empty: true };
   const ix = compile(p), whole = find(p, ws, B);
-  if (ix.X.has(keyStem(ws))) return { out: true };
+  if (ix.X.has(keyStem(ws)) || (whole === null && byKey(p, ws, B) === -1)) return { out: true };
   const exact = ix.E.has(keyExact(ws)) || ix.S.has(keyStem(ws));
   if (!exact) {
     const parts = String(text).split(/[,;\/\n]|\s(?:or|and|&)\s/i).map(words).filter(w => plain(w).length);
@@ -126,4 +140,4 @@ function judge(B, p, text) {
 }
 const maxFor = (B, ids) => ids.reduce((s, id) => s + TIERS[Math.max(...promptOf(B, id).a.map(a => a[1]))].p, 0);
 const promptOf = (B, id) => (B.byId || (B.byId = new Map(B.prompts.map(p => [p.id, p])))).get(id);
-if (typeof module !== 'undefined') module.exports = { TIERS, GRADES, gradeOf, dayKey, dayNo, addDays, toMidnight, dailyFor, words, stem, keyExact, keyStem, bag, edits, compile, find, judge, maxFor, promptOf };
+if (typeof module !== 'undefined') module.exports = { TIERS, GRADES, gradeOf, dayKey, dayNo, addDays, toMidnight, dailyFor, words, stem, keyExact, keyStem, bag, edits, compile, find, byKey, judge, maxFor, promptOf };

@@ -2,6 +2,7 @@
 //   node tools/build.cjs                 rebuild the bank; days up to tomorrow stay exactly as they are, later days are redrawn only if prompts were added or removed
 //   node tools/build.cjs --start DATE    LAUNCH ONLY: start again with DATE as Daily #1
 // Bank format: "# key | Topic name", then per prompt "@id[flags] text", five tier lines "1: Name|other wording; Name", optional "x: ruled out; ruled out".
+// A wording or a ruled-out answer that starts with ~ is key words: "~bent arm" is anything that mentions both, like "their arms are always bent". A "no", "not" or "never" has to be there in both or in neither. Exact wordings always win.
 // Flags: * = good opener (every Daily starts with one), ! = complete list (never sent to the AI), p = people (surname is enough).
 'use strict';
 const fs = require('fs'), path = require('path'), E = require('../engine.js');
@@ -25,13 +26,23 @@ for (const f of ['holds', 'moves', 'gear', 'gym', 'body', 'world', 'people', 'ta
   }
 }
 for (const p of prompts) { // drop repeated wordings, and check every tier has something to find
-  p.a = p.a.map(a => { const seen = new Set([E.keyExact(E.words(a[0]))]); return a.filter((x, j) => { if (j < 2) return true; const k = E.keyExact(E.words(x)); if (!k || seen.has(k)) return false; seen.add(k); return true; }); });
+  p.all = p.a.map(a => [...a]);
+  p.a = p.a.map(a => { const seen = new Set([E.keyExact(E.words(a[0]))]); return [a[0], a[1], ...a.slice(2).sort((x, y) => (y[0] === '~') - (x[0] === '~'))].filter((x, j) => { if (j < 2) return true; const e = E.keyExact(E.words(x)), k = (x[0] === '~' ? '~' : '') + e; if (!e || seen.has(k) || seen.has('~' + e)) return false; seen.add(k); return true; }); });
   // Leave out wordings the matcher finds anyway from another wording of the same answer (plurals, word order, filler words), so the download stays small. bank/*.txt keeps them all.
   const own = new Map(), add = (k, i) => own.set(k, (own.get(k) || new Set()).add(i)), keys = x => { const w = E.words(x); return ['e' + E.keyExact(w), 's' + E.keyStem(w), 'b' + E.bag(w)]; };
   p.a.forEach((a, i) => a.forEach((x, j) => { if (j !== 1) keys(x).forEach(k => add(k, i)); }));
-  p.a = p.a.map((a, i) => { const kept = new Set(keys(a[0])), mine = k => own.get(k).size === 1; return a.filter((x, j) => { if (j < 2) return true; const [e, s, b] = keys(x); if (mine(e) && mine(s) && (kept.has(s) || (b.length > 1 && mine(b) && kept.has(b)))) { cut++; return false; } [e, s, b].forEach(k => kept.add(k)); return true; }); });
+  p.a = p.a.map((a, i) => { const kept = new Set(keys(a[0])), mine = k => own.get(k).size === 1; return a.filter((x, j) => { if (j < 2 || x[0] === '~') return true; const [e, s, b] = keys(x); if (mine(e) && mine(s) && (kept.has(s) || (b.length > 1 && mine(b) && kept.has(b)))) return false; [e, s, b].forEach(k => kept.add(k)); return true; }); });
   if (new Set(p.a.map(a => a[1])).size < 4) throw Error(`prompt ${p.id} needs answers on at least four tiers`);
 }
+// The same goes for wordings the key words (~) already lead to. Then every wording in the text files is looked up, and any that no longer finds its answer goes back in.
+const said = new Set(prompts.flatMap(p => p.all.flatMap(a => a.flatMap((x, j) => (j === 1 ? [] : E.words(x))))));
+const all = prompts.map(p => { const full = { ...p, ix: null, a: p.all }; return p.all.flatMap((a, i) => a.filter((x, j) => j !== 1 && x[0] !== '~' && E.find(full, E.words(x), null) === i).flatMap(x => { const one = E.keyExact(E.words(x)); return one !== x && said.has(one) ? [[x, i], [one, i]] : [[x, i]]; })); }); // each one as written, and run together ("kneebar")
+let B = { prompts }; prompts.forEach(p => { p.less = p.a.map((a, i) => a.filter((x, j) => j < 2 || x[0] === '~' || E.byKey(p, E.words(x), B) !== i)); });
+for (let again = true; again;) {
+  again = false; B = { prompts: prompts.map(p => ({ ...p, ix: null, a: p.less.map(a => [...a]) })) };
+  B.prompts.forEach((q, k) => { for (const [x, i] of all[k]) if (E.find(q, E.words(x), B) !== i) { prompts[k].less[i].push(x); again = true; } });
+}
+for (const p of prompts) { cut += p.all.flat().length - p.less.flat().length; p.a = p.less; delete p.less; delete p.all; delete p.ix; }
 // ---- schedule: explicit lists of days, so editing the bank can never change a day that has been played ----
 const rng = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h = (h + 0x6d2b79f5) | 0; let t = Math.imul(h ^ (h >>> 15), 1 | h); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 const byId = new Map(prompts.map(p => [p.id, p])), args = process.argv.slice(2), startArg = args.includes('--start') && args[args.indexOf('--start') + 1];
