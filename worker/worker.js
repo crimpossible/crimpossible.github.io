@@ -29,7 +29,9 @@ const SPELL = { colour: 'color', grey: 'gray', centre: 'center', fibre: 'fiber',
 const ARTICLE = new Set(['a', 'an', 'the', 'my', 'your', 'his', 'her', 'their', 'our', 'some', 'of']);
 // Words that change nothing about an answer. "no", "not", "without" and "never" are never dropped.
 const FILLER = new Set(('to in on at with for from by and is are was it its that this them they you i we me be being been get getting got have having has use using do doing go going make making put putting ' +
-  'really very quite just maybe probably think like eg example would could can might something thing things type kind sort name climb when if up about own too so').split(' '));
+  'really very quite just maybe probably think like eg example would could can might something thing things type kind sort name climb when if up about own too so super mega extremely totally absolutely lot bunch pair few').split(' '));
+// Describing words that can go if nothing else matched: "big old bucket" is a bucket. Only ever dropped from what was typed, never from a listed answer.
+const SOFT = new Set('big large huge giant massive small little tiny mini old new different various other extra nice lovely favourite coloured colored colourful colorful bit bits piece pieces chunk chunks'.split(' '));
 const fold = s => String(s).replace(/[łŁ]/g, 'l').replace(/[øØ]/g, 'o').replace(/ß/g, 'ss').replace(/ı/g, 'i').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const words = s => fold(s).replace(/['’‘`"“”]/g, '').replace(/&/g, ' and ').replace(/\bplus\b/g, '+').replace(/([0-9a-d]) \+/g, '$1+')
   .replace(/[^a-z0-9+.]+/g, ' ').replace(/\.(?!\d)|(?<!\d)\./g, ' ').replace(/(?<![0-9a-d])\+/g, ' ')
@@ -83,15 +85,16 @@ function compile(p) {
   return (p.ix = { E, S, L, G, X, drop });
 }
 let VOCAB = null; // every word in the bank: a real word is never read as a typo of another real word
-const vocab = B => { if (!VOCAB) { VOCAB = new Set(); for (const p of B.prompts) for (const a of p.a) for (let j = 0; j < a.length; j++) if (j !== 1) for (const w of words(a[j])) VOCAB.add(w); } return VOCAB; };
+const vocab = B => { if (!VOCAB) { VOCAB = new Set(); for (const p of B.prompts) for (const a of p.a) for (let j = 0; j < a.length; j++) if (j !== 1) for (const w of words(a[j])) VOCAB.add(w).add(stem(w)); } return VOCAB; };
 const NEG = /^(no|not|non|never|without|dont|cant|didnt|isnt|wont|doesnt|stop|avoid)$/;
 
 function find(p, ws, B) {
   const ix = compile(p), e = keyExact(ws), s = keyStem(ws);
   if (!e || ix.X.has(s)) return null;
   for (const [m, k] of [[ix.E, e], [ix.S, s], [ix.L, bag(ws)], [ix.G, bag(ws, ix.drop)]]) if (k && m.has(k)) return m.get(k);
+  const hard = ws.filter(w => !SOFT.has(w)); if (hard.length && hard.length < ws.length) for (const [m, k] of [[ix.E, keyExact(hard)], [ix.L, bag(hard)], [ix.G, bag(hard, ix.drop)]]) if (k && m.has(k)) return m.get(k);
   if (!B || /\d/.test(e)) return null;
-  const V = vocab(B); if (ws.every(w => V.has(w) || w.length < 3)) return null;
+  const V = vocab(B); if (ws.every(w => V.has(w) || V.has(stem(w)) || w.length < 3)) return null;
   const neg = ws.some(w => NEG.test(w)), cap = slack(e.length); let best = cap + 1, hit = null, tie = false;
   if (!cap) return null;
   for (const [k, i] of ix.E) {

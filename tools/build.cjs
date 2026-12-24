@@ -6,7 +6,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), E = require('../engine.js');
 const ROOT = path.resolve(__dirname, '..'), at = f => path.join(ROOT, f), VERSION = '1.0', DAYS = 730;
-const topics = [], prompts = [], ids = new Set(), warn = [];
+const topics = [], prompts = [], ids = new Set(), warn = []; let cut = 0;
 for (const f of ['holds', 'moves', 'gear', 'gym', 'body', 'world', 'people', 'talk']) {
   let p = null;
   for (const l of fs.readFileSync(at(`bank/${f}.txt`), 'utf8').split('\n').map(s => s.trim()).filter(Boolean)) {
@@ -26,6 +26,10 @@ for (const f of ['holds', 'moves', 'gear', 'gym', 'body', 'world', 'people', 'ta
 }
 for (const p of prompts) { // drop repeated wordings, and check every tier has something to find
   p.a = p.a.map(a => { const seen = new Set([E.keyExact(E.words(a[0]))]); return a.filter((x, j) => { if (j < 2) return true; const k = E.keyExact(E.words(x)); if (!k || seen.has(k)) return false; seen.add(k); return true; }); });
+  // Leave out wordings the matcher finds anyway from another wording of the same answer (plurals, word order, filler words), so the download stays small. bank/*.txt keeps them all.
+  const own = new Map(), add = (k, i) => own.set(k, (own.get(k) || new Set()).add(i)), keys = x => { const w = E.words(x); return ['e' + E.keyExact(w), 's' + E.keyStem(w), 'b' + E.bag(w)]; };
+  p.a.forEach((a, i) => a.forEach((x, j) => { if (j !== 1) keys(x).forEach(k => add(k, i)); }));
+  p.a = p.a.map((a, i) => { const kept = new Set(keys(a[0])), mine = k => own.get(k).size === 1; return a.filter((x, j) => { if (j < 2) return true; const [e, s, b] = keys(x); if (mine(e) && mine(s) && (kept.has(s) || (b.length > 1 && mine(b) && kept.has(b)))) { cut++; return false; } [e, s, b].forEach(k => kept.add(k)); return true; }); });
   if (new Set(p.a.map(a => a[1])).size < 4) throw Error(`prompt ${p.id} needs answers on at least four tiers`);
 }
 // ---- schedule: explicit lists of days, so editing the bank can never change a day that has been played ----
@@ -59,4 +63,4 @@ const out = { v: VERSION, start: sch.start, topics, days: sch.days, prompts: pro
 fs.writeFileSync(at('bank.js'), '// Made by tools/build.cjs from bank/*.txt. Don\'t edit by hand.\nconst BANK = ' + JSON.stringify(out) + ';\nif (typeof module !== \'undefined\') module.exports = BANK;\n');
 fs.writeFileSync(at('bank.json'), JSON.stringify({ v: VERSION, start: sch.start, days: sch.days, p: prompts.map(p => ({ id: p.id, q: p.q, f: p.f, a: p.a.map(a => [a[0], a[1]]), x: p.x })) }));
 if (args.includes('-v')) console.log(warn.join('\n'));
-console.log(`${prompts.length} prompts, ${prompts.reduce((n, p) => n + p.a.length, 0)} answers, ${prompts.reduce((n, p) => n + p.a.reduce((m, a) => m + a.length - 1, 0), 0)} wordings, ${warn.length} repeats merged; Daily #1 is ${sch.start}, ${sch.days.length} days`);
+console.log(`${prompts.length} prompts, ${prompts.reduce((n, p) => n + p.a.length, 0)} answers, ${prompts.reduce((n, p) => n + p.a.reduce((m, a) => m + a.length - 1, 0), 0)} wordings, ${warn.length} repeats merged, ${cut} more wordings the matcher works out for itself; Daily #1 is ${sch.start}, ${sch.days.length} days`);
