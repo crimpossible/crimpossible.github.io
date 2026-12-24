@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0 (not live yet)
+
+- Four new pages: types of climbing holds (with pictures from the game's own wall), an A to Z of climbing terms, climbing grades explained with conversion tables, and a 20-question climbing quiz. Each links to the others and to today's route.
+- Links to them at the bottom of the home screen and on How to play.
+- Two small corrections to word meanings in the game: Friends made cams popular but weren't the first ever sold, and a figure four is used in mixed climbing as well as ice climbing.
+- The "off route" page now looks right at any address.
+- Nothing about playing, scoring or saves has changed.
+
 ## 1.1.1 (24 December 2026)
 
 - Google can read the game. The first screen's words are in the page itself, so they also show sooner on a slow phone, and the game takes over without anything moving.

@@ -1,6 +1,6 @@
 // Crimpossible: screens, rounds and saved progress. The rules live in engine.js, the pictures in art.js.
 'use strict';
-const VERSION = '1.1.1', KEY = 'crimpossible.v1', B = BANK, N = 7;
+const VERSION = '1.2.0', KEY = 'crimpossible.v1', B = BANK, N = 7;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], app = $('#app');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const plural = (n, w, ws) => `${n.toLocaleString('en-GB')} ${n === 1 ? w : ws || w + 's'}`;
@@ -257,7 +257,7 @@ const screens = {
       ${targetCard()}
       <nav class="tiles" aria-label="More climbing">${[['practice', 'Bouldering', 'Pick topics, climb with or without a clock', 1], ['projects', 'Projects', 'Go back to the moves that beat you', 4], ['archive', 'Archive', 'Climb any route you missed', 3], ...(API ? [['board', 'Leaderboard', 'Today’s highest scores', 5]] : []), ['log', 'Logbook', 'Your grades, stats and trophies', 2], ['locker', 'Locker', 'Dress your climber', 1]].map(([s, n, t, k], i) => btn(`${holdIcon(k, 44)}<span><b>${n}</b><small>${t}</small></span>`, 'go:' + s, 'tile t' + i)).join('')}</nav>
       ${floorArt()}
-      <footer><p>Crimpossible is free, with no sign-up. Hold sizes are our own estimate of how rare an answer is, not live player data.</p><p><a href="how-to-play.html">How to play</a> <a href="privacy.html">Privacy</a></p></footer></section>`;
+      <footer><p>Crimpossible is free, with no sign-up. Hold sizes are our own estimate of how rare an answer is, not live player data.</p><p><a href="climbing-holds/">Types of climbing holds</a> <a href="climbing-terms/">Climbing terms</a> <a href="climbing-grades/">Climbing grades</a> <a href="climbing-quiz/">Climbing quiz</a></p><p><a href="how-to-play.html">How to play</a> <a href="privacy.html">Privacy</a></p></footer></section>`;
     idle(!rec || !flat());
   },
   play() {
