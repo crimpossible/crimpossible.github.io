@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.0
+
+- Finishing the Daily puts your score on the leaderboard by itself, under a random name. A box beside "Climb today's route", ticked at first, turns that off, and the game remembers it.
+- The results page shows your place and name, with buttons to change the name or leave. Leaving, or unticking, lasts until you tick the box again.
+- Anyone already on the board keeps their name. Nobody is added for a route they finished, or had started, before this.
+- If the leaderboard can't be reached, the results page says so and offers "Try again".
+- Privacy, Settings and the leaderboard page say plainly that it's on by default, what others can see and how to delete it.
+- Worker (needs pasting in): about 35,000 random names instead of 900, and opening the board reads about 200 rows however many people play, instead of 8 for every score.
+
 ## 1.2.1
 
 - The locker no longer uses more and more memory as you try outfits on (about 10 MB a tap before, now nothing), which very likely caused the climber to vanish and the page to freeze.

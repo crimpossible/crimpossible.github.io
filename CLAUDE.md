@@ -35,5 +35,7 @@ It's a game, not a lesson: no Class mode, no study material. Look: a bright clim
 - The climber moves like a real one. Noah asked for this. A move goes: sag, push with the legs, high foot, hips in, reach, catch, settle, then the other foot. Each hold has its own grip. A hand or foot that's on something never slides off it or floats: the body gives way instead. Feet stand on real holds where there's one in reach, and smear on bare wall where there isn't. `tests/gym.test.cjs` measures all of this, so a new hold shape or pose has to pass it.
 - The locker is one screen with no scrolling: the climber in the middle, arrows level with each part. Noah asked for this too.
 - No answer rewards being thin or losing weight. Many players are under 18.
+- The leaderboard is on by default, and Noah chose that. The box beside "Climb today's route" is the only thing that turns it on: never list a Daily that was started without it on screen, and an untick or a leave lasts until the player ticks it again. Archive and Bouldering never go on it.
+- The Worker keeps a tally of each day's scores in `counts` (kind `board`), so the board never reads every score. Anything that adds or removes a score must change the tally in the same batch.
 - Kit and trophies come from playing only. Nothing is for sale.
 - Launch day: `node tools/build.cjs --start YYYY-MM-DD` sets Daily #1. Never use `--start` after launch.

@@ -39,6 +39,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .stage { flex: 1; position: relative; min-height: 190px; display: flex; flex-direction: column; } .stage .hero { position: absolute; left: -14px; bottom: 0; width: calc(100% + 28px); height: 100%; max-height: 560px; display: block; } .hero [role=button] { cursor: pointer; }
 .head { font-size: clamp(38px, 12vw, 47px); line-height: .98; padding: 12px 0 6px; max-width: 8.2em; position: relative; z-index: 1; pointer-events: none; }
 .cta { margin-top: 0; } .cta .big { margin-top: 14px; } .links { display: flex; justify-content: space-between; margin: 4px 0 -10px; }
+.tick { display: flex; gap: 11px; align-items: flex-start; margin-top: 12px; line-height: 1.25; cursor: pointer; } .tick input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--mono); } .tick b, .tick small { display: block; } .tick small { color: var(--soft); margin-top: 2px; } .tick + .small { margin-top: 14px; }
 .back .pre > :not(.brand) { visibility: hidden; }
 .beat { background: #ffeb94; padding: 10px 12px; border-radius: var(--rs); margin-bottom: 10px; }
 .done { display: flex; gap: 14px; align-items: center; } .grade { font-size: 52px; line-height: 1; color: var(--mono); } .done h2 { margin: 0; }

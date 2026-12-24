@@ -1,6 +1,6 @@
 // Crimpossible: screens, rounds and saved progress. The rules live in engine.js, the pictures in art.js.
 'use strict';
-const VERSION = '1.2.1', KEY = 'crimpossible.v1', B = BANK, N = 7;
+const VERSION = '1.3.0', KEY = 'crimpossible.v1', B = BANK, N = 7;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], app = $('#app');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const plural = (n, w, ws) => `${n.toLocaleString('en-GB')} ${n === 1 ? w : ws || w + 's'}`;
@@ -9,7 +9,7 @@ const say = t => { const l = $('#live'); l.textContent = ''; setTimeout(() => { 
 let toastT; const toast = t => { const e = $('#toast'); e.textContent = t; e.className = 'on'; clearTimeout(toastT); toastT = setTimeout(() => { e.className = ''; }, 3800); };
 
 // ---------------- saved progress ----------------
-const blank = () => ({ v: 1, days: {}, open: {}, runs: [], best: {}, c: { moves: 0, tiers: [0, 0, 0, 0, 0, 0], ai: 0, boulders: 0, projects: 0, clean: 0, shares: 0 }, tp: {}, chalk: 0, tg: { d: '', done: [] }, tr: {}, eggs: [], look: { ...LOOK0 }, set: { snd: 0, rm: 0, mute: 0, flat: 0 }, lb: null, seen: {}, first: '' });
+const blank = () => ({ v: 1, days: {}, open: {}, runs: [], best: {}, c: { moves: 0, tiers: [0, 0, 0, 0, 0, 0], ai: 0, boulders: 0, projects: 0, clean: 0, shares: 0 }, tp: {}, chalk: 0, tg: { d: '', done: [] }, tr: {}, eggs: [], look: { ...LOOK0 }, set: { snd: 0, rm: 0, mute: 0, flat: 0 }, lb: null, auto: null, seen: {}, first: '' });
 let store = null; try { store = window.localStorage; store.getItem(KEY); } catch (e) { store = null; }
 let warned = false;
 const isSave = o => o && typeof o === 'object' && o.v === 1 && o.days && typeof o.days === 'object' && !Array.isArray(o.days);
@@ -49,7 +49,7 @@ const asking = r => r.res.length === r.i;
 function start(m, o) {
   slot = m === 'daily' ? 'daily' : 'other';
   const secs = o.secs != null ? o.secs : 25;
-  S.open[slot] = { m, day: o.day || '', n: o.n || 0, ids: o.ids, secs, i: 0, res: [], dl: 0, rej: [] };
+  S.open[slot] = { m, day: o.day || '', n: o.n || 0, ids: o.ids, secs, i: 0, res: [], dl: 0, rej: [], ...(m === 'daily' && { lb: wants() ? 1 : 0 }) };
   if (!S.first) S.first = today();
   ask(); if (m === 'daily') ping({ d: o.day, e: 'start' });
 }
@@ -122,7 +122,8 @@ function finish() {
   save(); sfx.top(); last = { rec, got, fresh: true };
   if (daily) {
     ping({ d: r.day, e: 'done', s: score, t: r.res.map(x => x.t), k: streak().now }).then(c => { if (c && c.n > 1) { rec.cmp = [c.below, c.n]; if (S.days[r.day]) S.days[r.day].cmp = rec.cmp; save(); if (cur.s === 'result' && last.rec === rec) { const e = $('#cmp'); if (e) e.textContent = cmpText(rec); } } });
-    if (S.lb && S.lb.on) join(r.day);
+    // On the board only if the box was ticked at the start and still is. A climb already open when the box arrived has no lb: only somebody who had joined goes on.
+    rec.lb = (r.lb != null ? r.lb : named()) && wants() ? 1 : 0; save(); if (rec.lb) list(r.day);
   }
   go('result');
 }
@@ -253,7 +254,7 @@ const screens = {
     else hero = `<svg class="hero" viewBox="0 0 390 430" preserveAspectRatio="xMidYMax meet">${HERO.map((h, i) => `<g class="h" ${i ? '' : 'role="button" tabindex="0" data-act="egg:spin" aria-label="A yellow jug"'}>${hold(...h)}</g>`).join('')}<g class="climber" role="button" tabindex="0" data-act="egg:chalk" aria-label="The climber">${climber(HERO_POSE, S.look)}</g></svg>`;
     if (!D) cta = `<h2>The wall opens on ${niceDay(B.start, { weekday: 'long', day: 'numeric', month: 'long' })}</h2><p>Warm up with some bouldering until then.</p>${btn('Go bouldering', 'go:practice', 'big')}`;
     else if (rec) cta = `<div class="done"><b class="grade">${recGrade(rec)}</b><div><h2>Route ${rec.n} climbed</h2><p>${plural(rec.score, 'point')}. Next route in <span class="cd">${countdown()}</span>.</p></div></div>${btn('See your route', 'day:' + d, 'big')}`;
-    else cta = `${beat && beat.n === D.n ? `<p class="beat"><b>Someone scored ${beat.s} on this route.</b> Your turn.</p>` : ''}${st.now || S.first ? `<h2>Route ${D.n}</h2><p>Seven new prompts, 25 seconds each.</p>` : `<p>Seven climbing prompts, 25 seconds each. The rarer your right answer, the smaller the hold and the bigger the score.</p>`}${btn(open ? `Carry on from move ${Math.min(N, open.i + 1)}` : 'Climb today’s route', 'daily', 'big')}`;
+    else cta = `${beat && beat.n === D.n ? `<p class="beat"><b>Someone scored ${beat.s} on this route.</b> Your turn.</p>` : ''}${st.now || S.first ? `<h2>Route ${D.n}</h2><p>Seven new prompts, 25 seconds each.</p>` : `<p>Seven climbing prompts, 25 seconds each. The rarer your right answer, the smaller the hold and the bigger the score.</p>`}${open ? '' : listBox()}${btn(open ? `Carry on from move ${Math.min(N, open.i + 1)}` : 'Climb today’s route', 'daily', 'big')}`;
     app.innerHTML = `<section class="top"><header class="brand"><h1 tabindex="-1" class="mark">Crimpossible</h1>${st.now ? `<span class="chip" title="One rest day a week won’t break it">${st.now}-day streak</span>` : ''}${btn(icon.gear, 'go:settings', 'ico', 'aria-label="Settings"')}</header>
       <div class="stage">${rec ? '' : '<p class="head">Find the hold nobody else grabs.</p>'}${hero}${eggButtons()}</div>
       <div class="card cta">${cta}<div class="links">${btn('Bouldering practice', 'go:practice', 'link')}${btn('How to play', 'go:guide', 'link')}</div></div></section>
@@ -341,7 +342,7 @@ const screens = {
   },
   board(d) {
     if (!API) return go('home', null, true); d = d || today(); const t = today();
-    app.innerHTML = `${bar('Leaderboard')}<div class="card"><div class="chips tabs">${[[t, 'Today'], [addDays(t, -1), 'Yesterday']].filter(x => routeNo(x[0]) > 0).map(([k, n]) => btn(n, 'board:' + k, k === d ? 'on' : '', `aria-pressed="${k === d}"`)).join('')}</div><h2>Route ${routeNo(d)}</h2><div id="bd"><p>Loading…</p></div></div>${d === t ? boardJoin(d) : ''}<p class="hint wide">Only you choose whether to join. Names are checked and scores are worked out again by our server. Others on the board can compare answers with you, but see nothing else about you.</p>`;
+    app.innerHTML = `${bar('Leaderboard')}<div class="card"><div class="chips tabs">${[[t, 'Today'], [addDays(t, -1), 'Yesterday']].filter(x => routeNo(x[0]) > 0).map(([k, n]) => btn(n, 'board:' + k, k === d ? 'on' : '', `aria-pressed="${k === d}"`)).join('')}</div><h2>Route ${routeNo(d)}</h2><div id="bd"><p>Loading…</p></div></div>${d === t ? boardJoin(d) : ''}<p class="hint wide">A finished Daily goes on the board under a random name, unless you untick the box beside “Climb today’s route”. Names are checked and scores are worked out again by our server. Others on the board can compare answers with you, but see nothing else about you.</p>`;
     loadBoard(d);
   },
   guide() {
@@ -354,7 +355,7 @@ const screens = {
   settings() {
     const tog = (k, t, h) => `<label class="tog"><span><b>${t}</b><small>${h}</small></span><input type="checkbox" role="switch" data-set="${k}" ${S.set[k] ? 'checked' : ''}><i aria-hidden="true"></i></label>`;
     app.innerHTML = `${bar('Settings')}<div class="card">${tog('snd', 'Sound', 'Clacks, falls and a tune at the top')}${tog('rm', 'Less movement', 'Turns off every animation')}${tog('flat', 'Simple pictures', 'Swaps the 3D gym for flat drawings. Try it if the game stutters or your phone gets hot')}${API ? tog('mute', 'Don’t count this device', 'Leaves your climbs out of the player totals') : ''}</div>
-      ${S.lb ? `<div class="card"><h2>Leaderboard name</h2><p>You’re climbing as <b>${esc(S.lb.name)}</b>.</p>${btn('Change name', 'rename', 'small')}${btn('Leave the leaderboard', 'unjoin', 'small alt')}</div>` : ''}
+      ${API ? `<div class="card"><h2>Leaderboard</h2>${listBox()}${named() ? `<p class="hint">Unticking stops new scores going up. Leaving also takes down your name and every score you’ve listed.</p><div class="btns">${btn('Change name', 'rename', 'small')}${btn('Leave the leaderboard', 'unjoin', 'small alt')}</div>` : ''}</div>` : ''}
       <div class="card"><h2>Your progress</h2><p>Everything is saved in this browser only. Save a copy if you’re changing phone or clearing your browser.</p><div class="btns">${btn('Save a copy', 'backup', 'small')}<label class="btn small alt">Load a copy<input type="file" id="restore" accept="application/json,.json" class="sr"></label></div></div>
       <div class="card"><h2>Keep it handy</h2><p>${installEvt ? 'Put Crimpossible on your home screen. It works without a signal too.' : 'Use your browser’s “Add to Home Screen” to keep Crimpossible as an app. It works without a signal too.'}</p>${installEvt ? btn('Install', 'install', 'small') : ''}</div>
       <div class="card"><h2>Get in touch</h2><p>Found a bug, think we’re missing an answer, or just have something to say? Email ${mail}.</p></div>
@@ -408,12 +409,27 @@ function week() {
 const weekList = W => `<ul class="wk"><li><b>${W.n}</b> of 7 routes climbed</li><li><b>${W.pts.toLocaleString('en-GB')}</b> points</li><li><b>${W.best}</b> hardest route</li><li><b>${W.tiers[5]}</b> ${W.tiers[5] === 1 ? 'mono' : 'monos'} and <b>${W.tiers[4]}</b> ${W.tiers[4] === 1 ? 'crimp' : 'crimps'}</li>${W.top ? `<li>Best hold: <b>${esc(W.top.n)}</b></li>` : ''}</ul>`;
 
 // ---- leaderboard ----
-const boardJoin = d => { const r = S.days[d]; if (S.lb && S.lb.on) return `<div class="card"><div class="mini-board" id="mb"><p>You’re on the leaderboard as <b>${esc(S.lb.name)}</b>.</p></div>${cur.s === 'board' ? '' : btn('See the leaderboard', 'go:board', 'small')}</div>`; if (d !== today()) return ''; return `<div class="card"><h2>Put it on the board</h2>${r && !r.late ? `<p>Pick a name, or leave it blank and we’ll give you one. Please don’t use your real name.</p><form id="jf" class="inline" data-d="${d}"><label class="sr" for="nm">Leaderboard name</label><input id="nm" maxlength="18" autocomplete="off" placeholder="Like Crimpy Gecko"><button class="small">Join</button></form><p id="jm" role="status"></p>` : `<p>Finish today’s route first, then you can add your score.</p>${btn('Climb today’s route', 'daily', 'small')}`}</div>`; };
+// S.auto: 1 list my Dailies, 0 don't, null never touched, which means yes unless this device isn't counted. A finished route's lb: 0 not listed, 1 should be but the server hasn't said so yet, 2 listed. (No lb: it was finished before the box existed.)
+const wants = () => !!API && (S.auto == null ? !S.set.mute : !!S.auto), named = () => !!(S.lb && S.lb.on);
+const listBox = () => (API ? `<label class="tick"><input type="checkbox" data-lb autocomplete="off" ${wants() ? 'checked' : ''}><span><b>List my score ${named() ? `as ${esc(S.lb.name)}` : 'under a random name'}</b><small>Others on the board can compare answers with you. Untick to climb privately.</small></span></label>` : '');
+let listing = false, listErr = '';
+const boardJoin = d => {
+  const r = S.days[d], done = r && !r.late, card = h => `<div class="card" id="bj" tabindex="-1">${h}</div>`;
+  if (done && r.lb === 1 && d >= addDays(today(), -1)) return card(listing ? '<p>Adding your score to the leaderboard…</p>' : `<h2>Not on the board yet</h2><p>${esc(listErr || 'We couldn’t reach the leaderboard.')} Your score is safe on this device.</p>${btn('Try again', 'list:' + d, 'small')}`);
+  if (done && (r.lb === 2 || (r.lb == null && named()))) return card(`<div class="mini-board" id="mb"><p>You’re on the leaderboard as <b>${esc(S.lb ? S.lb.name : '')}</b>.</p></div><div class="btns">${btn('Change name', 'rename', 'small')}${cur.s === 'board' ? '' : btn('See the leaderboard', 'go:board', 'small alt')}</div>${btn('Leave the leaderboard', 'unjoin', 'link')}`);
+  if (d !== today()) return ''; const once = wants() ? '' : ' This lists today’s score only.';
+  if (done && named()) return card(`<h2>Put it on the board</h2><p>This score isn’t listed.${once}</p>${btn(`Add it as ${esc(S.lb.name)}`, 'list:' + d, 'small')}`);
+  return `<div class="card" id="bj" tabindex="-1"><h2>${done ? 'Put it on the board' : 'Get on the board'}</h2>${done ? `<p>Pick a name, or leave it blank and we’ll give you one. Please don’t use your real name.${once}</p><form id="jf" class="inline" data-d="${d}"><label class="sr" for="nm">Leaderboard name</label><input id="nm" maxlength="18" autocomplete="off" placeholder="Like Crimpy Gecko"><button class="small">Join</button></form><p id="jm" role="status"></p>` : S.open.daily && S.open.daily.day === d ? `<p>Finish today’s route first.</p>${btn('Carry on', 'daily', 'small')}` : `<p>Finish today’s route and your score goes up.</p>${listBox()}${btn('Climb today’s route', 'daily', 'small')}`}</div>`; };
+// Lists a finished Daily, and shows how that went wherever its card is on screen.
+async function list(d) {
+  if (listing || !S.days[d]) return; const show = () => { const e = $('#bj'), at = cur.s === 'board' ? cur.a || today() : cur.s === 'result' && last ? last.rec.day : ''; if (!e || at !== d) return; const f = e.contains(document.activeElement); e.outerHTML = boardJoin(d); if (f) ($('#bj button') || $('#bj')).focus({ preventScroll: true }); loadBoard(d); };
+  S.days[d].lb = 1; save(); listing = true; show(); const v = await join(d); listing = false; listErr = (v && v.e) || ''; show(); say(v && v.name ? `You’re on the leaderboard as ${v.name}.` : 'Your score isn’t on the leaderboard yet.');
+}
 async function join(d, name) {
   const r = S.days[d]; if (!r || r.late) return null;
-  if (!S.lb) S.lb = { key: uuid(), name: '', on: 0 };
-  const v = await call('/join', { d, key: S.lb.key, name: name || S.lb.name || '', a: r.res.map(x => (x.t ? [x.n, x.ai ? 1 : 0, x.g] : null)) });
-  if (v && v.name) { S.lb.name = v.name; S.lb.on = 1; save(); } return v;
+  if (!S.lb) { S.lb = { key: uuid(), name: '', on: 0 }; save(); } // saved before it's sent, so an entry can always be changed or deleted from here
+  const v = await call('/join', { d, key: S.lb.key, name: name || S.lb.name || '', a: r.res.map(x => (x.t ? [x.n, x.ai ? 1 : 0, x.g] : null)) }, 15000);
+  if (v && v.name && S.lb && S.days[d]) { S.lb.name = v.name; S.lb.on = 1; S.days[d].lb = 2; save(); } return v;
 }
 const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (+c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (+c / 4)))).toString(16)));
 async function loadBoard(d) {
@@ -533,7 +549,8 @@ const acts = {
   surprise: () => { for (const k in LOOK) { const l = LOOK[k].map((_, i) => i).filter(i => kit(k, i).need <= S.chalk); trying[k] = l[Math.floor(Math.random() * l.length)]; } keepFit(); showFit(); say(`New climber: ${['hair', 'cut', 'fit'].map(k => kit(k).n.toLowerCase()).join(', ')}.`); },
   report: () => { const r = run(), p = prompt(r), l = [...new Set([...r.rej.map(x => x[0]), r.res[r.i].t ? '' : r.res[r.i].g].filter(Boolean))]; dialog('Which one should have counted?', `<p>${esc(p.q)}</p><div class="chips col">${l.map((a, i) => `<label><input type="radio" name="rep" value="${i}" ${i ? '' : 'checked'}><span>${esc(a)}</span></label>`).join('')}</div>`, async () => { const a = l[+$('#dlg [name=rep]:checked').value]; const v = await call('/report', { id: p.id, a }); toast(v && v.ok ? 'Thanks. We’ll take a look.' : 'Couldn’t send that. Try again later.'); }, 'Send', 'Cancel'); },
   rename: () => dialog('Change your name', '<p>Up to 18 letters or numbers. Leave it blank for a random one. Please don’t use your real name.</p><label class="sr" for="nn">New name</label><input id="nn" maxlength="18" autocomplete="off"><p id="nnm" role="status"></p>', async () => { const v = await call('/rename', { key: S.lb.key, name: $('#nn').value.trim() }); if (v && v.name) { S.lb.name = v.name; save(); render(); toast(`You’re now ${v.name}.`); } else { $('#nnm').textContent = v && v.e ? v.e : 'The leaderboard isn’t answering.'; return false; } }, 'Change', 'Cancel'),
-  unjoin: () => dialog('Leave the leaderboard?', '<p>Your name and scores come off the board now. You can join again any time.</p>', async () => { const v = await call('/leave', { key: S.lb.key }); if (!v || !v.ok) { toast('Couldn’t reach the leaderboard. Try again later.'); return; } S.lb = null; save(); render(); }, 'Leave', 'Stay'),
+  list: d => list(d),
+  unjoin: () => dialog('Leave the leaderboard?', '<p>Your name and every score you’ve listed come off the board now, and new ones stay off it. To join in again, tick “List my score” on the home screen.</p>', async () => { const v = await call('/leave', { key: S.lb.key }); if (!v || !v.ok) { toast('Couldn’t reach the leaderboard. Try again later.'); return; } S.lb = null; S.auto = 0; for (const k in S.days) if (S.days[k].lb) S.days[k].lb = 0; save(); render(); }, 'Leave', 'Stay'),
   backup: () => { download(new Blob([JSON.stringify(S)], { type: 'application/json' }), `crimpossible-${today()}.json`); toast('Copy saved to your downloads.'); },
   install: async () => { if (installEvt) { installEvt.prompt(); await installEvt.userChoice; installEvt = null; render(); } },
   wipe: () => dialog('Delete everything?', `<p>Your ${plural(dayRecs().length, 'route')}, streak, chalk and kit will be gone for good.${S.lb ? ' Your leaderboard name goes too.' : ''}</p>`, async () => { if (S.lb) { const v = await call('/leave', { key: S.lb.key }); if (!v || !v.ok) { toast('Couldn’t reach the leaderboard to remove your name, so nothing was deleted. Try again later.'); return; } } S = blank(); try { store.removeItem(KEY); store.removeItem(KEY + '.draft'); store.removeItem(KEY + '.broken'); } catch (e) {} last = null; go('home'); toast('All gone. Fresh start.'); }, 'Delete it all', 'Keep it'),
@@ -548,7 +565,8 @@ document.addEventListener('submit', e => {
 });
 document.addEventListener('input', e => { if (e.target.id === 'guess') draftSet(e.target.value); });
 document.addEventListener('change', e => {
-  const t = e.target; if (t.dataset.set) { S.set[t.dataset.set] = t.checked ? 1 : 0; save(); document.body.classList.toggle('rm', calm()); if (t.dataset.set === 'snd') sfx.clack(4); if (t.dataset.set === 'flat') { dropGym(); if (!t.checked) loadGym(); } }
+  const t = e.target; if ('lb' in t.dataset) { S.auto = t.checked ? 1 : 0; save(); }
+  if (t.dataset.set) { S.set[t.dataset.set] = t.checked ? 1 : 0; save(); document.body.classList.toggle('rm', calm()); if (t.dataset.set === 'snd') sfx.clack(4); if (t.dataset.set === 'flat') { dropGym(); if (!t.checked) loadGym(); } if (t.dataset.set === 'mute' && $('[data-lb]')) $('[data-lb]').checked = wants(); }
   if (t.id === 'restore' && t.files[0]) t.files[0].text().then(x => { let o; try { o = JSON.parse(x); } catch (_) {} if (!isSave(o)) return dialog('That isn’t a Crimpossible copy', '<p>Choose the file you saved from this page. It’s called crimpossible, then a date.</p>'); dialog('Load this copy?', `<p>It has ${plural(Object.keys(o.days).length, 'route')} in it. It replaces everything saved in this browser.</p>`, () => { for (const k in o.days) if (!/^\d{4}-\d\d-\d\d$/.test(k)) delete o.days[k]; try { store.setItem(KEY, JSON.stringify(o).replace(/[<>]/g, '')); } catch (_) {} S = read(); last = null; go('home'); toast('Progress loaded.'); }, 'Load it', 'Cancel'); t.value = ''; });
 });
 document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role=button]')) { e.preventDefault(); const [k, a] = e.target.dataset.act.split(':'); acts[k](a); } if (e.key === 'Escape' && !$('#dlg').open && !['home', 'play'].includes(cur.s)) go('home'); });
@@ -556,6 +574,7 @@ document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === 
 addEventListener('storage', e => { if (e.key !== KEY || !e.newValue) return; if (cur.s === 'play') { const mine = run(), o = read(), theirs = o.open[slot]; if (!mine || (theirs && theirs.res.length === mine.res.length && theirs.i === mine.i)) return; clearInterval(timer); S = o; go('home', null, true); toast('This climb carried on in another tab.'); } else { S = read(); render(); } });
 setInterval(() => { $$('.cd').forEach(e => { e.textContent = countdown(); }); if (cur.s === 'home' && render.day && render.day !== today()) render(); render.day = today(); }, 15000);
 
+{ const e = $('[data-lb]'); if (e && !e.checked && S.auto == null && API) { S.auto = 0; save(); } } // unticked in index.html's own first screen, before the game had loaded
 tidy(); try { history.replaceState({ s: 'home', a: null }, ''); } catch (e) {}
 render(); if (!flat()) setTimeout(loadGym, 30); document.fonts.ready.then(place);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});

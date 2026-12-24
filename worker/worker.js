@@ -139,6 +139,7 @@ const SETUP = [
   'CREATE TABLE IF NOT EXISTS verdicts (k TEXT PRIMARY KEY, id INTEGER NOT NULL, a TEXT NOT NULL, v TEXT NOT NULL, n TEXT, day TEXT NOT NULL, uses INTEGER NOT NULL, done INTEGER NOT NULL DEFAULT 0)',
   'CREATE TABLE IF NOT EXISTS players (id INTEGER PRIMARY KEY AUTOINCREMENT, h TEXT NOT NULL UNIQUE, name TEXT NOT NULL, lname TEXT NOT NULL UNIQUE, flags INTEGER NOT NULL DEFAULT 0)',
   'CREATE TABLE IF NOT EXISTS scores (day TEXT NOT NULL, player INTEGER NOT NULL, score INTEGER NOT NULL, at INTEGER NOT NULL, a TEXT NOT NULL, PRIMARY KEY (day, player))',
+  'CREATE INDEX IF NOT EXISTS scores_rank ON scores (day, score DESC, at)', 'CREATE INDEX IF NOT EXISTS scores_player ON scores (player)',
   'CREATE TABLE IF NOT EXISTS reports (id INTEGER NOT NULL, a TEXT NOT NULL, n INTEGER NOT NULL, day TEXT NOT NULL, PRIMARY KEY (id, a))',
 ];
 let ready = null;
@@ -250,8 +251,9 @@ function nicknameOk(name) {
   return !words.some(w => BAD_WORD.test(w) || BAD_WORD.test(w.replace(/(.)\1+/g, '$1')));
 }
 
-const ADJ = 'Crimpy Chalky Pumped Sketchy Dynamic Static Sandy Grippy Sticky Bold Humble Sleepy Mossy Dusty Nimble Bendy Mighty Steady Zesty Cosmic Rowdy Sunny Breezy Speedy Quiet Lucky Feral Jazzy Wobbly Stoked'.split(' ');
-const NOUN = 'Gecko Goat Squirrel Lizard Marmot Ibex Spider Badger Otter Pigeon Puffin Sloth Lemur Raven Beta Boulder Cobble Pebble Tufa Arete Volume Jug Sloper Pinch Mono Hueco Whipper Belayer Spotter Setter'.split(' ');
+// Random names. Every pair goes through the filter above in tests/worker.test.mjs, and nothing here is about anybody's body.
+const ADJ = 'Crimpy Chalky Sketchy Dynamic Static Sandy Grippy Sticky Bold Humble Sleepy Mossy Dusty Nimble Bendy Mighty Steady Zesty Cosmic Rowdy Sunny Breezy Speedy Quiet Lucky Feral Jazzy Wobbly Stoked Alpine Amber Ancient Arctic Bashful Blazing Brave Bright Brisk Bubbly Bumpy Calm Carefree Careful Cheerful Cheery Chilly Chipper Chirpy Chossy Clever Cloudy Cobalt Cobbled Coastal Comfy Copper Coral Cosy Crafty Crispy Crystal Curious Curly Dapper Daring Dashing Dizzy Dreamy Eager Early Earthy Electric Epic Fabled Fancy Fearless Fiery Fizzy Flashy Floaty Fluffy Flying Focused Foggy Friendly Frosty Funky Fuzzy Gentle Giddy Glowing Golden Grand Gritty Groovy Happy Heroic Hidden Honest Icy Indigo Jaunty Jolly Jumpy Keen Kindly Leafy Leaping Limber Lively Lofty Loyal Lunar Magic Mellow Merry Misty Modest Muddy Neon Nifty Noble Nordic Orange Patient Peachy Peppy Plucky Polite Proud Purple Quick Quirky Rapid Ready Roaming Rocky Rosy Royal Rugged Rusty Salty Savvy Scenic Shady Sharp Shiny Silent Silver Sleek Smiley Smooth Snappy Snowy Soaring Solar Sparky Speckled Spicy Spry Starry Stealthy Stellar Stormy Sturdy Sunlit Super Swift Tidy Toasty Topaz Tricky Trusty Turbo Twilight Twisty Upbeat Vivid Volcanic Wavy Whizzy Wild Windy Wintry Wise Witty Woolly Zany Zippy'.split(' ');
+const NOUN = 'Gecko Goat Squirrel Lizard Marmot Ibex Spider Badger Otter Pigeon Puffin Sloth Lemur Raven Beta Boulder Cobble Pebble Tufa Arete Volume Sloper Pinch Mono Hueco Whipper Belayer Spotter Setter Chamois Condor Eagle Falcon Kestrel Osprey Buzzard Owl Chough Wren Robin Gull Gannet Heron Magpie Jackdaw Rook Finch Penguin Pika Chipmunk Koala Panda Fox Wolf Lynx Puma Leopard Ocelot Bobcat Caracal Ferret Stoat Marten Hedgehog Hare Rabbit Moose Elk Yak Llama Alpaca Bison Pony Ram Toad Frog Newt Skink Iguana Tortoise Turtle Beetle Cricket Ant Moth Mantis Firefly Snail Limpet Octopus Narwhal Seal Husky Collie Terrier Beagle Corgi Harness Chalkbag Cam Hex Sling Helmet Piton Crashpad Anchor Belay Beanie Brush Topo Quickdraw Compass Lantern Kettle Bivvy Bothy Camper Bagel Biscuit Flapjack Waffle Pretzel Noodle Pickle Cookie Crimp Crag Summit Peak Ledge Slab Ridge Gully Canyon Cairn Cave Cliff Dihedral Corner Flake Pocket Edge Overhang Roof Prow Spire Pinnacle Pillar Tower Valley Glacier Cornice Moraine Scree Talus Gabbro Granite Basalt Slate Quartz Flint Fossil Meadow Climber Boulderer Dyno Mantel Gaston Heelhook Toehook Kneebar Crux Onsight Redpoint Sender Project Traverse Rambler Scrambler Hiker Nomad Ranger Scout Explorer Trekker Comet Rocket Meteor Thunder'.split(' ');
 const pick = l => l[crypto.getRandomValues(new Uint32Array(1))[0] % l.length];
 const hash = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, '0')).join('');
 const UUID = /^[0-9a-f]{8}-[0-9a-f-]{27}$/;
@@ -281,15 +283,24 @@ async function tally(env, d, a) {
 async function join(env, b) {
   if (!DAY_RE.test(b.d) || !near(b.d, 1) || typeof b.key !== 'string' || !UUID.test(b.key)) return bad();
   const r = await tally(env, b.d, b.a); if (!r) return { e: 'Those answers don’t add up with today’s route. Reload the game and try again.' };
-  const w = await setName(env, b.key, b.name); if (w.e) return w;
-  await (await db(env)).prepare('INSERT OR IGNORE INTO scores VALUES (?, ?, ?, ?, ?)').bind(b.d, w.id, r.score, Date.now(), JSON.stringify(r.a)).run(); return { name: w.name };
+  const w = (await me(env, b.key)) || await setName(env, b.key, b.name); if (w.e) return w; // someone who already has a name keeps it: only /rename changes it
+  const x = await db(env), old = !(await x.prepare("SELECT 1 AS y FROM counts WHERE kind = 'board' AND day = ? LIMIT 1").bind(b.d).first()); await x.batch([
+    ...(old ? [x.prepare("INSERT INTO counts SELECT 'board', ?1, score, COUNT(*), 0, 0 FROM scores WHERE day = ?1 AND NOT EXISTS (SELECT 1 FROM counts WHERE kind = 'board' AND day = ?1) GROUP BY score").bind(b.d)] : []), // the first join of a day, in case the day began before scores were counted
+    x.prepare("INSERT INTO counts SELECT 'board', ?1, ?3, 1, 0, 0 WHERE NOT EXISTS (SELECT 1 FROM scores WHERE day = ?1 AND player = ?2) ON CONFLICT (kind, day, a) DO UPDATE SET n = n + 1").bind(b.d, w.id, String(r.score)),
+    x.prepare('INSERT OR IGNORE INTO scores VALUES (?, ?, ?, ?, ?)').bind(b.d, w.id, r.score, Date.now(), JSON.stringify(r.a))]); return { name: w.name };
 }
+// How many climbers got each score that day, kept in counts as kind 'board'. Reading everyone's score each time would use up the free allowance at about 1,100 finishers a day.
+async function spread(x, d) {
+  const { results } = await x.prepare("SELECT CAST(a AS INTEGER) AS s, n FROM counts WHERE kind = 'board' AND day = ?").bind(d).all();
+  return results.length ? results : (await x.prepare('SELECT score AS s, COUNT(*) AS n FROM scores WHERE day = ? GROUP BY score').bind(d).all()).results; // a day from before scores were counted
+}
+const unlist = (x, id) => x.batch([x.prepare("UPDATE counts SET n = n - 1 WHERE kind = 'board' AND (day, a) IN (SELECT day, CAST(score AS TEXT) FROM scores WHERE player = ?)").bind(id), x.prepare('DELETE FROM scores WHERE player = ?').bind(id), x.prepare('DELETE FROM players WHERE id = ?').bind(id)]);
 async function board(env, b) {
   if (!DAY_RE.test(b.d)) return bad(); const x = await db(env), w = await me(env, b.key);
-  const { results } = await x.prepare('SELECT p.id, p.name, s.score, RANK() OVER (ORDER BY s.score DESC) AS rank FROM scores s JOIN players p ON p.id = s.player WHERE s.day = ? ORDER BY s.score DESC, s.at LIMIT 50').bind(b.d).all();
-  const n = await x.prepare('SELECT COUNT(*) AS n FROM scores WHERE day = ?').bind(b.d).first('n'); let mine = null;
-  if (w) { const s = await x.prepare('SELECT score FROM scores WHERE day = ? AND player = ?').bind(b.d, w.id).first('score'); if (s != null) mine = { id: w.id, name: w.name, score: s, rank: 1 + (await x.prepare('SELECT COUNT(*) AS n FROM scores WHERE day = ? AND score > ?').bind(b.d, s).first('n')) }; }
-  return { top: results, n, me: mine };
+  const { results } = await x.prepare('SELECT p.id, p.name, s.score FROM scores s JOIN players p ON p.id = s.player WHERE s.day = ? ORDER BY s.score DESC, s.at LIMIT 50').bind(b.d).all();
+  const all = await spread(x, b.d), sum = f => all.reduce((t, r) => t + (f(r.s) ? r.n : 0), 0), rank = s => 1 + sum(v => v > s); let mine = null;
+  if (w) { const s = await x.prepare('SELECT score FROM scores WHERE day = ? AND player = ?').bind(b.d, w.id).first('score'); if (s != null) mine = { id: w.id, name: w.name, score: s, rank: rank(s) }; }
+  return { top: results.map(r => ({ ...r, rank: rank(r.score) })), n: sum(() => true), me: mine };
 }
 async function compare(env, b) { // answers are only shown to someone whose own score is on that day's board
   if (!DAY_RE.test(b.d) || !int(b.id, 1, 1e9)) return bad(); const x = await db(env), w = await me(env, b.key);
@@ -297,7 +308,7 @@ async function compare(env, b) { // answers are only shown to someone whose own 
   const r = await x.prepare('SELECT p.name, s.score, s.a FROM scores s JOIN players p ON p.id = s.player WHERE s.day = ? AND p.id = ?').bind(b.d, b.id).first(); if (!r) return { e: 'gone' };
   return { name: r.name, score: r.score, a: JSON.parse(r.a).map(v => v && [v[0], v[1]]) };
 }
-async function leave(env, b) { const w = await me(env, b.key); if (w) { const x = await db(env); await x.batch([x.prepare('DELETE FROM scores WHERE player = ?').bind(w.id), x.prepare('DELETE FROM players WHERE id = ?').bind(w.id)]); } return { ok: 1 }; }
+async function leave(env, b) { const w = await me(env, b.key); if (w) await unlist(await db(env), w.id); return { ok: 1 }; }
 async function report(env, b) {
   const a = typeof b.a === 'string' ? b.a.trim() : ''; if (!int(b.id, 1, 1e6) || !a || a.length > 120) return bad(); const x = await db(env);
   if ((await x.prepare('SELECT COUNT(*) AS n FROM reports WHERE day = ?').bind(today()).first('n')) > 400) return { ok: 1 };
@@ -313,10 +324,10 @@ async function admin(req, env, b, ip) {
   tries.delete(ip); const x = await db(env), B = await bank(env);
   if (b.do === 'verdict' && typeof b.k === 'string' && ['wrong', 'new', 'keep'].includes(b.v)) { await (b.v === 'keep' ? x.prepare('UPDATE verdicts SET done = 1 WHERE k = ?').bind(b.k) : x.prepare('UPDATE verdicts SET v = ?, n = NULL, done = 1 WHERE k = ?').bind(b.v, b.k)).run(); return [{ ok: 1 }]; }
   if (b.do === 'report' && int(b.id, 1, 1e6)) { await x.prepare('DELETE FROM reports WHERE id = ? AND a = ?').bind(b.id, String(b.a)).run(); return [{ ok: 1 }]; }
-  if (b.do === 'player' && int(b.id, 1, 1e9)) { if (b.v === 'rename') { let n; do n = pick(ADJ) + ' ' + pick(NOUN) + ' ' + (10 + crypto.getRandomValues(new Uint32Array(1))[0] % 90); while (n.length > 21); await x.prepare('UPDATE players SET name = ?, lname = ?, flags = 0 WHERE id = ?').bind(n, n.toLowerCase().replace(/ /g, ''), b.id).run(); } else if (b.v === 'remove') await x.batch([x.prepare('DELETE FROM scores WHERE player = ?').bind(b.id), x.prepare('DELETE FROM players WHERE id = ?').bind(b.id)]); else await x.prepare('UPDATE players SET flags = 0 WHERE id = ?').bind(b.id).run(); return [{ ok: 1 }]; }
+  if (b.do === 'player' && int(b.id, 1, 1e9)) { if (b.v === 'rename') { let n; do n = pick(ADJ) + ' ' + pick(NOUN) + ' ' + (10 + crypto.getRandomValues(new Uint32Array(1))[0] % 90); while (n.length > 21); await x.prepare('UPDATE players SET name = ?, lname = ?, flags = 0 WHERE id = ?').bind(n, n.toLowerCase().replace(/ /g, ''), b.id).run(); } else if (b.v === 'remove') await unlist(x, b.id); else await x.prepare('UPDATE players SET flags = 0 WHERE id = ?').bind(b.id).run(); return [{ ok: 1 }]; }
   const from = addDays(today(), -Math.min(90, num(b.days, 30))), q = (s, ...v) => x.prepare(s).bind(...v).all().then(r => r.results);
   const [counts, news, matches, wrongs, reports, players, flagged] = await Promise.all([
-    q('SELECT kind, day, a, n, total, top FROM counts WHERE day >= ?', from), q("SELECT k, id, a, uses, day FROM verdicts WHERE v = 'new' AND done = 0 ORDER BY uses DESC, day DESC LIMIT 300"), q("SELECT k, id, a, n, uses, day FROM verdicts WHERE v = 'match' AND done = 0 ORDER BY uses DESC, day DESC LIMIT 300"), q("SELECT k, id, a, uses, day FROM verdicts WHERE v = 'wrong' AND done = 0 ORDER BY uses DESC, day DESC LIMIT 200"),
+    q("SELECT kind, day, a, n, total, top FROM counts WHERE day >= ? AND kind <> 'board'", from), q("SELECT k, id, a, uses, day FROM verdicts WHERE v = 'new' AND done = 0 ORDER BY uses DESC, day DESC LIMIT 300"), q("SELECT k, id, a, n, uses, day FROM verdicts WHERE v = 'match' AND done = 0 ORDER BY uses DESC, day DESC LIMIT 300"), q("SELECT k, id, a, uses, day FROM verdicts WHERE v = 'wrong' AND done = 0 ORDER BY uses DESC, day DESC LIMIT 200"),
     q('SELECT id, a, n, day FROM reports ORDER BY n DESC, day DESC LIMIT 200'), q('SELECT p.id, p.name, s.score FROM scores s JOIN players p ON p.id = s.player WHERE s.day = ? ORDER BY s.score DESC LIMIT 100', today()), q('SELECT id, name, flags FROM players WHERE flags > 0 ORDER BY flags DESC LIMIT 100')]);
   return [{ today: today(), start: B.start, cap: cap(env), ai: !!env.ANTHROPIC_API_KEY, kill: !!env.KILL, counts, news, matches, wrongs, reports, players, flagged }];
 }

@@ -32,7 +32,7 @@
 <link rel="preload" href="fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <!-- Someone who has played before gets their own card a moment later, so the first-visit words below don't flash up for them. -->
 <script>try { if (localStorage['crimpossible.v1'] || /[?&]beat=/.test(location.search)) document.documentElement.className = 'back'; } catch (e) {}</script>
-<noscript><style>#app button { display: none; }</style></noscript>
+<noscript><style>#app button, .tick { display: none !important; }</style></noscript>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body data-screen="home">
@@ -40,7 +40,7 @@
 <!-- The first-visit home screen, word for word, until game.js draws the real one in its place. tests/game.test.cjs checks that the two match. -->
 <section class="top pre"><header class="brand"><h1 tabindex="-1" class="mark">Crimpossible</h1><button type="button" class="ico" data-act="go:settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></header>
 <div class="stage"><p class="head">Find the hold nobody else grabs.</p></div>
-<div class="card cta"><p>Seven climbing prompts, 25 seconds each. The rarer your right answer, the smaller the hold and the bigger the score.</p><noscript><p><b>The game needs JavaScript.</b> Turn it on in your browser settings to play.</p></noscript><button type="button" class="big" data-act="daily">Climb today’s route</button><div class="links"><button type="button" class="link" data-act="go:practice">Bouldering practice</button><a class="link" href="how-to-play.html">How to play</a></div></div></section>
+<div class="card cta"><p>Seven climbing prompts, 25 seconds each. The rarer your right answer, the smaller the hold and the bigger the score.</p><noscript><p><b>The game needs JavaScript.</b> Turn it on in your browser settings to play.</p></noscript><label class="tick"><input type="checkbox" data-lb autocomplete="off" checked><span><b>List my score under a random name</b><small>Others on the board can compare answers with you. Untick to climb privately.</small></span></label><button type="button" class="big" data-act="daily">Climb today’s route</button><div class="links"><button type="button" class="link" data-act="go:practice">Bouldering practice</button><a class="link" href="how-to-play.html">How to play</a></div></div></section>
 </main>
 <div id="live" class="sr" aria-live="polite"></div>
 <div id="toast" role="status"></div>
