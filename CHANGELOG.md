@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2.0 (not live yet)
+## 1.2.0 (24 December 2026)
 
 - Four new pages: types of climbing holds (with pictures from the game's own wall), an A to Z of climbing terms, climbing grades explained with conversion tables, and a 20-question climbing quiz. Each links to the others and to today's route.
 - Links to them at the bottom of the home screen and on How to play.
