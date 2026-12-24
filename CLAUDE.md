@@ -14,11 +14,12 @@ It's a game, not a lesson: no Class mode, no study material. Look: a bright clim
 - `stats.html`: Noah's page. `stats.html#demo` shows it with made-up numbers.
 - `gym/`: the 3D gym in the Print look. `grip.mjs` is how each hand takes each kind of hold and how a foot stands or smears, `sim.mjs` is how the climber moves (no drawing in either), `figure.js` builds a person from `LOOK`, `scene.js` is the wall, room, camera and printing. `tools/build-gym.cjs` packs it with three.js into `gym.js`, which the game loads after the page has appeared. Never edit `gym.js`.
 - The gym is one canvas behind the page. Each screen that shows it leaves a `#gap`, and `place()` in `game.js` points the camera there. The flat drawings in `art.js` are the backup (no 3D, a slow phone, or "Simple pictures" in Settings), so every screen must work both ways.
+- For search engines: `index.html` holds the first-visit home screen word for word until `game.js` replaces it, so change both together (a test compares them). `tools/sitemap.cjs` keeps `sitemap.xml` in step with every page that has a canonical link. `googlecaa01b733645d7c7.html` and `fea1e5bdd7f6dc8c745d5dee978e8311.txt` prove who owns the site: never delete them.
 - `preview/`: git-ignored single-file previews.
 
 ## After a change
 
-1. `node tools/build-gym.cjs` if `gym/` changed; `node tools/build.cjs` if the bank changed; `node tools/build-worker.cjs` if `engine.js` or `worker/` changed; always `node tools/build-pages.cjs` (pages, icons, previews).
+1. `node tools/build-gym.cjs` if `gym/` changed; `node tools/build.cjs` if the bank changed; `node tools/build-worker.cjs` if `engine.js` or `worker/` changed; always `node tools/build-pages.cjs` (pages, icons, sitemap, previews).
 2. `node tests/engine.test.cjs`, `node --no-warnings tests/worker.test.mjs`, `node tests/game.test.cjs` (flat drawings) and `node tests/gym.test.cjs` (3D gym) (both need the previews built).
 3. For a release: the same new version in `VERSION` (`game.js`) and `CACHE` (`sw.js`), and a `CHANGELOG.md` entry.
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.1 (24 December 2026)
+
+- Google can read the game. The first screen's words are in the page itself, so they also show sooner on a slow phone, and the game takes over without anything moving.
+- A clearer title and description, link-preview details for every page, and facts for Google about the game (free, plays in a web browser).
+- `sitemap.xml`, which keeps itself in step with the real pages, `robots.txt`, `favicon.ico`, and the files that prove to Google and Bing who owns the site.
+- Nothing about playing, scoring or saves has changed.
+
 ## 1.1.0 (24 December 2026)
 
 - The AI answer checker, leaderboard and player counts are on. The game now talks to the Crimpossible Worker.

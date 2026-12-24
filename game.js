@@ -1,6 +1,6 @@
 // Crimpossible: screens, rounds and saved progress. The rules live in engine.js, the pictures in art.js.
 'use strict';
-const VERSION = '1.1.0', KEY = 'crimpossible.v1', B = BANK, N = 7;
+const VERSION = '1.1.1', KEY = 'crimpossible.v1', B = BANK, N = 7;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], app = $('#app');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const plural = (n, w, ws) => `${n.toLocaleString('en-GB')} ${n === 1 ? w : ws || w + 's'}`;
@@ -228,7 +228,7 @@ function go(s, a = null, stay) {
   render(); if (!stay || s === 'play') { scrollTo(0, 0); const h = $('h1', app); if (s !== 'play' && h) h.focus({ preventScroll: true }); }
 }
 function render() {
-  document.body.dataset.screen = cur.s; document.body.classList.toggle('rm', calm()); document.title = 'Crimpossible: the daily climbing game';
+  document.body.dataset.screen = cur.s; document.body.classList.toggle('rm', calm());
   (screens[cur.s] || screens.home)(cur.a); showGym();
 }
 addEventListener('popstate', e => { if ($('#dlg').open) $('#dlg').close(); const st = e.state || { s: 'home' }; cur = { s: st.s === 'play' && !run() ? 'home' : st.s, a: st.a || null }; cancelAnimationFrame(anim); clearInterval(timer); render(); scrollTo(0, 0); });

@@ -3,23 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Crimpossible: the daily climbing game</title>
-<meta name="description" content="A free daily climbing game. Seven prompts, 25 seconds each. Name the right answer nobody else thinks of: the rarer it is, the smaller the hold and the bigger the score.">
+<title>Crimpossible: Daily Climbing Game and Climbing Quiz</title>
+<meta name="description" content="A free daily climbing quiz and game. Seven prompts, 25 seconds each. The rarer your right answer, the smaller the hold and the bigger your score.">
+<link rel="canonical" href="https://crimpossible.github.io/">
 <meta name="theme-color" content="#aed8eb">
-<meta property="og:title" content="Crimpossible: the daily climbing game">
-<meta property="og:description" content="Seven climbing prompts a day. Find the hold nobody else grabs.">
+<meta property="og:site_name" content="Crimpossible">
+<meta property="og:title" content="Crimpossible: Daily Climbing Game and Climbing Quiz">
+<meta property="og:description" content="A free daily climbing quiz and game. Seven prompts, 25 seconds each. The rarer your right answer, the smaller the hold and the bigger your score.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://crimpossible.github.io/">
+<meta property="og:locale" content="en_GB">
 <meta property="og:image" content="https://crimpossible.github.io/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A climber on a bright gym wall, with the words: Crimpossible. Find the hold nobody else grabs. A free daily climbing game.">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="icon-192.png">
+<meta name="twitter:title" content="Crimpossible: Daily Climbing Game and Climbing Quiz">
+<meta name="twitter:description" content="A free daily climbing quiz and game. Seven prompts, 25 seconds each. The rarer your right answer, the smaller the hold and the bigger your score.">
+<meta name="twitter:image" content="https://crimpossible.github.io/og.png">
+<meta name="twitter:image:alt" content="A climber on a bright gym wall, with the words: Crimpossible. Find the hold nobody else grabs. A free daily climbing game.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Crimpossible","url":"https://crimpossible.github.io/","inLanguage":"en-GB"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Crimpossible","url":"https://crimpossible.github.io/","description":"A free daily climbing quiz and game with seven prompts a day, played in a web browser.","image":"https://crimpossible.github.io/og.png","genre":["Quiz","Trivia"],"gamePlatform":"Web browser","playMode":"SinglePlayer","inLanguage":"en-GB","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"}}</script>
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/bagel-fat-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<!-- Someone who has played before gets their own card a moment later, so the first-visit words below don't flash up for them. -->
+<script>try { if (localStorage['crimpossible.v1'] || /[?&]beat=/.test(location.search)) document.documentElement.className = 'back'; } catch (e) {}</script>
+<noscript><style>#app button { display: none; }</style></noscript>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body data-screen="home">
 <main id="app">
-<noscript><div class="card"><h1>Crimpossible</h1><p>The game needs JavaScript. Turn it on in your browser settings, or read <a href="how-to-play.html">how to play</a>.</p></div></noscript>
+<!-- The first-visit home screen, word for word, until game.js draws the real one in its place. tests/game.test.cjs checks that the two match. -->
+<section class="top pre"><header class="brand"><h1 tabindex="-1" class="mark">Crimpossible</h1><button type="button" class="ico" data-act="go:settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button></header>
+<div class="stage"><p class="head">Find the hold nobody else grabs.</p></div>
+<div class="card cta"><p>Seven climbing prompts, 25 seconds each. The rarer your right answer, the smaller the hold and the bigger the score.</p><noscript><p><b>The game needs JavaScript.</b> Turn it on in your browser settings to play.</p></noscript><button type="button" class="big" data-act="daily">Climb today’s route</button><div class="links"><button type="button" class="link" data-act="go:practice">Bouldering practice</button><a class="link" href="how-to-play.html">How to play</a></div></div></section>
 </main>
 <div id="live" class="sr" aria-live="polite"></div>
 <div id="toast" role="status"></div>

@@ -1,6 +1,6 @@
 /* Crimpossible: a bright climbing gym, printed like a comic. White cards with ink edges and dots for shadow, one ink. */
-@font-face { font-family: Bagel; src: url(fonts/bagel-fat-one-latin-400-normal.woff2) format("woff2"); font-display: swap; }
-@font-face { font-family: Figtree; src: url(fonts/figtree-latin-wght-normal.woff2) format("woff2"); font-weight: 300 900; font-display: swap; }
+@font-face { font-family: Bagel; src: url(fonts/bagel-fat-one-latin-400-normal.woff2) format("woff2"); font-display: block; }
+@font-face { font-family: Figtree; src: url(fonts/figtree-latin-wght-normal.woff2) format("woff2"); font-weight: 300 900; font-display: block; }
 :root { --ink: #1b1440; --soft: #4b4570; --wall: #bfe3f2; --wall2: #aed8eb; --wall3: #cdebf6; --nut: #7fb4cc; --mono: #5b2be0; --line: 2.5px solid var(--ink); --dots: radial-gradient(circle, #1b1440b3 1.25px, transparent 1.6px) 0 0 / 5px 5px; --r: 22px 26px 20px 28px; --rs: 15px 18px 14px 19px; }
 * { box-sizing: border-box; margin: 0; }
 html { -webkit-text-size-adjust: 100%; background: var(--wall2); }
@@ -21,7 +21,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .small, .btn { font-size: 17px; padding: 11px 18px; border-radius: var(--rs); }
 .alt { background: #fff; color: var(--ink); box-shadow: inset 0 0 0 3px var(--ink); } .danger { background: #b3201a; }
 .big:active, .small:active, .tile:active { transform: translateY(3px); box-shadow: none; } .alt:active { box-shadow: inset 0 0 0 3px var(--ink); }
-.link { text-decoration: underline; text-underline-offset: 4px; font-weight: 600; padding: 10px 4px; min-height: 44px; }
+.link { text-decoration: underline; text-underline-offset: 4px; font-weight: 600; padding: 10px 4px; min-height: 44px; display: inline-block; }
 .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; } .btns .big { flex: 1 1 140px; width: auto; font-size: 20px; padding: 14px 10px; }
 .ico { width: 46px; height: 46px; border-radius: var(--rs); background: #fff; border: var(--line); display: grid; place-items: center; flex: none; } .ico svg { width: 24px; fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .card { background: #fff; border-radius: var(--r); border: var(--line); padding: 16px; margin-top: 16px; } .card, .tile, .tape, .fitnote { position: relative; }
@@ -39,6 +39,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .stage { flex: 1; position: relative; min-height: 190px; display: flex; flex-direction: column; } .stage .hero { position: absolute; left: -14px; bottom: 0; width: calc(100% + 28px); height: 100%; max-height: 560px; display: block; } .hero [role=button] { cursor: pointer; }
 .head { font-size: clamp(38px, 12vw, 47px); line-height: .98; padding: 12px 0 6px; max-width: 8.2em; position: relative; z-index: 1; pointer-events: none; }
 .cta { margin-top: 0; } .cta .big { margin-top: 14px; } .links { display: flex; justify-content: space-between; margin: 4px 0 -10px; }
+.back .pre > :not(.brand) { visibility: hidden; }
 .beat { background: #ffeb94; padding: 10px 12px; border-radius: var(--rs); margin-bottom: 10px; }
 .done { display: flex; gap: 14px; align-items: center; } .grade { font-size: 52px; line-height: 1; color: var(--mono); } .done h2 { margin: 0; }
 .tiles { display: grid; gap: 15px; margin-top: 16px; } .tile { background: #fff; display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: var(--line); border-radius: 24px 18px 26px 20px; } .tile:nth-child(even) { border-radius: 18px 26px 20px 24px; }
