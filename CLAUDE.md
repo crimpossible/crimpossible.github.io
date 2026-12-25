@@ -6,7 +6,9 @@ It's a game, not a lesson: no Class mode, no study material. Look: a bright clim
 
 ## Files
 
-- `bank/*.txt`: the prompts and answers, by topic. The format is explained at the top of `tools/build.cjs`. **Edit these, never `bank.js` or `bank.json`.**
+- `bank/*.txt`: the prompts and answers, by topic. The format is explained at the top of `tools/build.cjs`: a wording that starts with `~` is key words, matched anywhere in what was typed. **Edit these, never `bank.js`, `prompts.js` or `bank.json`.** The page starts with `prompts.js`, which has no answers. `bank.js` is the whole bank and loads after the first screen, so nothing may start a climb before `getAnswers()` is done.
+- `tests/answers/*.txt`: thousands of things players might type, and the answer each should land on (`!` lines must be turned down). Add to them when you add answers. `tools/real-words.txt` is ordinary words the matcher must never read as a typo.
+- Bank style: different things never share one answer, because the player sees the first name. Slang goes in as another wording of what it means. A lone everyday word as key words lets almost anything through, so keep those off factual prompts (brands, names, places, games, songs).
 - `schedule.json`: the exact list of Dailies. Made by `tools/build.cjs`. Commit it. Days up to tomorrow never change.
 - `engine.js`: tiers, grades, London dates and the answer matcher. Shared by the game, the tests and the Worker.
 - `art.js` (holds, wall, the jointed climber), `glossary.js`, `game.js` (screens, rounds, saves), `styles.css`, `config.js` (the Worker's address).
@@ -21,7 +23,7 @@ It's a game, not a lesson: no Class mode, no study material. Look: a bright clim
 ## After a change
 
 1. `node tools/build-gym.cjs` if `gym/` changed; `node tools/build.cjs` if the bank changed; `node tools/build-worker.cjs` if `engine.js` or `worker/` changed; always `node tools/build-pages.cjs` (pages, icons, sitemap, previews).
-2. `node tests/engine.test.cjs`, `node --no-warnings tests/worker.test.mjs`, `node tests/game.test.cjs` (flat drawings) and `node tests/gym.test.cjs` (3D gym) (both need the previews built).
+2. `node tests/engine.test.cjs`, `node tests/answers.test.cjs`, `node --no-warnings tests/worker.test.mjs`, `node tests/game.test.cjs` (flat drawings) and `node tests/gym.test.cjs` (3D gym) (both need the previews built).
 3. For a release: the same new version in `VERSION` (`game.js`) and `CACHE` (`sw.js`), and a `CHANGELOG.md` entry.
 
 ## Rules that must hold
@@ -34,7 +36,7 @@ It's a game, not a lesson: no Class mode, no study material. Look: a bright clim
 - The climber's head never turns further than a real neck can, about 70 degrees from the chest. Noah asked for this.
 - The climber moves like a real one. Noah asked for this. A move goes: sag, push with the legs, high foot, hips in, reach, catch, settle, then the other foot. Each hold has its own grip. A hand or foot that's on something never slides off it or floats: the body gives way instead. Feet stand on real holds where there's one in reach, and smear on bare wall where there isn't. `tests/gym.test.cjs` measures all of this, so a new hold shape or pose has to pass it.
 - The locker is one screen with no scrolling: the climber in the middle, arrows level with each part. Noah asked for this too.
-- No answer rewards being thin or losing weight. Many players are under 18.
+- No answer rewards being thin or light, or losing weight, and the AI checker is told the same. Many players are under 18.
 - The leaderboard is on by default, and Noah chose that. The box beside "Climb today's route" is the only thing that turns it on: never list a Daily that was started without it on screen, and an untick or a leave lasts until the player ticks it again. Archive and Bouldering never go on it.
 - The Worker keeps a tally of each day's scores in `counts` (kind `board`), so the board never reads every score. Anything that adds or removes a score must change the tally in the same batch.
 - Kit and trophies come from playing only. Nothing is for sale.

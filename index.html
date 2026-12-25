@@ -45,11 +45,13 @@
 <div id="live" class="sr" aria-live="polite"></div>
 <div id="toast" role="status"></div>
 <dialog id="dlg" aria-labelledby="dlg-h"></dialog>
-<script src="bank.js"></script>
+<script src="prompts.js"></script>
 <script src="engine.js"></script>
 <script src="glossary.js"></script>
 <script src="art.js"></script>
 <script src="config.js"></script>
 <script src="game.js"></script>
+<!-- Just after an update, a slow phone can pair this page with an older saved game.js, which can't start without bank.js. The new one is on its way by then, so load the page again, three times at most. -->
+<script>try { N; sessionStorage.removeItem('again'); } catch (e) { try { const n = +sessionStorage.again || 0; if (n < 3) { sessionStorage.again = n + 1; setTimeout(() => location.reload(), 3000); } } catch (_) {} }</script>
 </body>
 </html>

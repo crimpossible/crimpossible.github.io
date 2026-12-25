@@ -1,4 +1,4 @@
-// Turns bank/*.txt into bank.js (the game) and bank.json (the Worker), and keeps schedule.json.
+// Turns bank/*.txt into bank.js (the game), prompts.js (bank.js without the answers, so the first screen doesn't wait for them) and bank.json (the Worker), and keeps schedule.json.
 //   node tools/build.cjs                 rebuild the bank; days up to tomorrow stay exactly as they are, later days are redrawn only if prompts were added or removed
 //   node tools/build.cjs --start DATE    LAUNCH ONLY: start again with DATE as Daily #1
 // Bank format: "# key | Topic name", then per prompt "@id[flags] text", five tier lines "1: Name|other wording; Name", optional "x: ruled out; ruled out".
@@ -72,8 +72,11 @@ if (sch.pool !== pool || sch.days.length < DAYS) {
   fs.writeFileSync(at('schedule.json'), JSON.stringify(sch).replace(/\],\[/g, '],\n[') + '\n');
 }
 for (const d of sch.days) for (const id of d) if (!byId.has(id)) throw Error(`the schedule uses prompt ${id}, which is gone: put it back (a played day must keep its prompts)`);
-const out = { v: VERSION, start: sch.start, topics, days: sch.days, w: real, prompts: prompts.map(p => (p.x.length ? p : (({ x, ...r }) => r)(p))) };
-fs.writeFileSync(at('bank.js'), '// Made by tools/build.cjs from bank/*.txt. Don\'t edit by hand.\nconst BANK = ' + JSON.stringify(out) + ';\nif (typeof module !== \'undefined\') module.exports = BANK;\n');
-fs.writeFileSync(at('bank.json'), JSON.stringify({ v: VERSION, start: sch.start, days: sch.days, p: prompts.map(p => ({ id: p.id, q: p.q, f: p.f, a: p.a.map(a => [a[0], a[1]]), x: p.x })) }));
+const made = '// Made by tools/build.cjs from bank/*.txt. Don\'t edit by hand.\n', out = { v: VERSION, start: sch.start, topics, days: sch.days, w: real, size: prompts.reduce((n, p) => n + p.a.length, 0), prompts: prompts.map(p => (p.x.length ? p : (({ x, ...r }) => r)(p))) };
+fs.writeFileSync(at('bank.js'), made + 'const BANK = ' + JSON.stringify(out) + ';\nif (typeof module !== \'undefined\') module.exports = BANK;\n');
+const { w, ...first } = out; first.prompts = prompts.map(({ id, t, f, q }) => ({ id, t, f, q }));
+fs.writeFileSync(at('prompts.js'), made + 'const PROMPTS = ' + JSON.stringify(first) + ';\n');
+// One prompt to a line, so the Worker reads only the line it needs: the free plan gives it 10 ms a request.
+fs.writeFileSync(at('bank.json'), JSON.stringify({ v: VERSION, start: sch.start, days: sch.days }).slice(0, -1) + ',"p":[\n' + prompts.map(p => JSON.stringify({ id: p.id, q: p.q, f: p.f, a: p.a.map(a => [a[0], a[1]]), x: p.x })).join(',\n') + '\n]}\n');
 if (args.includes('-v')) console.log(warn.join('\n'));
 console.log(`${prompts.length} prompts, ${prompts.reduce((n, p) => n + p.a.length, 0)} answers, ${prompts.reduce((n, p) => n + p.a.reduce((m, a) => m + a.length - 1, 0), 0)} wordings, ${warn.length} repeats merged, ${cut} more wordings the matcher works out for itself; Daily #1 is ${sch.start}, ${sch.days.length} days`);

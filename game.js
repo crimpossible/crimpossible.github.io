@@ -1,6 +1,6 @@
 // Crimpossible: screens, rounds and saved progress. The rules live in engine.js, the pictures in art.js.
 'use strict';
-const VERSION = '1.3.0', KEY = 'crimpossible.v1', B = BANK, N = 7;
+const VERSION = '1.4.0', KEY = 'crimpossible.v1', B = typeof PROMPTS === 'undefined' ? BANK : PROMPTS, N = 7;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], app = $('#app');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const plural = (n, w, ws) => `${n.toLocaleString('en-GB')} ${n === 1 ? w : ws || w + 's'}`;
@@ -40,6 +40,20 @@ async function call(path, body, ms = 6000) {
 }
 const ping = b => { if (!S.set.mute) return call('/ping', b); return Promise.resolve(null); };
 
+// ---------------- the answers ----------------
+// The page starts with prompts.js, which has no answers. bank.js, by far the biggest file, comes once the first screen is up. No climb starts or carries on without it, so a right answer is never turned away for want of the list.
+// Just after an update a phone can hold some old files and some new, so each works with the other's: bank.js is always the whole bank, and an old page that starts with it still works.
+let coming = null, begin = null;
+const ready = () => !!B.prompts[0].a;
+const getAnswers = () => coming = coming || new Promise((ok, no) => { if (ready() || typeof BANK !== 'undefined') return ok(); const s = document.createElement('script'); s.src = 'bank.js'; s.onload = ok; s.onerror = no; document.head.append(s); }).then(() => {
+  if (!ready()) Object.assign(B, BANK, { byId: null, V: null });
+  (window.requestIdleCallback || setTimeout)(() => vocab(B)); if (cur.s === 'result') render(); // the list of real words takes a moment to make, so it's done before the first guess
+});
+const withAnswers = f => {
+  if (begin) { begin = f; return; } begin = f; toast('Putting the holds up…');
+  getAnswers().then(() => { const b = begin; begin = null; b(); }, () => { begin = coming = null; toast('The holds didn’t load. Check your connection and try again.'); });
+};
+
 // ---------------- rounds ----------------
 // run = {m: 'daily' | 'archive' | 'boulder' | 'project', day, n, ids, secs, i, res, dl, left, rej}. S.open.daily and S.open.other survive a reload.
 let slot = 'other', timer = 0, busy = false;
@@ -47,6 +61,7 @@ const run = () => S.open[slot];
 const prompt = r => promptOf(B, r.ids[r.i]);
 const asking = r => r.res.length === r.i;
 function start(m, o) {
+  if (!ready()) return withAnswers(() => start(m, o));
   slot = m === 'daily' ? 'daily' : 'other';
   const secs = o.secs != null ? o.secs : 25;
   S.open[slot] = { m, day: o.day || '', n: o.n || 0, ids: o.ids, secs, i: 0, res: [], dl: 0, rej: [], ...(m === 'daily' && { lb: wants() ? 1 : 0 }) };
@@ -61,7 +76,7 @@ function startDaily() {
   if (S.seen.how) return begin();
   S.seen.how = 1; save(); howDialog(begin);
 }
-function resume(which) { slot = which; const r = run(); if (!r) return go('home'); if (r.left) { r.dl = Date.now() + r.left; delete r.left; save(); } go('play'); }
+function resume(which) { if (!ready()) return withAnswers(() => resume(which)); slot = which; const r = run(); if (!r) return go('home'); if (r.left) { r.dl = Date.now() + r.left; delete r.left; save(); } go('play'); }
 // A Daily left unfinished when its day ended can't be finished; it can still be climbed from the Archive.
 function tidy() {
   const r = S.open.daily; if (r && r.day !== today() && !(cur.s === 'play' && slot === 'daily')) { ping({ d: r.day, e: 'left', n: r.res.length }); delete S.open.daily; save(); }
@@ -236,7 +251,7 @@ function render() {
   document.body.dataset.screen = cur.s; document.body.classList.toggle('rm', calm());
   (screens[cur.s] || screens.home)(cur.a); showGym();
 }
-addEventListener('popstate', e => { if ($('#dlg').open) $('#dlg').close(); const st = e.state || { s: 'home' }; cur = { s: st.s === 'play' && !run() ? 'home' : st.s, a: st.a || null }; cancelAnimationFrame(anim); clearInterval(timer); render(); scrollTo(0, 0); });
+addEventListener('popstate', e => { if ($('#dlg').open) $('#dlg').close(); const st = e.state || { s: 'home' }; cur = { s: st.s === 'play' && !(run() && ready()) ? 'home' : st.s, a: st.a || null }; cancelAnimationFrame(anim); clearInterval(timer); render(); scrollTo(0, 0); });
 const countdown = () => { const m = Math.ceil(toMidnight(Date.now()) / 6e4); return m > 59 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`; };
 const tierLine = x => x.t ? `${TIERS[x.t].n}, ${plural(x.p, 'point')}` : 'No hold, 0 points';
 const dots = res => res.map(x => holdIcon(x.t, 26)).join('');
@@ -301,7 +316,7 @@ const screens = {
       <div class="btns">${btn('Share result', 'share', 'big')}${btn('Save picture', 'picture', 'big alt')}</div></div>
       ${got && last.fresh ? rewards(got) : ''}
       ${rec.m === 'daily' && API ? boardJoin(day) : ''}
-      <div class="card"><h2>Move by move</h2><ol class="moves">${rec.res.map((x, i) => `<li>${holdIcon(x.t, 40)}<div><p>${esc(x.q)}</p><b>${x.t ? esc(x.n) : x.g ? `“${esc(x.g)}” ${x.u ? 'couldn’t be checked' : 'didn’t hold'}` : 'No answer'}</b> <span style="color:${TIERS[x.t].dark}">${tierLine(x)}</span>${promptOf(B, x.id) ? `<details><summary>What else was up there</summary>${othersHtml(promptOf(B, x.id), x.n)}</details>` : ''}</div></li>`).join('')}</ol></div>
+      <div class="card"><h2>Move by move</h2><ol class="moves">${rec.res.map((x, i) => `<li>${holdIcon(x.t, 40)}<div><p>${esc(x.q)}</p><b>${x.t ? esc(x.n) : x.g ? `“${esc(x.g)}” ${x.u ? 'couldn’t be checked' : 'didn’t hold'}` : 'No answer'}</b> <span style="color:${TIERS[x.t].dark}">${tierLine(x)}</span>${ready() && promptOf(B, x.id) ? `<details><summary>What else was up there</summary>${othersHtml(promptOf(B, x.id), x.n)}</details>` : ''}</div></li>`).join('')}</ol></div>
       <div class="card"><h2>${rec.m === 'daily' ? `Next route in <span class="cd">${countdown()}</span>` : 'Keep climbing'}</h2><div class="btns">${misses ? btn(`Work the ${plural(misses, 'move')} that beat you`, 'work:0', 'small') : ''}${jugs ? btn('Find something rarer', 'work:1', 'small') : ''}${rec.m === 'boulder' ? btn('Another session', 'go:practice', 'small') : btn('Go bouldering', 'go:practice', 'small')}${btn('Home', 'go:home', 'small alt')}</div></div></div></div>`;
     topped = last.fresh; if (flat() && last.fresh && !calm()) animate($('.route'), R, tiers, 1.05, 390, h, -1, n - 1);
     if (last.fresh) say(`${title} finished. Grade ${recGrade(rec)}, ${plural(rec.score, 'point')}.`); last.fresh = false;
@@ -348,7 +363,7 @@ const screens = {
   guide() {
     app.innerHTML = `${bar('How to play')}<div class="card"><h2>Find the hold nobody else grabs</h2><p>Each day brings a new route: seven climbing prompts, 25 seconds each. Any right answer gets you a hold. The one everyone says is a big easy jug. The one hardly anyone thinks of is a one-finger mono, and it’s worth ten times as much.</p>${tierTable()}<p>Wrong answers cost nothing but time, so keep trying until the clock runs out. Miss a move and you score nothing for it.</p></div>
       <div class="card"><h2>Grades</h2><p>Your score, as a share of the most you could have scored, becomes a climbing grade. Routes run from 3 to 9c, like real sport climbs. Bouldering sessions run from VB to V17.</p><p class="hint">Hold sizes are our own estimate of how rare an answer is. They aren’t live player data.</p></div>
-      <div class="card"><h2>Answers that aren’t on our list</h2><p>${plural(Math.floor(B.prompts.reduce((n, p) => n + p.a.length, 0) / 100) * 100, 'answer')} are built in, and spelling slips are fine. If yours isn’t there, an AI checker tests it while the clock is stopped. A right answer that’s new to us counts as a sloper.${API ? '' : ' The checker isn’t switched on yet.'}</p><p>Only the prompt and what you typed are sent. Don’t type anything personal. <a href="privacy.html">Privacy</a></p></div>
+      <div class="card"><h2>Answers that aren’t on our list</h2><p>${plural(Math.floor((B.size || 1e4) / 100) * 100, 'answer')} are built in, and spelling slips are fine. If yours isn’t there, an AI checker tests it while the clock is stopped. A right answer that’s new to us counts as a sloper.${API ? '' : ' The checker isn’t switched on yet.'}</p><p>Only the prompt and what you typed are sent. Don’t type anything personal. <a href="privacy.html">Privacy</a></p></div>
       <div class="card"><h2>Streaks and rest days</h2><p>Climb the Daily every day to build a streak. Climbers need rest, so one missed day in any seven won’t break it. A new route goes up at midnight, London time.</p></div>
       <div class="card"><h2>Get in touch</h2><p>Found a bug, think we’re missing an answer, or just have something to say? Email ${mail}.</p></div>${btn('Back to the wall', 'go:home', 'big')}`;
   },
@@ -576,5 +591,7 @@ setInterval(() => { $$('.cd').forEach(e => { e.textContent = countdown(); }); if
 
 { const e = $('[data-lb]'); if (e && !e.checked && S.auto == null && API) { S.auto = 0; save(); } } // unticked in index.html's own first screen, before the game had loaded
 tidy(); try { history.replaceState({ s: 'home', a: null }, ''); } catch (e) {}
-render(); if (!flat()) setTimeout(loadGym, 30); document.fonts.ready.then(place);
+render(); document.fonts.ready.then(place);
+// The answers, then the 3D gym. Together, on a slow phone, they would both arrive last.
+setTimeout(() => getAnswers().catch(() => { coming = null; }).then(() => { if (!flat()) loadGym(); }), 0);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
