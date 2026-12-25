@@ -1,6 +1,6 @@
 @501 Name an exercise that helps with climbing.
 Pull-ups = pull ups, pullups, chin ups, chinups, pull up, pull-ups, chin up, wide grip pull ups, assisted pull ups, pull-up, chin-ups, finger pull ups, chins
-Push-ups = push ups, press ups, push-ups, diamond push ups, pressups, press-ups, knee push ups
+Push-ups = push ups, press ups, push-ups, diamond push ups, pressups, press-ups
 Sit-ups = sit ups, crunches, sit-ups, crunchies, sit up, v sits, bicycle crunches
 Plank = planks, side plank, planking, plank holds, plank, reverse plank
 Squats = squats, squat, jump squats, single leg squats, back squats, goblet squats, one leg squats
@@ -16,7 +16,7 @@ Dips = tricep dips, tricep extensions, tricep dip
 Rows = rows, seated row
 Shoulder press = shoulder press, overhead press, shoulder exercises
 Lateral raises = lateral raises
-Leg raises = leg raises, leg lifts, hanging leg raises, hanging knee raises, toes to bar
+Leg raises = leg raises, leg lifts, hanging knee raises, toes to bar
 Burpees = burpees, burpee
 Star jumps = star jumps
 Skipping = skipping, jumping, tuck jumps, skipping rope
@@ -75,6 +75,8 @@ Tai chi = tai chi
 Hollow body hold = hollow holds
 High knees = high knees
 ! eating cake, sleeping all day, watching tv, chess, typing emails, knitting a scarf, smoking, driving, bird watching, a nap, gravity, shoes, eating pizza, singing, lying down, reading, sunbathing, chewing gum, blinking, snoring, gambling, shopping for shoes, tiktok scrolling, lunch, eating crisps, watching telly, sitting, drinking beer, yawning, clapping, dieting, sleeping in, eating toast, crying, gaming, watching films, crocheting blankets, fasting, driving a car, drinking tea
+Knee push-ups = knee push ups
+Hanging leg raises = hanging leg raises
 @502 Name an injury or ache climbers get.
 Broken ankle = sprained ankle, broken ankle, fractured ankle, twisted ankle, rolled ankle, ankle injury, sore ankles, sprained ankles, hurt ankle, ankle sprain, ankle break, snapped ankle
 Broken leg = broken leg, dead legs, aching legs, sore legs
@@ -92,7 +94,7 @@ Flapper = flappers, ripped skin, skin tears, torn skin, no skin
 Split tip = split skin
 Cuts = cuts, cut hands, cuts and bruises, scratches
 Scrapes = grazes, scrapes
-Bruises = bruises, bumps, bruised shins, bruised ribs, bruised bum, bumped head, black eye, bruised toenails, bruise, bruised knees, bruised hip, head bump
+Bruises = bruises, bumps, bruised ribs, bruised bum, bumped head, black eye, bruised toenails, bruise, bruised knees, bruised hip, head bump
 Sore arms = sore arms, aching arms, tired arms, arm ache, dead arms
 Shoulder injury = sore shoulders, shoulder pain, frozen shoulder, shoulder dislocation, stiff shoulders, shoulder, sore shoulder, hurt shoulder, torn shoulder
 Dislocated shoulder = dislocated shoulder
@@ -142,6 +144,7 @@ Meniscus tear = torn meniscus
 Frostbite = hot aches
 Exhaustion = exhaustion
 ! jet lag, chickenpox, toothache, hiccups, food poisoning, sea sickness, a cold, measles, asthma, earwax, nits, homesickness, earache, common cold, sunstroke in space, migraine from maths, tooth decay, heartbreak, flu, hay fever, ringworm, stomach bug, runny nose, athlete's sneeze, asthma attack, tonsillitis, mumps, chilblains from the moon, nosy neighbours, migraine tablets, tooth pain
+Bruised shin = bruised shins
 @503 Name something you'd do to look after your skin.
 Moisturise = moisturise, moisturize, moisturiser, hand cream, lotion, balm, climbing balm, moisturising, use moisturiser, moisturise your hands, moisturise every night, put cream on, apply balm, rub in balm, skin balm, hand balm, use lotion, put sun cream on, hand moisturiser, hand cream at night, climbing salve, face cream, moisturiser cream, use a balm, put on lotion, put cream on cuts, skin care routine, use climbing cream, joshua tree salve, hand mask, use hand lotion, moisturise them daily, hydrating cream, put balm on after climbing
 ClimbOn = climb on, use climbon, climbon
@@ -199,7 +202,7 @@ Avoid swimming = avoid swimming
 ! climb with wet hands, burn it, eat chalk, drink vodka, dye your hair, buy a rope, swim in the sea, sunbathe for hours, punch a wall, gravel rub, get a haircut, wear a hat, eat crisps, rub with a brick, juggle knives, swim in chlorine all day, buy a dog, paint them blue, hot wax fight, bath in bleach, fight a cat, burn them, go to church, smoke, eat chocolate cake, buy a car, dye hair, learn french, fight someone, sit in the sun, watch tv, rub gravel on them, fall over, tickle them, sunbathe, set fire to them, use sandpaper on teeth, run a marathon, adopt a kitten, wet hands before climbing, stick them in custard, bite them off, buy a helmet, watch a film, kick a ball, grow a beard, get a tan, paint your nails, juggle, burn your fingers
 @504 Name something you'd eat or drink to climb better.
 Water = water, lots of water, bottle of water, h2o, glass of water, water with electrolytes, cold water, sparkling water
-Protein = protein, protein shake, protein bar, protein powder, whey, protein milkshake, protein bars, protein yoghurt, whey protein, beef jerky, jerky, high protein food
+Protein = protein, protein powder, whey, protein milkshake, protein yoghurt, whey protein, beef jerky, jerky, high protein food
 Energy drink = energy drink, red bull, monster, energy drinks, monster energy, relentless
 Sports drink = lucozade, gatorade, powerade, sports drinks, isotonic drinks, isotonic, hydration tablets, lucozade sport
 Electrolytes = electrolytes, electrolyte drinks, dioralyte
@@ -219,14 +222,14 @@ Oats = granola, oats, porridge, oatmeal, cereal, weetabix, muesli, overnight oat
 Energy bar = energy bar, cereal bar, granola bar, flapjack, cereal bars, kind bar, clif bar, granola bars, energy bars
 Energy gel = energy gel, energy gels
 Pasta = pasta, spaghetti, wholemeal pasta, pasta bake, spag bol, lasagne, pasta salad, chicken pasta, tuna pasta, pesto pasta, carbonara, tomato pasta
-Rice = rice, brown rice, white rice, sushi, fried rice, rice and beans
+Rice = rice, brown rice, white rice, sushi, fried rice
 Bread = bread, wholegrain bread, toast, beans on toast, avocado toast, bagel, sourdough, crumpets, bagels
 Sandwich = sandwich, jam sandwich, cheese sandwich
-Potatoes = potatoes, sweet potato, baked potato, jacket potato, chips, sweet potatoes, wedges, mashed potato, roast potatoes, potato
+Potatoes = potatoes, baked potato, jacket potato, chips, wedges, mashed potato, roast potatoes, potato
 Noodles = noodles, ramen
 Quinoa = quinoa
 Carbs = carbs, complex carbs
-Chicken = chicken, turkey, chicken sandwich, chicken and rice, chicken breast, grilled chicken, chicken wrap, chicken salad, chicken nuggets, roast chicken, chicken curry
+Chicken = chicken, turkey, chicken sandwich, chicken breast, grilled chicken, chicken wrap, chicken salad, chicken nuggets, roast chicken, chicken curry
 Steak = beef, steak, red meat, steak and chips
 Fish = fish, salmon, tuna, tuna sandwich, prawns, salmon and rice, sardines
 Eggs = eggs, scrambled eggs, boiled eggs, omelette, egg, fried egg, egg on toast, eggs on toast
@@ -237,13 +240,13 @@ Spinach = spinach, broccoli, kale
 Avocado = avocado
 Yoghurt = yoghurt, greek yoghurt, greek yogurt, yogurt
 Milk = milk, milkshake
-Chocolate = chocolate milk, chocolate, dark chocolate
+Chocolate = chocolate milk, chocolate
 Cheese = cheese, cottage cheese, mac and cheese, cheese toastie
 Sugar = sugar, glucose tablets, glucose, sugary drinks
 Sweets = sweets, haribo, jelly babies, tangfastics, gummy bears
 Honey = honey
 Smoothie = smoothie, smoothies
-Juice = orange juice, juice
+Juice = juice
 Beetroot = beetroot juice, beetroot
 Vitamins = vitamins, vitamin tablets, multivitamins
 Hummus = hummus
@@ -284,6 +287,13 @@ Magnesium = magnesium
 Vitamin D = vitamin d
 Something light = nothing heavy
 ! petrol, chalk, vodka, ten pints of lager, cement, cigarettes, bleach, nothing, laxatives, poison, washing up liquid, diet pills, diesel, a shoe, washing powder, sand, glue, magnesium chalk, gin and tonic, whisky, paint, arsenic, soap, engine oil, mud, whiskey, lager, a rope, candle, perfume, wine from a shoe, plastic, toothpaste, gravel, grass, superglue, pencils, tar, wood, rocks, a chair, ink, hand cream
+Protein shake = protein shake
+Protein bar = protein bar, protein bars
+Rice and beans = rice and beans
+Sweet potato = sweet potato, sweet potatoes
+Chicken and rice = chicken and rice
+Dark chocolate = dark chocolate
+Orange juice = orange juice
 @505 Name a way to measure how strong or good a climber is.
 Pull-ups = pull ups, how many pull ups they can do, number of pull ups, max pull ups
 One-arm pull-up = one arm pull up, one arm lock off, one arm pull ups
@@ -695,7 +705,7 @@ Watching climbing videos = watching climbing, free solo, films about climbing, w
 Horror film = horror films, scary movies, scary films, horror movies, thrillers
 Rollercoaster = roller coasters, rollercoasters, bungee jumping, skydiving, theme parks, big rides, theme park rides, sky diving
 Flying = flying, planes, turbulence, plane, airplanes
-Driving = driving, driving test, driving lessons, being stuck in traffic
+Driving = driving, driving lessons, being stuck in traffic
 Video games = video games, gaming, ps5, call of duty, fifa
 Phone call = holding your phone, using your phone, phone calls, holding a phone, phones
 Spicy food = spicy food, curry, spicy curry, chillies
@@ -752,6 +762,7 @@ Belaying = belaying
 Crowds = crowds
 Sharks = sharks
 ! ice cream, snow, a fridge, cold water, chalk powder, talc, an igloo, a calm nap, a freezer, antihydral, feathers, winter, cold weather, snowballs, freezer, an ice cube, a breeze, baby powder, talcum powder, frost, air conditioning, winter mornings, a nice sleep, ice lolly, ice, fridge, a cold shower, igloo, ice cubes, antiperspirant, penguins, frozen peas, the arctic, cold milk, a cold bath, wind chill, freezers, dry chalk, a cool breeze, snowman, fan, liquid nitrogen
+Driving test = driving test
 @512 Name a word for being tired or beaten on a climb.
 Pumped = pumped, pumped out, pumped out of my mind, forearms on fire
 Tired = tired, tired out, really tired, sluggish, jaded, faded, dog tired, so tired, flagging
@@ -1282,7 +1293,7 @@ Slopers = slopers, slopey holds
 Pinches = pinches, pinching
 Jug hauling = jugs, big holds, holding the rope, squeezing holds
 Gripping too hard = holding on too tight, gripping too hard, over gripping, gripping, gripping tightly, holding on for too long, holding on, over-gripping, grip training, grip strengtheners, gripping hard, tight grip, grip trainer, gripping too tight, holding on tight, holding tight, holding too hard, grip strengthener
-Hanging = hanging, dead hangs, hanging on, hanging from a bar, deadhangs, dead hanging, dead hang, hanging too long, hanging around
+Hanging = hanging, hanging on, hanging from a bar, hanging too long, hanging around
 Fingerboard = hangboarding, fingerboard, finger boarding, hang boarding, hangboard, fingerboarding
 Campusing = campus board, campus boarding, campusing
 Pull-ups = pull ups, chin ups, pull-ups, pulling
@@ -1356,3 +1367,4 @@ Wrestling = judo
 Lay backs = laybacks
 Hauling = hauling
 ! sleeping, squats, a hat, leg press, reading, soup, looking at clouds, socks, walking slowly, a pillow, tv, sunbathing, sitting down, leg day, napping, jogging slowly, watching telly, cinema, calf raises, sandwiches, a warm bath, hat, clouds, walking, pillows, sleep, resting, telly, cushions, sitting, watching tv
+Dead hang = dead hangs, deadhangs, dead hanging, dead hang

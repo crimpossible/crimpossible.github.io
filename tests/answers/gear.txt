@@ -85,7 +85,7 @@ Quickdraws = quickdraws, quick draws
 Carabiners = carabiners, screwgate
 Slings = slings
 Helmet = helmet
-Jacket = jacket, coat, jumper, hoodie, warm jacket, down jacket, fleece, hoody, puffer jacket, down coat, thermals, long johns, a jumper
+Jacket = jacket, coat, jumper, hoodie, warm jacket, fleece, hoody, puffer jacket, down coat, thermals, long johns, a jumper
 Waterproof = waterproofs, raincoat
 Socks = socks, spare socks, big socks
 T-shirt = spare clothes, shorts, t shirt, spare top, change of clothes, sweaty t shirt, dirty clothes
@@ -96,7 +96,7 @@ Sunglasses = sunglasses, sunnies
 Suncream = sun cream, sunscreen, sun lotion, factor 50
 Towel = towel, micro towel
 First aid kit = plasters, first aid kit, plaster, band aids, antiseptic cream, bandages, blister plasters
-Phone = phone, charger, power bank, phone charger, spare batteries, phone tripod
+Phone = phone, charger, power bank, spare batteries, phone tripod
 Headphones = headphones, airpods
 Wallet = wallet, money, car keys, membership card, purse, bank card, house keys, loose change, old receipts
 Keys = keys
@@ -142,6 +142,8 @@ Tent = tent
 Rock = sand
 Massage gun = massage gun
 ! a fridge, crash pad the size of a car, a sofa, a tv, the crag, a mountain, a bicycle, a tree, gym membership desk, a ladder, a cow, a boulder, lawnmower, bed, a door, crash pad, fridge freezer, telly, dining table, boulder, small child, piano, bicycle, bricks, a cat, big ladder, washing machine, car, tree branch, bowling ball, a horse, a pillow fight, whole pizza oven, ironing board, wardrobe, snowman, a lamp post, radiator, a car engine, a wardrobe, a lorry, tennis court, the wall, their mum, train, bungalow
+Down jacket = down jacket
+Phone charger = phone charger
 @303 Name a climbing knot or hitch.
 Figure of eight = figure of eight, figure 8, figure of 8, figure eight, fig 8, eight knot, figure of 8 knot, a figure eight, figure eight knot, figure-of-eight, figure-8, 8 knot, fig of 8, rewoven figure 8, retraced figure eight
 Double figure of eight = double figure of eight, bunny ears, double figure 8
@@ -225,8 +227,8 @@ Oliunid = oliunid
 Vibram = vibram
 ! petzl, dmm, beal, crocs, gucci, vans, converse, puma, clarks, dr martens, harness, metolius, skechers, ugg, a trainer, reebok, timberland, prada, hugo boss, balenciaga, zara, h&m, nike air, jimmy choo, kickers, dunlop, primark, louboutin, nike, hoka, next, ralph lauren
 @305 Name a climbing shoe model.
-Solution = solution, solutions, solution comp, la sportiva solution, sportiva solutions, solution comps, la sportiva solution comp
-Instinct = instinct, instinct vs, instinct vsr, instincts, instinct sr, scarpa instinct, instinct s, instinct lace, instinct slipper, vsr, scarpa vsr
+Solution = solution, solutions, la sportiva solution, sportiva solutions
+Instinct = instinct, instincts, instinct sr, scarpa instinct, instinct s, instinct lace, instinct slipper, vsr, scarpa vsr
 Miura = miura, miura vs, miura lace, miuras, muira vs, sportiva miura, miura velcro
 Dragon = dragon, five ten dragon
 Drago = drago, drago lv, dragos, scarpa drago, drago xt
@@ -308,6 +310,9 @@ Method = method
 Zone = zone
 Sirius = sirius
 ! converse, airforce 1, jordan, crocs, yeezy, chuck taylor, grigri, harness, stan smith, clogs, sandal, wellies, nut, high heels, slippers, trainers, high tops, air max, football boots, ballet shoes, wellington boots, size 9, la sportiva, sports direct, rubber, brogues, flip flops, loafers, ugg boots, heelys, velcro ones, tap shoes, blue ones, running shoes, adidas samba, doc martens, vans old skool
+Solution Comp = solution comp, solution comps, la sportiva solution comp
+Instinct VS = instinct vs
+Instinct VSR = instinct vsr
 @306 Name a brand that makes climbing gear.
 Petzl = petzl, petzel, petzyl
 Black Diamond = black diamond, bd, blackdiamond, black diamonds
@@ -586,7 +591,7 @@ Look away = look away, not look, not pay attention, get distracted, daydream, lo
 Talk to others = chat, talk, talk to friends, chatting to others, talk to people, talking, chatting, chat up someone, have a chat, talk to your friends, chat to a mate, talking to strangers
 Sit down = sit down, lie down, sit, sitting down, lying down, sitting on the floor
 Eat = eat, eat lunch, eat a sandwich, eat a banana, snack, eating crisps
-Drink = drink, drink alcohol, be drunk, get drunk, take drugs, have a drink, drinking, drinking beer, get high, drink wine, being drunk, being high
+Drink = drink, be drunk, get drunk, take drugs, have a drink, drinking, drinking beer, get high, drink wine, being drunk, being high
 Give too much slack = give too much slack, too much slack, not enough slack, leave loose rope, give loads of slack, leave too much slack
 Short rope = short rope, short roping
 Untie = untie, unclip, take off harness, untie knot, unclip yourself, undo harness, untie yourself, unclip from the rope, take harness off
@@ -631,6 +636,7 @@ Knit = knit
 Be complacent = be complacent
 Hold the wrong rope = hold the wrong end
 ! hold the rope, pay attention, watch the climber, keep a hand on the brake, look up, communicate, wear belay glasses, take in slack, concentrate, wear a harness, check knots, lock the carabiner, catch the fall, stand close to wall, tie a stopper knot, hold tight, keep hold of the rope, look at the climber, stay alert, watch your climber, be ready to catch, give a soft catch, wear a helmet, check the harness, lock off the rope, stand close to the wall, be careful, listen to the climber, hold on, hold the brake rope, stay focused, communicate with climber, take in the rope, keep watching, wear belay specs, stand near the wall, check the knot, keep a hand on the rope
+Drink alcohol = drink alcohol
 @312 Name a type of carabiner or connector.
 Screwgate = screwgate, screw gate, screw lock, locking, locking carabiner, locker, lock, screwgates, screw gates, screw gate carabiner, screwlock, locking biner, locking krab, locked, auto locker, screwgate krab, locking crab, lockable, screw
 Snapgate = snapgate, snap gate, snap, non locking, snapgates, snap gates, snap link, non locker, non-locking
@@ -745,7 +751,7 @@ Tug of war = tug of war, tug-o-war, play tug of war
 Hammock = hammock, make a hammock
 Throw it away = throw it away, bin it, chuck it, throw it out, put it in the bin, chuck it out, take it to the tip
 Recycle it = recycle, recycle it, reuse, upcycle, recycling, upcycle it
-Bracelet = bracelet, necklace, jewellery, keyring, bracelets, friendship bracelet, keyrings, key chain, make a bracelet, make jewellery, make keyrings, make bracelets, make jewelry
+Bracelet = bracelet, necklace, jewellery, keyring, bracelets, keyrings, key chain, make a bracelet, make jewellery, make keyrings, make bracelets, make jewelry
 Belt = belt, make a belt
 Shoelaces = shoelaces, shoe laces
 Top rope = top rope, toprope, use it for top roping, top roping, climb with it
@@ -788,6 +794,7 @@ Play with it = play with it
 Abseil = abseil
 Bird nest = bird toys
 ! eat it, drink it, lead climb hard on it, wear it as a helmet, drive it, plug it in, cook it, post it on the moon, marry it, burn petrol, fly it, smoke it, read it, charge your phone, swim in it, have it for dinner, boil it, send it to space, soup, trust it on a big fall climb, propose to it, wear as perfume, ask it a question, paint your nails, hoover, download it, vote, pay rent, brush teeth, teach it maths, iron it, water it, take it to dinner, feed it to a goat, teach it french, sing to it, bake it, wash dishes, solo big wall with it, drink from it, vacuum with it, call it, post it a letter, lick it, plant it
+Friendship bracelet = friendship bracelet
 @315 Name something chalk comes in or as.
 Block = block, blocks, a block, cube, chalk block, a cube, cubes, solid block, a block of chalk, big blocks, small cubes
 Loose chalk = powder, loose, loose chalk, loose powder, fine powder, powder form, bag of powder, powdery
@@ -939,11 +946,11 @@ Gear = gear, equipment, kit, all the kit
 Crash pad = crash pad, crash mat, crash pads, bouldering mat, big pads
 Quickdraws = quickdraws, good quickdraws, draws
 Travel = travel, trips, climbing trips, holidays, flights, holiday, a trip to yosemite, trips abroad, plane tickets, travelling, travelling to crags, holidays to spain, trip to kalymnos, flights abroad, competing abroad
-Van = van, campervan, van life, converting a van, camper van, a van conversion
-Jacket = jacket, down jacket, clothes, gore tex, arcteryx jacket, arcteryx, patagonia, a down jacket, gore-tex jacket, climbing clothes, brand clothes, down jackets, waterproof jacket, jackets, branded clothing
+Van = van, van life, converting a van, a van conversion
+Jacket = jacket, clothes, gore tex, arcteryx jacket, arcteryx, patagonia, gore-tex jacket, climbing clothes, brand clothes, waterproof jacket, jackets, branded clothing
 Coaching = coaching, lessons, personal trainer, coach, private lessons, courses, instructor, 1 to 1 coaching
 Guide = guide, sherpa, mountain guide, hiring a guide, sherpas, guides, private guide
-Everest = everest, climbing everest, permits, everest expedition, mountain rescue
+Everest = everest, permits, everest expedition, mountain rescue
 Physio = physio, injury, injuries, hospital, hospital bills, medical bills, surgery, physiotherapy, broken leg, physiotherapist, private surgery, broken ankle
 Resoles = resoles, resoling
 Petrol = petrol, fuel, diesel, petrol money
@@ -982,6 +989,9 @@ Head torch = headtorch
 Brand names = designer trousers
 Big wall gear = big wall gear
 ! walking, air, sunshine, hugs, gravity, looking at a rock, pebble, rain, a smile, breathing, high fives, grass, free solo, friendship, stretching, fresh air, a stick, saying hello, walking to the crag, a borrowed brush, smiling, tap water, doing press ups, dreaming, sitting, puddles, the view, leaves, clouds, borrowed shoes for free, looking up, a smile from a friend, whistling, a pebble, staring, rainwater, talking, laughing, a leaf, fun, blue sky
+Camper van = campervan, camper van
+Down jacket = down jacket, a down jacket, down jackets
+climbing everest = climbing everest
 @319 Name something you'd need for multi-pitch or big wall climbing.
 Rope = rope, ropes, long rope, long ropes, double ropes, more than one rope, rope skills, abseil rope
 Two ropes = two ropes, half ropes, 2 ropes
@@ -1188,7 +1198,7 @@ Folder = folder
 Hose = hose pipe
 ! rope, chalk, rock, soup, blanket, tree, river, sand, water, cheese, jug, slab, potato, a cloud, crash mat, sandstone, jam, soup bowl, boulder, a lake, sofa cushion, bread, glue, cloud, paint, ice cream, carpet
 @322 Name something you'd find at the bottom of a crag.
-Rocks = rocks, boulders, stones, loose rock, pebbles, gravel, big rocks, rock, a boulder, small stones, rubble, fallen rocks, boulder pads, broken rock, loose rocks, big boulders, pile of stones
+Rocks = rocks, boulders, stones, pebbles, gravel, big rocks, rock, a boulder, small stones, rubble, fallen rocks, boulder pads, broken rock, big boulders, pile of stones
 Scree = scree
 Mud = mud, dirt, soil, bare earth
 Grass = grass, long grass, the grass
@@ -1198,12 +1208,12 @@ Nettles = nettles, brambles, stinging nettles
 Moss = moss, ferns
 Leaves = leaves, dead leaves
 Rucksacks = bags, rucksacks, backpacks, bag, everyones bags, climbing bags, chalk bag
-Rope = rope, ropes, rope bag, coiled rope, rope mat
+Rope = rope, ropes, coiled rope, rope mat
 Climbers = climbers, people, friends, spectators, other climbers, boulderers, someone's dog, crying climber, injured person, queue of people, people waiting, people chatting, someone belaying, spotter
 Belayer = belayer, belayers, belayer looking up
 Dogs = dogs, dog, a sleeping dog, dog poo, puppy, a barking dog, a dog
 Crash pads = crash pads, mats, mates, crash mats, pads
-Shoes = shoes, trainers, boots, approach shoes, walking boots
+Shoes = shoes, trainers, boots, walking boots
 Chalk = chalk, chalk dust, chalk marks
 Quickdraws = gear, quickdraw, trad gear, dropped quickdraw, dropped carabiner, cams, quickdraws
 Dropped gear = dropped gear, lost gear, dropped nuts
@@ -1257,3 +1267,6 @@ Stick clip = stick clip
 Squirrel = rabbit, squirrel, fox
 Photographer = photographer
 ! summit, a whale in a suit, escalator, kitchen sink, chandelier, moonboard, auto belay, vending machine, spaceship, reception desk, lift, the sun, clouds, sofa shop, penthouse, the summit, cinema, a throne, giraffe, sky, eiffel tower, swimming pool, hoover, gift shop, elevator, the top anchor, piano, carpet, bowling alley, moon, a summit cross, sofa bed, a stage, ice rink, a bank, cruise ship, fridge, stars, the top, roof tiles, a bed
+Loose rock = loose rock, loose rocks
+Rope bag = rope bag
+Approach shoes = approach shoes
