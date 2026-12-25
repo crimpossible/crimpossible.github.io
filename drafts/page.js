@@ -23,8 +23,8 @@ function names(m, t) { const x = m.next; $('#names').innerHTML = `<span class="t
 const show = () => document.querySelectorAll('#names .hide').forEach(e => e.classList.remove('hide'));
 function load(n, tiers, s) { gym.load(n, tiers, s); if (gym.rig) place(); last = performance.now(); wait = .7; }
 let tier = 0; function grab(t) { let landed = 0; const k = gym.sim.i + 1; if (k > 6) return false; tier = t; return gym.sim.answer(t, () => {}, () => { if (!landed++) show(); }); }
-const moved = m => { names(m, tier); list.push(N[m.name]); if (mode === 'route') said(); }; // she's off: by now it's settled which way
-const said = () => { $('#list').textContent = mode === 'route' ? `${ROUTES[road][2]}. ${ROUTES[road][3]}${list.length ? ' So far: ' + list.join(', ') + '.' : ''}` : ''; };
+const moved = (m, k) => { names(m, tier); list.push(N[m.name]); said(k + 1); }; // she's off: by now it's settled which way
+const said = k => { $('#list').textContent = `${mode === 'route' ? ROUTES[road][2] + '. ' + ROUTES[road][3] + ' ' : ''}${k ? `This is route ${gym.sim.seed}, hold ${k}.` : ''}${mode === 'route' && list.length ? ' So far: ' + list.join(', ') + '.' : ''}`; }; // k: which hold, so it can be looked up
 const press = () => { $('#road').value = mode === 'route' ? road : ''; $('#one').value = mode === 'one' ? one : ''; };
 const act = { // each says what happens once the climber is hanging still
   hold() { if (todo.length) { if (gym.sim.i >= 6) { seed += 2; load(7, [1 + seed % 5, 1 + (seed + 2) % 5], seed); return; } grab(todo.shift()); } },

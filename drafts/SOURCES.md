@@ -5,8 +5,12 @@ Noah chose this look out of three. This is the sample for Noah to check before t
 - `index.html`, `page.css`, `page.js`, `text.js`: the review page. It also needs the game's own `fonts/`, added when the page is published.
 - `src/`: how the climber moves and is drawn, bundled into `files/stage.js`.
   - `body.mjs`: bones, joints and how far each goes, weight, and the sums that find a position a person could really be in.
-  - `route.mjs`: where the holds go and which move each one needs. The same day and the same catches always give the same moves.
-  - `climb.mjs`: the moves themselves, the catch, misses, rests, chalk and shaking out.
+  - `route.mjs`: the setter. Where the holds and footholds go, and what each gap asks for.
+  - `choose.mjs`: the climber's head. Every sensible way of making each catch, what it costs her, and the easiest one, with the next hold in mind. The same day and the same catches always give the same moves.
+  - `plan.mjs`: works the chosen move out with her real body. If her arms or legs turn out too short for it, she takes the next easiest.
+  - `climb.mjs`: the moves in time, the catch, misses, rests, chalk and shaking out.
+  - `think.js`: runs `plan.mjs` away from the picture, so working out the next move never holds a frame up. Bundled into `files/think.js`.
+  - `places.mjs`: the routes and single moves the review page plays.
   - `hands.mjs`: how each hand takes each hold. `shapes.js`: the holds. `rig.js`: from joints to the skin.
   - `scene.js`, `look-b.js`, `hall.js`, `folk.js`: the wall, the style, the gym and the people watching.
 - `files/`: the models (`.bin`) and pictures (`.webp`), made in Blender and Python. `b_fig_n`, `s_fig` and `s_wall` are the light ones a climb can start with.
