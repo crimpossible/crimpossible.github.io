@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <title>Crimpossible art drafts</title>
-<meta name="claude:search" content="Draft B of the art for Crimpossible, a daily climbing game: a painted climber with real joints and 27 kinds of climbing move. Try each of the five holds, watch a whole route with each move named, pick any move and play it on repeat, slow it down, look from the side, and read how fast it runs on this computer.">
+<meta name="claude:search" content="Draft B of the art for Crimpossible, a daily climbing game: a painted climber with real joints who works out each move from the holds and footholds in front of her. Try each of the five holds, watch whole routes set for different reasons, read why each move was the best one and what came second, play one move on repeat, slow it down, look from the side, and read how fast it runs on this computer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="page.css">
 </head>
 <body>
 <header>
   <h1><span class="tape e1">Draft B: the new climber</span></h1>
-  <p>Pick a hold, a whole route or a single move.</p>
+  <p>Pick a hold, a whole route or a single move. The tape says why she went that way.</p>
 </header>
 <nav class="strip" id="holds" aria-label="Catch a hold"></nav>
 <div id="stage">
@@ -19,6 +19,7 @@
   <div id="wait" role="status">Loading</div>
 </div>
 <div class="strip" id="tools">
+  <label>A whole route <select id="road"></select></label>
   <label>One move, on repeat <select id="one"></select></label>
   <span id="sides" role="group" aria-label="Where to look from"></span>
   <button type="button" id="slow" aria-pressed="false">Slow motion</button>
