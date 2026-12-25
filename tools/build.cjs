@@ -42,9 +42,10 @@ const all = prompts.map(p => { const full = { ...p, ix: null, a: p.all }; return
 // Real words that look like a typo of something on a list ("production" for "protection"): the matcher never corrects them.
 const real = fs.readFileSync(at('tools/real-words.txt'), 'utf8').trim();
 let B = { prompts, w: real }; prompts.forEach(p => { p.less = p.a.map((a, i) => a.filter((x, j) => j < 2 || x[0] === '~' || E.byKey(p, E.words(x), B) !== i)); });
-for (let again = true; again;) {
-  again = false; B = { w: real, prompts: prompts.map(p => ({ ...p, ix: null, a: p.less.map(a => [...a]) })) };
-  B.prompts.forEach((q, k) => { for (const [x, i] of all[k]) if (E.find(q, E.words(x), B) !== i || !('hit' in E.judge(B, q, x))) { prompts[k].less[i].push(x); again = true; } });
+for (let go = 0, bad; bad !== ''; go++) {
+  if (go > 9) throw Error(`the matcher can never find these, so leave them out: ${bad}`);
+  bad = ''; B = { w: real, prompts: prompts.map(p => ({ ...p, ix: null, a: p.less.map(a => [...a]) })) };
+  B.prompts.forEach((q, k) => { for (const [x, i] of all[k]) if (E.find(q, E.words(x), B) !== i || !('hit' in E.judge(B, q, x))) { prompts[k].less[i].push(x); bad += `${q.id} ${x}; `; } });
 }
 for (const p of prompts) { cut += p.all.flat().length - p.less.flat().length; p.a = p.less; delete p.less; delete p.all; delete p.ix; }
 // ---- schedule: explicit lists of days, so editing the bank can never change a day that has been played ----
