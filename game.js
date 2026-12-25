@@ -274,7 +274,7 @@ let sizeT; addEventListener('resize', () => { clearTimeout(sizeT); sizeT = setTi
 // Words sit on tape (tape() in art.js) or on the screen's one sheet. The solid ink strip, .go, is the one way on from each screen, and everything else is a link.
 let cur = { s: 'home', a: null }, last = null;
 const btn = (t, act, c = '', extra = '') => `<button type="button" class="${c}" data-act="${act}" ${extra}>${t}</button>`, link = (t, act) => btn(t, act, 'link');
-const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4L7 12l8 8"/></svg>', DIALS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>', TURN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 8a8 8 0 1 0 1 6M20 3v6h-6"/></svg>';
+const DOWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l8 8 8-8"/></svg>', ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4L7 12l8 8"/></svg>', DIALS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>', TURN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 8a8 8 0 1 0 1 6M20 3v6h-6"/></svg>';
 const bar = t => `<header class="bar">${btn(tape(ARROW), 'go:home', 'ico', 'aria-label="Back"')}<h1 tabindex="-1">${tape(t)}</h1></header>`;
 function go(s, a = null, stay) {
   clearInterval(timer); clearTimeout(idleT); sug = null;
@@ -328,8 +328,9 @@ const screens = {
         <div class="sheet others"><p><b>${esc(p.q)}</b></p>${said}${mean ? `<p class="mean">${mean}</p>` : ''}
         <section><h2>What else was up there</h2>${othersHtml(p, x.n)}${best ? `<p class="mean"><b>${esc(best[0])}:</b> ${meaning(best[0])}</p>` : ''}
         <details><summary>Every answer on our list</summary>${fullList(p)}</details>${API && r.rej.length + (x.t ? 0 : x.g ? 1 : 0) ? link('We got an answer wrong? Tell us', 'report') : ''}</section></div>
-        <div class="stick">${btn(r.i + 1 < n ? `Next ${what.toLowerCase()}` : 'Top out', 'next', 'go', 'id="next"')}</div></div>`;
-      $('#next').focus({ preventScroll: true });
+        <div class="stick">${btn(`More below ${DOWN}`, 'more', 'link more', 'id="more" hidden')}${btn(r.i + 1 < n ? `Next ${what.toLowerCase()}` : 'Top out', 'next', 'go', 'id="next"')}</div></div>`;
+      if (!wide.matches) { const t = $('.others').getBoundingClientRect().top, b = $$('.others > p').map(e => e.getBoundingClientRect().bottom - t), y = Math.max(b[0], ...b.filter(y => y < 100)); $('.first').style.minHeight = `calc(${CSS.supports('height: 1svh') ? '100svh' : '100vh'} - ${Math.round(y + 12 + $('.stick').offsetHeight)}px)`; } // a phone's first screen ends just under a whole line, never across one
+      $('#next').focus({ preventScroll: true }); moreBelow();
     }
   },
   result() {
@@ -356,7 +357,7 @@ const screens = {
   },
   archive(a) {
     const d0 = today(), n = Math.max(0, routeNo(d0) - 1), show = a || 30; let rows = '';
-    for (let i = 1; i <= Math.min(n, show); i++) { const d = addDays(d0, -i), r = S.days[d], D = daily(d); rows += `<li>${btn(`<span class="tickbox" aria-hidden="true"></span><b>Route ${D.n}</b><span>${niceDay(d)}</span>${r ? `<i>${recGrade(r)}</i>` : '<i class="do">Climb</i>'}`, (r ? 'day:' : 'arch:') + d, 'arow' + (r ? ' done' : ''))}</li>`; }
+    for (let i = 1; i <= Math.min(n, show); i++) { const d = addDays(d0, -i), r = S.days[d], D = daily(d); rows += `<li>${btn(`<b>Route ${D.n}</b><span>${niceDay(d)}</span>${r ? `<span class="ticked" aria-hidden="true"></span><i>${recGrade(r)}</i>` : '<i class="do">Climb</i>'}`, (r ? 'day:' : 'arch:') + d, 'arow')}</li>`; }
     app.innerHTML = `${bar('Archive')}<div class="sheet"><p>Climb any past route. It earns a little chalk and goes in your Logbook, but only today’s route counts for your streak.</p>${n ? `<ul class="arch">${rows}</ul>${n > show ? link('Show older routes', 'older:' + (show + 60)) : ''}` : '<p><b>No past routes yet.</b> Today’s is the first. It will be here tomorrow.</p>'}</div>`;
   },
   log() {
@@ -364,7 +365,7 @@ const screens = {
     const tp = B.topics.filter(([k]) => S.tp[k] && S.tp[k][0] > 4).map(([k, n]) => [S.tp[k][1] / S.tp[k][0], esc(n)]).sort((a, b) => b[0] - a[0]), won = TROPHIES.filter(t => S.tr[t[0]]), rest = TROPHIES.filter(t => !S.tr[t[0]]), trophy = t => `<li><b>${t[1]}</b><small>${t[2]}${S.tr[t[0]] ? `. Won ${niceDay(S.tr[t[0]], { day: 'numeric', month: 'short' })}` : ''}</small></li>`;
     app.innerHTML = `${bar('Logbook')}<div class="sheet"><p>${D.length ? `You’ve climbed <b>${plural(D.length, 'Daily route')}</b>, the hardest at <b>${recGrade(best)}</b>. ${st.now ? `You’re on a <b>${st.now}-day streak</b>${st.best > st.now ? `, and your longest is ${st.best}` : ''}.` : `Your longest streak is ${plural(st.best, 'day')}.`}` : 'Nothing here yet. Climb today’s route and it will be the first line in your Logbook.'} ${S.chalk.toLocaleString('en-GB')} chalk makes you a <b>${level(S.chalk).toLowerCase()}</b>${nx ? `, and ${(nx[0] - S.chalk).toLocaleString('en-GB')} more will make you a ${nx[1].toLowerCase()}` : ', and there’s nowhere left to climb'}.</p>
       <p class="hint">${st.rest ? `You used your rest day on ${niceDay(st.rest)}. You get one in any seven days.` : 'One missed day in any seven is a rest day. It won’t break your streak.'}</p>
-      ${D.length ? topo(D.slice(-14)) : btn('Climb today’s route', 'daily', 'go')}
+      ${D.length > 2 ? topo(D.slice(-14)) : D.length ? '' : btn('Climb today’s route', 'daily', 'go')}
       ${W ? `<p>Last week you climbed ${W.n} of 7 routes for ${W.pts.toLocaleString('en-GB')} points, the hardest at ${W.best}.${W.top ? ` Your best hold was <b>${esc(krab(W.top.n))}</b>.` : ''}</p>${link('Save last week as a picture', 'weekpic')}` : ''}
       ${!c.moves ? '' : `<section><h2>Holds you’ve caught</h2><ul class="strips caught">${[1, 2, 3, 4, 5].map(t => `<li style="--w:${Math.round(100 * c.tiers[t] / mx)}%">${tape(`${TIERS[t].n} <b>${c.tiers[t]}</b>`, t)}</li>`).join('')}</ul><p class="hint">You’ve caught ${Math.round(100 * (c.moves - c.tiers[0]) / c.moves)}% of the ${plural(c.moves, 'move')} you’ve tried${c.ai ? `, ${c.ai} of them with an answer that wasn’t on our list` : ''}.${tp.length > 1 ? ` Your best topic is ${tp[0][1]}, and your weakest is ${tp[tp.length - 1][1]}.` : ''}</p></section>`}
       <section><h2>Trophies</h2>${won.length ? `<ul class="wins">${won.map(trophy).join('')}</ul>` : '<p>None yet. The first is for finishing a Daily.</p>'}${rest.length ? `<details><summary>${won.length ? `${rest.length} still to win` : 'See them all'}</summary><ul class="wins">${rest.map(trophy).join('')}</ul></details>` : ''}</section>
@@ -373,7 +374,7 @@ const screens = {
   locker() {
     trying = { ...S.look }; const seg = (k, t) => btn(t, 'rack:' + k, rack === k ? 'on' : '', `aria-pressed="${rack === k}"`), side = (k, d) => `<button type="button" data-act="wear:${k}:${d}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d < 0 ? 'M15 4L8 12l7 8' : 'M9 4l7 8-7 8'}"/></svg>`;
     app.innerHTML = `<div class="fit">${bar('Locker')}${flat() ? `<div class="sheet rack"><p>Pick your climber’s kit here. You’ll see it on when the 3D gym can show.</p><ul class="flatfit">${RACK[rack].map(([k]) => `<li data-k="${k}"><b class="what"></b>${side(k, -1)}</button><span class="now"></span>${side(k, 1)}</button></li>`).join('')}</ul>`
-      : `<div class="mirror" id="mirror"><div class="gap" id="gap"></div>${RACK[rack].map(([k]) => `<div class="pair" data-k="${k}">${side(k, -1)}<small class="what"></small></button>${side(k, 1)}<small class="now"></small></button></div>`).join('')}</div><div class="sheet rack">`}
+      : `<div class="mirror" id="mirror"><div class="gap" id="gap"></div>${RACK[rack].map(([k], i) => `<div class="pair" data-k="${k}">${side(k, -1)}<small class="what e${i % 4}"></small></button>${side(k, 1)}<small class="now e${(i + 2) % 4}"></small></button></div>`).join('')}</div><div class="sheet rack">`}
       <p class="fitnote" id="fitnote"></p><div class="fitbar"><div class="tabs" role="group" aria-label="What the arrows change">${seg('style', 'Style')}${seg('colour', 'Colour')}</div>${link('Surprise me', 'surprise')}${flat() ? '' : btn(TURN, 'turn', 'ico', 'aria-label="Turn round"')}</div></div></div>`;
     showFit();
   },
@@ -409,14 +410,14 @@ const fullList = p => [5, 4, 3, 2, 1].map(t => { const l = p.a.filter(a => a[1] 
 const moveStrip = x => { const p = ready() && promptOf(B, x.id); return `<li><details><summary>${tape(`<span>${x.t ? esc(krab(x.n)) : x.g ? `“${esc(x.g)}” ${x.u ? 'couldn’t be checked' : 'didn’t hold'}` : 'No answer'}</span> <b>${x.p}</b>`, x.t)}<span class="sr"> points</span></summary><p><b>${esc(x.q)}</b></p><p>${tierLine(x)}.</p>${p ? `<div class="rest">${fullList(p)}</div>` : ''}</details></li>`; };
 // The last routes as one line going up a wall, like the line of a climb drawn on a photo in a guidebook. Only the first, hardest and latest are labelled.
 function topo(l) {
-  const W = 360, H = 210, r = rnd(41), at = l.map((x, i) => [l.length > 1 ? 30 + i * 300 / (l.length - 1) : 180, H - 34 - (H - 84) * Math.min(1, x.score / x.max / .9)]), top = l.reduce((b, x, i) => (x.score / x.max > l[b].score / l[b].max ? i : b), 0);
+  const W = 360, H = 210, r = rnd(41), at = l.map((x, i) => [30 + i * 300 / (l.length - 1), H - 34 - (H - 84) * Math.min(1, x.score / x.max / .9)]), top = l.reduce((b, x, i) => (x.score / x.max > l[b].score / l[b].max ? i : b), 0);
   const line = at.slice(1).reduce((d, [x, y], i) => { const [a, b] = at[i], w = () => (r() - .5) * 9; return d + `C${f1(a + (x - a) * .35 + w())},${f1(b + (y - b) * .2 + w())} ${f1(a + (x - a) * .7 + w())},${f1(b + (y - b) * .85 + w())} ${f1(x)},${f1(y)}`; }, 'M' + at[0].map(f1));
-  return `<div class="topo"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Your last ${plural(l.length, 'route')}. ${l.map(x => `Route ${x.n}: ${recGrade(x)}, ${plural(x.score, 'point')}`).join('. ')}.">${dotted('td', '#2c4a7c', 1)}<path d="M0,${H - 18}H${W}V${H}H0Z" fill="#2c4a7c"/><path d="M0,${H - 18}H${W}" stroke="#1b1440" stroke-width="3"/>${l.length > 1 ? `<path d="${line}L${f1(at[at.length - 1][0])},${H - 19}L30,${H - 19}Z" fill="url(#td)" opacity=".55"/><path d="${line}" fill="none" stroke="#1b1440" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>` : ''}` +
+  return `<div class="topo"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Your last ${plural(l.length, 'route')}. ${l.map(x => `Route ${x.n}: ${recGrade(x)}, ${plural(x.score, 'point')}`).join('. ')}.">${dotted('td', '#2c4a7c', 1)}<path d="M0,${H - 18}H${W}V${H}H0Z" fill="#2c4a7c"/><path d="M0,${H - 18}H${W}" stroke="#1b1440" stroke-width="3"/><path d="${line}L${f1(at[at.length - 1][0])},${H - 19}L30,${H - 19}Z" fill="url(#td)" opacity=".55"/><path d="${line}" fill="none" stroke="#1b1440" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>` +
     at.map(([x, y], i) => `<g><title>Route ${l[i].n}, ${niceDay(l[i].d)}: ${recGrade(l[i])}</title><circle cx="${f1(x)}" cy="${f1(y)}" r="11" fill="transparent"/><circle cx="${f1(x)}" cy="${f1(y)}" r="${i === top ? 7 : 4.5}" fill="#fff" stroke="#1b1440" stroke-width="3"/>${[0, top, l.length - 1].includes(i) && (i === top || Math.abs(i - top) > 1) ? `<text x="${f1(x)}" y="${f1(y - 15)}">${recGrade(l[i])}</text>` : ''}</g>`).join('') + `</svg></div><p class="hint">Your last ${plural(l.length, 'route')}. The higher the line, the harder the grade.</p>`;
 }
 // moves of a finished climb worth another go. 0: the ones that beat you (not ones we couldn't check). 1: the ones that only gave a jug.
 const again = (r, t) => r.res.filter(x => x.t === t && !x.u && promptOf(B, x.id)).map(x => x.id);
-const targetList = () => { const d = today(); if (!daily(d)) return ''; const done = S.tg.d === d ? S.tg.done : []; return `<section><h2>Today’s targets</h2><ul class="targets">${targets(d).map(t => `<li class="${done.includes(t[0]) ? 'done' : ''}"><span class="tickbox" aria-hidden="true"></span><span>${t[1]}<span class="sr">${done.includes(t[0]) ? ', done' : ', not done'}</span></span></li>`).join('')}</ul><p class="hint">Any climb counts today. Each one earns 50 chalk.</p></section>`; };
+const targetList = () => { const d = today(); if (!daily(d)) return ''; const done = S.tg.d === d ? S.tg.done : []; return `<section><h2>Today’s targets</h2><ul class="targets">${targets(d).map(t => `<li class="${done.includes(t[0]) ? 'done' : ''}"><span class="${done.includes(t[0]) ? 'ticked' : ''}" aria-hidden="true"></span><span>${t[1]}<span class="sr">${done.includes(t[0]) ? ', done' : ', not done'}</span></span></li>`).join('')}</ul><p class="hint">Any climb counts today. Each one earns 50 chalk.</p></section>`; };
 const projIds = lim => Object.entries(S.best).filter(([id, b]) => b[1] <= lim && promptOf(B, +id)).sort((a, b) => a[1][1] - b[1][1] || (a[1][2] < b[1][2] ? -1 : 1)).map(x => +x[0]);
 const rewards = g => `<p>You earned <b>${g.chalk} chalk</b>${g.tg.length ? ` and hit ${plural(g.tg.length, 'target')}` : ''}${g.lvl ? `, which makes you a <b>${g.lvl.toLowerCase()}</b>` : ''}.${g.tr.length ? ` New ${g.tr.length > 1 ? 'trophies' : 'trophy'}: <b>${g.tr.map(t => t[1]).join(', ')}</b>.` : ''}${g.unl.length ? ` New kit: <b>${g.unl.join(', ')}</b>.` : ''}</p>${g.unl.length ? link('Open your locker', 'go:locker') : ''}`;
 // ---- the locker. Body, hair and styles are free; colours, shoes and hats unlock with chalk.
@@ -505,6 +506,13 @@ const tell = (t, c = '', more = '') => { const m = $('#msg'); clearTimeout(tellT
 // A small phone's keyboard covers half the screen: squeeze the top so the answer box and the message under it still show.
 if (window.visualViewport) visualViewport.addEventListener('resize', () => { const h = visualViewport.height * visualViewport.scale, on = h < 400 && innerHeight - h > 120; if (on !== document.body.classList.contains('kb')) { document.body.classList.toggle('kb', on); place(); } });
 
+// On a wide screen the list of other answers can run on under the Next strip. A white band says so, and covers whatever row would have been cut in half.
+function moreBelow() {
+  const m = $('#more'); if (!m) return; const low = innerHeight - $('#next').offsetHeight, on = wide.matches && $('.others').getBoundingClientRect().bottom > low + 6; m.hidden = !on; if (!on) return;
+  const h = low - Math.max(...$$('.others :is(p, h2, .tape, summary)').map(e => e.getBoundingClientRect().bottom + 3).filter(y => y < low - 56)); m.style.height = (h < 170 ? h : 56) + 'px';
+}
+addEventListener('scroll', moreBelow, { passive: true }); addEventListener('resize', moreBelow);
+
 // On the home wall the climber stops to chalk up now and then.
 let idleT = 0; const chalkUp = () => { if (gym && !calm() && !stills()) gym.chalk(); };
 function idle() { clearTimeout(idleT); if (flat() || calm()) return; idleT = setTimeout(() => { if (cur.s === 'home' && !document.hidden && scrollY < 300) chalkUp(); idle(); }, 6500); }
@@ -554,7 +562,7 @@ let installEvt = null; addEventListener('beforeinstallprompt', e => { e.preventD
 const acts = {
   go: s => go(s), daily: startDaily, resume: () => resume('other'), next, yes: () => answered(true), no: () => answered(false), skip: () => { if (!busy) land(0, null, ''); },
   day: d => { last = { rec: { ...S.days[d] }, got: null }; go('result'); }, rec: at => { last = { rec: all().find(r => r.at === +at), got: null }; go('result'); },
-  arch: d => { const D = daily(d); start('archive', { day: d, n: D.n, ids: D.ids }); }, older: n => { go('archive', +n, true); },
+  arch: d => { const D = daily(d); start('archive', { day: d, n: D.n, ids: D.ids }); }, more: () => scrollBy({ top: innerHeight * .5, behavior: calm() ? 'auto' : 'smooth' }), older: n => { go('archive', +n, true); },
   proj: k => { const ids = (+k ? projIds(1).filter(id => S.best[id][1] === 1) : projIds(0)).slice(0, N); if (ids.length) start('project', { ids, secs: 0 }); },
   work: k => { const ids = again(last.rec, +k); if (ids.length) start('project', { ids, secs: 0 }); },
   board: d => go('board', d), cmp: (d, id) => compare(d, id), badname: async id => { await call('/badname', { id: +id }); $('#dlg').close(); toast('Thanks. We’ll look at that name.'); },

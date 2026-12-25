@@ -11,8 +11,11 @@ It's a game, not a lesson: no Class mode, no study material. Look: a bright clim
 - **A colour means a hold.** Yellow, orange, green, pink and purple are for the five holds, their tape and bars about them, never for a button, a timer or a ring. The interface is ink `#1b1440` and white. The gym is sky `#a9dcf0`, coral `#f58d6c`, cream `#ffe9c9` and ink, with navy `#2c4a7c` mats. Grey tape is a miss.
 - Londrina Solid (`fonts/`) for tape, headings, buttons and big numbers, three sizes on a screen at most. Figtree for sentences.
 - Nothing that matters sits behind words: `place()` in `game.js` tells the gym where they are, and holds, bolt holes and volumes there aren't drawn. On a wide screen words are on the left and the climber is on the right.
+- **The climb is kept clear.** No background hold or volume comes within a starburst's reach of any place a route can go, in the 3D gym or the flat wall, on any day of the schedule (tests measure both). At least half of every caught hold shows past the climber.
+- Every outline is a solid ink line, small things like the clipboard and the nut included. The wall and the starburst count as a little further away than they are (`sunk()` in `scene.js`), so they never cut into a hold's outline.
+- Skin and fair or red hair are shaded with a warmer brown, everything else with violet. The printing knows skin by its half alpha (`SKIN` in `figure.js`), which is never see-through.
 - The catch goes: the hold and its starburst, the hand, the tape, then the score (`reach()` in `game.js`). The score never changes early.
-- **Stills.** A phone too slow to move the gym gets a softer picture first, then still pictures of the same gym (`S.set.still`): the reach, then the catch. Never swap to other art, and never say anything about it.
+- **Stills.** A phone too slow to move the gym gets a softer picture first, then still pictures of the same gym (`S.set.still`): the reach, then the catch, with the hair hanging at rest. Never swap to other art, and never say anything about it.
 - Quotes and apostrophes are curled as they're drawn (`curl()`), never in the bank: changing a prompt's wording wipes its AI verdicts.
 
 ## Files

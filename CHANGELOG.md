@@ -10,8 +10,11 @@ A new look, called Setter's tape. In a real gym the setters mark climbs with str
 - The home screen is the headline, today's route and plain links. Today's targets come after the climb. Projects are in Bouldering.
 - The gym: a white starburst that shows off the hold, bolt holes in place of grey rings, background holds in six shapes, fewer wooden volumes, a proper chalk bag, tape printed on the shirt, a ponytail that stays on, a crowd that reacts in its own ways, and the clipboard and the nut hung on the wall. On a wide screen the words and the climber each have their own side.
 - A phone too slow to move the gym gets still pictures of it, like comic panels, in place of a different set of drawings. There's a "Still pictures" switch in Settings.
+- Every hold you catch can be seen: the whole route sits a little higher on the wall, so the first hold is above the climber's head. Background holds stay clear of every route, starbursts always show whole, and every outline is solid.
+- Skin is shaded with a warmer, darker version of its own colour. Hair hangs down in still pictures, and lies on the shoulder in the locker.
+- On a wide screen, a long list of answers says "More below" and never cuts a row in half.
 - With no 3D at all, or "Simple pictures" on, there's a drawn wall with panels, holds and dotted shadows, and nobody on it.
-- The Logbook says it in a sentence or two, draws the last 14 grades as a line up a wall, and shows holds caught as strips of tape.
+- The Archive ticks the routes you've climbed. The Logbook says it in a sentence or two, draws the last 14 grades as a line up a wall once you've climbed three, and shows holds caught as strips of tape.
 - The guide pages, the saved picture, the icons and the leaderboard match. The guide to holds has photos of sidepulls, underclings and gastons.
 - Scores, answers, saves, the leaderboard and every Daily are exactly as they were. No Worker change.
 

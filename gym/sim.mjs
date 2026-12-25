@@ -2,8 +2,8 @@
 // A move goes the way a real one does: sag on straight arms, push with the legs, high foot, hips in, reach, catch, let the weight down, then tidy the other foot.
 import { V, add, sub, len, dist, dot, mix, lerp, clamp, ease, norm, orth, GRIP, take, stand, smear, flatFoot, airFoot, ankle, shoulder, hipJoint, reach, ARM, LEG, SPINE } from './grip.mjs';
 const POWER = [.55, .6, .75, .8, 1, 1.35];
-// Where a route's moves go: left and right in turn. The same day always gives the same line.
-export function spotsFor(n, seed) { let r = seed * 7919 + 13; const rr = () => (r = (r * 16807) % 2147483647) / 2147483647; rr(); return Array.from({ length: n }, (_, i) => [(i % 2 ? 1 : -1) * (.42 + rr() * .24), 2.6 + i * .9 + (rr() - .5) * .16, Math.round((rr() - .5) * 28)]); }
+// Where a route's moves go: left and right in turn. The same day always gives the same line. The first hold is as high as a straight arm reaches from the mat, so it's caught above the head and not behind it.
+export function spotsFor(n, seed) { let r = seed * 7919 + 13; const rr = () => (r = (r * 16807) % 2147483647) / 2147483647; rr(); return Array.from({ length: n }, (_, i) => [(i % 2 ? 1 : -1) * (.42 + rr() * .24), 3.12 + i * .9 + (rr() - .5) * .16, Math.round((rr() - .5) * 28)]); }
 const NECK = 1.2; // the furthest a head turns from the chest, about 69 degrees
 const ARMS = ARM[0] + ARM[1] - .025, LEGS = LEG[0] + LEG[1] - .02; // as straight as they go
 // wallZ(x, y): how far the wall sticks out there. on: callbacks {hit, grab, step, miss}
@@ -146,10 +146,12 @@ export function makeSim(wallZ, on = {}) {
     // the shoulders turn a little to help, more when a hand is off the wall, and the neck does the rest
     { const [y, p] = aim(), go = (a, b, m) => a + clamp((b - a) * (1 - Math.exp(-dt * 8)), -m * dt, m * dt); s.twist = go(s.twist, clamp(y * (s.pump ? .45 : .2) + s.turn * .55, -.7, .7), 2.5); s.yaw = clamp(go(s.yaw, y, 6), s.twist - NECK, s.twist + NECK); s.pit = go(s.pit, p, 4); }
     if (t > s.blinkAt) { s.blink = 1; s.blinkAt = t + 1.6 + Math.random() * 3; } s.blink = Math.max(0, s.blink - dt * 7);
-    const f = s.fly, foc = [s.chest.p[0] * .3 + .12, s.view[1], 0]; if (f) foc[1] += .25; spring(s.cam, foc, 14, 6.6, dt);
+    const f = s.fly, foc = [s.chest.p[0] * .3 + .12, s.view[1], 0]; if (f || (s.lastHit && t - s.lastHit.at < .7)) foc[1] += .25; spring(s.cam, foc, 26, 10, dt); // ahead of the climber, so the whole starburst is in the picture
     if (s.hairRoot) { const g = s.hair; g[0].p = [...s.hairRoot]; for (let i = 1; i < g.length; i++) { const h = g[i], v = sub(h.p, h.o); h.o = [...h.p]; h.p = add(add(h.p, v, .93), [Math.sin(t * 1.3 + i) * .02, -9, 0], dt * dt); const d = sub(h.p, g[i - 1].p), l = len(d) || 1; h.p = add(g[i - 1].p, d, .125 / l); } }
     return dt;
   };
+  // hair hanging still, for a still picture
+  s.rest = () => { if (s.hairRoot) s.hair.forEach((h, i) => { h.p = add(s.hairRoot, [0, -.125 * i, 0]); h.o = [...h.p]; }); };
   // what the drawing needs: every joint, with knees kept off the wall
   s.body = () => {
     const C = s.chest.p, H = s.hip.p, F = frame(C, H, s.hand, s.foot, s.turn, s.twist), cy = Math.cos(s.turn), sy = Math.sin(s.turn);
