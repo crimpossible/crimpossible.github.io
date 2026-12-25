@@ -70,7 +70,7 @@ function edits(a, b, max) {
 }
 const slack = n => (n < 5 ? 0 : n < 8 ? 1 : n < 13 ? 2 : 3);
 
-// p = {id, q, f: flags, a: [[name, tier, alias, ...], ...], x: [ruled-out wordings]}. Compiled once, when first played.
+// p = {id, q, f: flags, a: [[name, tier, alias, ...], ...], x: [ruled-out wordings]}. Compiled once, when first played. A ruled-out "=slim" is only ever that spelling, so "slime" still counts.
 // A wording that starts with ~ is a set of key words: "~bent arm" is anything that mentions both, in any order. It's only tried when nothing else fits.
 function compile(p) {
   if (p.ix) return p.ix;
@@ -85,9 +85,9 @@ function compile(p) {
     p.a.forEach((a, i) => { const w = words(a[0]); if (w.length < 2) return; const l = w[w.length - 1]; if (l.length > 2) put(sur, l, i); if (a[1] <= 2 && firsts.get(w[0]) === 1) put(sur, w[0], i); });
     for (const [k, i] of sur) if (!E.has(k)) E.set(k, i);
   }
-  const X = new Set((p.x || []).filter(s => s[0] !== '~').map(s => keyStem(words(s)))), K = [], key = (s, i) => { if (s[0] !== '~') return; const w = plain(words(s)); const h = [...new Set(w.filter(x => !NEG.test(x)).map(stem))]; if (h.length) K.push({ i, neg: h.length < w.length, w: h }); };
+  const X = new Set((p.x || []).filter(s => !/^[~=]/.test(s)).map(s => keyStem(words(s)))), O = new Set((p.x || []).filter(s => s[0] === '=').map(s => keyExact(words(s)))), K = [], key = (s, i) => { if (s[0] !== '~') return; const w = plain(words(s)); const h = [...new Set(w.filter(x => !NEG.test(x)).map(stem))]; if (h.length) K.push({ i, neg: h.length < w.length, w: h }); };
   p.a.forEach((a, i) => a.forEach((x, j) => { if (j > 1) key(x, i); })); (p.x || []).forEach(x => key(x, -1));
-  return (p.ix = { E, S, L, G, X, K, drop });
+  return (p.ix = { E, S, L, G, X, O, K, drop });
 }
 // Every word in the bank: a real word is never read as a typo of another real word.
 const vocab = B => { if (!B.V) { B.V = new Set(); const put = s => { for (const w of words(s)) B.V.add(w).add(stem(w)); }; for (const p of B.prompts) { for (const a of p.a) a.forEach((x, j) => { if (j !== 1) put(x); }); (p.x || []).forEach(put); } put(B.w || ''); } return B.V; };
@@ -101,10 +101,11 @@ function byKey(p, ws, B) {
   for (const k of K) if (k.neg === neg && (!b || k.w.length > b.w.length || (k.w.length === b.w.length && tier(k) < tier(b))) && k.w.every(has)) b = k;
   return b && b.i;
 }
-function find(p, ws, B) { const i = same(p, ws, B); if (i !== null) return i; const k = compile(p).X.has(keyStem(ws)) ? null : byKey(p, ws, B); return k === -1 ? null : k; }
+const ruled = (p, ws) => compile(p).X.has(keyStem(ws)) || compile(p).O.has(keyExact(ws));
+function find(p, ws, B) { const i = same(p, ws, B); if (i !== null) return i; const k = ruled(p, ws) ? null : byKey(p, ws, B); return k === -1 ? null : k; }
 function same(p, ws, B) {
   const ix = compile(p), e = keyExact(ws), s = keyStem(ws);
-  if (!e || ix.X.has(s)) return null;
+  if (!e || ruled(p, ws)) return null;
   for (const [m, k] of [[ix.E, e], [ix.S, s], [ix.L, bag(ws)], [ix.G, bag(ws, ix.drop)]]) if (k && m.has(k)) return m.get(k);
   const hard = ws.filter(w => !SOFT.has(w)); if (hard.length && hard.length < ws.length) for (const [m, k] of [[ix.E, keyExact(hard)], [ix.L, bag(hard)], [ix.G, bag(hard, ix.drop)]]) if (k && m.has(k)) return m.get(k);
   if (!B || /\d/.test(e)) return null;
@@ -125,7 +126,7 @@ function judge(B, p, text) {
   const ws = words(text);
   if (!plain(ws).length) return { empty: true };
   const ix = compile(p), whole = find(p, ws, B);
-  if (ix.X.has(keyStem(ws)) || (whole === null && byKey(p, ws, B) === -1)) return { out: true };
+  if (ruled(p, ws) || (whole === null && byKey(p, ws, B) === -1)) return { out: true };
   const exact = ix.E.has(keyExact(ws)) || ix.S.has(keyStem(ws));
   if (!exact) {
     const parts = String(text).split(/[,;\/\n]|\s(?:or|and|&)\s/i).map(words).filter(w => plain(w).length);
