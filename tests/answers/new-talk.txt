@@ -623,7 +623,7 @@ Get down = come down, get down from there, get down
 Get a life = get a life, get a hobby, nice hobby
 I'd be scared = i would be terrified, id be terrified, id fall off, id be scared, i'd be too scared, i'd fall, i'd die, i'd be terrified, i'd be rubbish at that
 I get dizzy = i get dizzy
-You'll kill yourself = you could die, youll kill yourself, dont die, you will die
+You'll get yourself killed = you could die, youll kill yourself, dont die, you will die
 Do you want to die = do you want to die
 You've got a death wish = do you have a death wish, you must have a death wish
 You're bonkers = youre insane, you're nuts, youre bonkers, thats insane
@@ -1893,7 +1893,6 @@ Street = street
 Night = night, date night
 Moonlight = moonlight
 Barefoot = barefoot
-Naked = naked
 Blind = blind
 Disabled = disabled, paralympic, adaptive, wheelchair
 Kids = kids, child, children's, junior, youth, kid
@@ -2105,7 +2104,7 @@ Island = island
 Forest = forest, woodland
 Mast = mast
 Flagpole = flagpole
-! swimming, football, table tennis, heavy, late
+! swimming, football, table tennis, heavy, late, naked
 @833 Name something you'd shout if you dropped something off a cliff.
 Look out = look out, attention, make way, coming through, coming down, its coming down, something's coming, look out!, caution, attention please, alert, red alert
 Watch out = watch out, watch out down there, get out of there, get back, step back, watch out!, watch out!!, oi watch out, get away, stay back, stand back, take care, get back here

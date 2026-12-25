@@ -593,12 +593,11 @@ Walking on ice = walking on ice
 Skipping = skipping
 Capoeira = capoeira
 Hoverboard = hoverboard, segway
-Diet = a diet
 Crutches = crutches
 Carrying a full mug = carrying a full mug
 Breakdancing = breakdance
 Log rolling = walking on a log
-! sleeping, reading, lying down
+! sleeping, reading, lying down, a diet
 @526 Name something you need a strong grip for, apart from climbing.
 Opening a jar = opening jars, opening bottles, opening a jam jar, bottle opening
 Weightlifting = weightlifting, deadlift, lifting weights, deadlifting
@@ -1141,7 +1140,6 @@ Medicine = medication
 Waiting in line = waiting in line
 Heavy bag = heavy bag
 Decorating = decorating
-Diet = diet
 Cardio = cardio
 Pizza = pizza
 University = university
@@ -1168,7 +1166,7 @@ Covid = having covid
 Pump = pumped arms
 Cooking = cooking
 Bus journey = long bus ride
-! a good sleep, a nap, rest day, sleep well
+! a good sleep, a nap, rest day, sleep well, diet
 @532 Name something you'd do for sore muscles after climbing.
 Stretch = stretch, stretching, stretching out, yoga stretches, stretch them out, stretches, gentle stretching
 Hot bath = hot bath, warm bath

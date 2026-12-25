@@ -608,7 +608,6 @@ Backpack = six pack
 A project = their project
 Hashtags = a hashtag
 Podcast = podcast
-Diet = their diet
 What they eat = what they eat
 Meal prep = meal prep
 Cat = their cat
@@ -637,7 +636,7 @@ Fans = their fans
 Protein shake = protein shakes
 Memories = throwback
 Rock = a rock
-! 
+! , their diet
 @723 Name something a judge needs at a climbing competition.
 Whistle = whistle, a loud whistle
 Clipboard = clipboard, clip board, clip board and pen
@@ -1750,7 +1749,7 @@ Fan runs on = fan runs on
 Heckling = hecklers
 Booing = booing
 Cheaters = cheaters
-Drugs = doping, drugs, failed drug test
+Failed drugs test = doping, drugs, failed drug test
 Greasy holds = greased holds, butter on holds
 Hand slips = hands slip, foot slips
 Loses grip = losing grip
@@ -2301,7 +2300,7 @@ Hardworking = hardworking, hard-working
 Handy = gripping, grippy, sticky
 Clingy = clingy
 ! skinny, thin, light, skinny as a rake
-@736 The fastest climbers reach the top of a speed wall in about five seconds. Name something else you could do in that time.
+@736 Name something you could do in five seconds, about as long as a speed climb.
 Sneeze = sneeze
 Tie your shoelaces = tie your shoelaces, tie shoelaces, tie a shoe, tie one shoe, tie shoe lace
 Blink = blink, blink ten times, blink 5 times
@@ -2520,12 +2519,10 @@ Change your mind = change my mind
 Feed a duck = feed a dog
 Break a window = break a window
 Buy something = buy a coffee, pay for something
-Fire a gun = fire a gun
 Honk the horn = honk the horn
 Change gear = change gear
 Make tea = make tea, make toast
 Microwave popcorn = microwave popcorn
-Die = die
 Get married = get married
 Watch a tiktok = watch a tiktok, watch a tik tok
 Maths = solve a maths problem
@@ -2610,7 +2607,6 @@ Lock the carabiner = lock them out, lock them out of the tent
 Take down their tent = let down their tent, collapse their tent, take down their tent, move their tent, zip them in their tent, steal their tent
 Fake sandwich = swap their sandwiches, put sand in their sandwiches
 Chalk in their drink = salt in their water, put salt in their water, shake their drink
-Swap water for vodka = swap water for vodka
 Cheese in their shoes = put cheese in their shoes, put a banana in their shoe
 Pie in the face = cream pie in the face
 Pull their pants down = pull their pants down, pull down pants, pull pants down
@@ -2672,7 +2668,7 @@ Call the police = call the police, call mountain rescue
 Swap their drink = swap their drink
 Snow in shoes = snow in shoes
 Throw snowballs = snowball down their back, ice down back
-! murder them
+! murder them, swap water for vodka
 @738 Name a time it would be handy to know a climber.
 Cat stuck in a tree = cat stuck in a tree, when your cat is stuck up a tree, when your cat's stuck in a tree, cat up a tree, cat on roof, rescuing a cat, cat in tree, cat stuck, cat on the roof, when your cat gets stuck
 Locked out of the house = locked out, when you lock yourself out, when you're locked out of your house, when you've lost your keys, when you've locked yourself out, when you're locked out, locked out the house, locked out of house, forgot your keys, lost keys, forgot my keys, left keys inside, lost key, when you lose your keys, when you get locked out

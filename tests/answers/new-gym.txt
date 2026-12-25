@@ -175,7 +175,6 @@ Being the only beginner = being the only beginner, everyone being better than me
 Belaying = belaying, dropping someone, dropping my belay partner, dropping my friend, my first time belaying, dropping the person i'm belaying
 The cost = how much it costs, the price, how expensive it is
 Everyone being fit = muscly people
-My weight = being fat, showing my belly, my weight, my belly showing
 Sweaty hands = sweaty palms, my palms sweating, sweating like a pig
 Someone landing on me = landing on someone, falling on somebody
 Not knowing the lingo = not knowing the lingo
@@ -273,7 +272,7 @@ Not finishing a climb = not finishing a climb
 The noise = the noise
 Holds being dirty = using dirty holds
 What people think = what other people think
-! having fun, avalanche, i like it, how fun it is, winning, nothing at all, it's great
+! having fun, avalanche, i like it, how fun it is, winning, nothing at all, it's great, being fat, my weight
 @425 Name a word you'd expect to see in a climbing gym's name.
 Climb = climb, climbing, climbers
 Wall = wall, walls
@@ -665,7 +664,6 @@ Curry = curry, vegan curry
 Damp towels = wet towels
 Vinegar = vinegar
 Desperation = desperation
-Weed = weed
 Sawdust = sawdust
 Incense = incense
 Sandwiches = egg sandwiches
@@ -693,7 +691,6 @@ Onions = onions
 Metal = iron
 Lunch = lunch
 Failure = failure
-Cannabis = cannabis
 Patchouli = patchouli
 Tuna = tuna
 Stuffiness = stuffiness

@@ -199,7 +199,6 @@ Tourniquet = tourniquet
 Tubigrip = tubigrip
 Tiger balm = tiger balm
 Morphine = morphine
-Whisky = whisky
 Medicine = medication, medicine
 Knee support = knee brace, knee support
 Cream = cream, moisturising cream
