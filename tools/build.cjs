@@ -37,10 +37,12 @@ for (const p of prompts) { // drop repeated wordings, and check every tier has s
 // The same goes for wordings the key words (~) already lead to. Then every wording in the text files is looked up, and any that no longer finds its answer goes back in.
 const said = new Set(prompts.flatMap(p => p.all.flatMap(a => a.flatMap((x, j) => (j === 1 ? [] : E.words(x))))));
 const all = prompts.map(p => { const full = { ...p, ix: null, a: p.all }; return p.all.flatMap((a, i) => a.filter((x, j) => j !== 1 && x[0] !== '~' && E.find(full, E.words(x), null) === i).flatMap(x => { const one = E.keyExact(E.words(x)); return one !== x && said.has(one) ? [[x, i], [one, i]] : [[x, i]]; })); }); // each one as written, and run together ("kneebar")
-let B = { prompts }; prompts.forEach(p => { p.less = p.a.map((a, i) => a.filter((x, j) => j < 2 || x[0] === '~' || E.byKey(p, E.words(x), B) !== i)); });
+// Real words that look like a typo of something on a list ("production" for "protection"): the matcher never corrects them.
+const real = fs.readFileSync(at('tools/real-words.txt'), 'utf8').trim();
+let B = { prompts, w: real }; prompts.forEach(p => { p.less = p.a.map((a, i) => a.filter((x, j) => j < 2 || x[0] === '~' || E.byKey(p, E.words(x), B) !== i)); });
 for (let again = true; again;) {
-  again = false; B = { prompts: prompts.map(p => ({ ...p, ix: null, a: p.less.map(a => [...a]) })) };
-  B.prompts.forEach((q, k) => { for (const [x, i] of all[k]) if (E.find(q, E.words(x), B) !== i) { prompts[k].less[i].push(x); again = true; } });
+  again = false; B = { w: real, prompts: prompts.map(p => ({ ...p, ix: null, a: p.less.map(a => [...a]) })) };
+  B.prompts.forEach((q, k) => { for (const [x, i] of all[k]) if (E.find(q, E.words(x), B) !== i || !('hit' in E.judge(B, q, x))) { prompts[k].less[i].push(x); again = true; } });
 }
 for (const p of prompts) { cut += p.all.flat().length - p.less.flat().length; p.a = p.less; delete p.less; delete p.all; delete p.ix; }
 // ---- schedule: explicit lists of days, so editing the bank can never change a day that has been played ----
@@ -70,7 +72,7 @@ if (sch.pool !== pool || sch.days.length < DAYS) {
   fs.writeFileSync(at('schedule.json'), JSON.stringify(sch).replace(/\],\[/g, '],\n[') + '\n');
 }
 for (const d of sch.days) for (const id of d) if (!byId.has(id)) throw Error(`the schedule uses prompt ${id}, which is gone: put it back (a played day must keep its prompts)`);
-const out = { v: VERSION, start: sch.start, topics, days: sch.days, prompts: prompts.map(p => (p.x.length ? p : (({ x, ...r }) => r)(p))) };
+const out = { v: VERSION, start: sch.start, topics, days: sch.days, w: real, prompts: prompts.map(p => (p.x.length ? p : (({ x, ...r }) => r)(p))) };
 fs.writeFileSync(at('bank.js'), '// Made by tools/build.cjs from bank/*.txt. Don\'t edit by hand.\nconst BANK = ' + JSON.stringify(out) + ';\nif (typeof module !== \'undefined\') module.exports = BANK;\n');
 fs.writeFileSync(at('bank.json'), JSON.stringify({ v: VERSION, start: sch.start, days: sch.days, p: prompts.map(p => ({ id: p.id, q: p.q, f: p.f, a: p.a.map(a => [a[0], a[1]]), x: p.x })) }));
 if (args.includes('-v')) console.log(warn.join('\n'));

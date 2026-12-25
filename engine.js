@@ -25,7 +25,7 @@ const dailyFor = (B, day) => { const n = dayNo(B.start, day); if (n < 1) return 
 
 // ---- matcher ----
 const NUM = { one: '1', two: '2', three: '3', four: '4', five: '5', six: '6', seven: '7', eight: '8', nine: '9', ten: '10', fifteen: '15', twenty: '20' };
-const SPELL = { colour: 'color', grey: 'gray', centre: 'center', fibre: 'fiber', fibreglass: 'fiberglass', mould: 'mold', tyre: 'tire', karabiner: 'carabiner', carabina: 'carabiner', biner: 'carabiner', krab: 'carabiner', aluminium: 'aluminum', moustache: 'mustache', doughnut: 'donut', metre: 'meter', practise: 'practice', pyjama: 'pajama', trainer: 'trainer', arete: 'arete', arrete: 'arete', fav: 'favourite', favorite: 'favourite', mum: 'mom', mums: 'moms', prussik: 'prusik', prussic: 'prusik', ur: 'your', thier: 'their' };
+const SPELL = { colour: 'color', grey: 'gray', centre: 'center', fibre: 'fiber', fibreglass: 'fiberglass', mould: 'mold', tyre: 'tire', karabiner: 'carabiner', carabina: 'carabiner', biner: 'carabiner', krab: 'carabiner', aluminium: 'aluminum', moustache: 'mustache', doughnut: 'donut', metre: 'meter', practise: 'practice', pyjama: 'pajama', trainer: 'trainer', arete: 'arete', arrete: 'arete', fav: 'favourite', favorite: 'favourite', mum: 'mom', mums: 'moms', prussik: 'prusik', prussic: 'prusik', prusick: 'prusik', prussick: 'prusik', grigris: 'grigri', caribeener: 'carabiner', karabina: 'carabiner', ur: 'your', thier: 'their' };
 const ARTICLE = new Set(['a', 'an', 'the', 'my', 'your', 'his', 'her', 'their', 'our', 'some', 'of']);
 // Words that change nothing about an answer. "no", "not", "without" and "never" are never dropped.
 const FILLER = new Set(('to in on at with for from by and is are was it its that this them they you i we me be being been get getting got have having has use using do doing go going make making put putting ' +
@@ -37,7 +37,7 @@ const words = s => fold(s).replace(/['’‘`"“”]/g, '').replace(/&/g, ' and
   .replace(/[^a-z0-9+.]+/g, ' ').replace(/\.(?!\d)|(?<!\d)\./g, ' ').replace(/(?<![0-9a-d])\+/g, ' ')
   .split(' ').filter(Boolean).map(w => { w = (NUM[w] || w).replace(/^(\w{4,})iz(e|es|ed|er|ing|ation)$/, '$1is$2'); if (SPELL[w]) return SPELL[w]; const one = w.replace(/s$/, ''); return SPELL[one] ? SPELL[one] + 's' : w; });
 // Plurals and past tenses that don't follow the rules.
-const ODD = { feet: 'foot', teeth: 'tooth', mice: 'mouse', calves: 'calf', broke: 'break', broken: 'break', lost: 'lose', forgot: 'forget', forgotten: 'forget', froze: 'freeze', frozen: 'freeze', bent: 'bend', held: 'hold', hung: 'hang', swung: 'swing', torn: 'tear', tore: 'tear', worn: 'wear', fell: 'fall', fallen: 'fall' };
+const ODD = { feet: 'foot', teeth: 'tooth', mice: 'mouse', calves: 'calf', broke: 'break', broken: 'break', lost: 'lose', forgot: 'forget', forgotten: 'forget', froze: 'freeze', frozen: 'freeze', bent: 'bend', held: 'hold', hung: 'hang', swung: 'swing', torn: 'tear', tore: 'tear', worn: 'wear', fell: 'fall', fallen: 'fall', tied: 'tie', tying: 'tie', untied: 'untie', untying: 'untie', lying: 'lie', dying: 'die', died: 'die', dies: 'die', slept: 'sleep', ran: 'run', stood: 'stand', threw: 'throw', thrown: 'throw', ate: 'eat', eaten: 'eat', took: 'take', taken: 'take', shook: 'shake', shaken: 'shake', slid: 'slide', spun: 'spin', wrote: 'write', written: 'write', bitten: 'bite', children: 'child', men: 'man', women: 'woman', knives: 'knife', shelves: 'shelf', geese: 'goose' };
 const stem = w => {
   w = ODD[w] || w;
   if (/\d/.test(w) || w.length < 4) return w;
@@ -45,7 +45,7 @@ const stem = w => {
   else if (/(ch|sh|x|ss|zz)es$/.test(w)) w = w.slice(0, -2);
   else if (/s$/.test(w) && !/(ss|us|is)$/.test(w)) w = w.slice(0, -1);
   const m = /^(.*[aeiouy].*)(ing|ed)$/.exec(w);
-  if (m && m[1].length > 2) { w = m[1]; if (/([bdfgmnprt])\1$/.test(w)) w = w.slice(0, -1); }
+  if (m && m[1].length > 2 && !/eed$/.test(w)) { w = m[1]; if (/([bdfgmnprt])\1$/.test(w)) w = w.slice(0, -1); }
   return w.length > 3 ? w.replace(/e$/, '') : w;
 };
 const plain = ws => ws.filter(w => !ARTICLE.has(w));
@@ -90,7 +90,7 @@ function compile(p) {
   return (p.ix = { E, S, L, G, X, K, drop });
 }
 // Every word in the bank: a real word is never read as a typo of another real word.
-const vocab = B => { if (!B.V) { B.V = new Set(); const put = s => { for (const w of words(s)) B.V.add(w).add(stem(w)); }; for (const p of B.prompts) { for (const a of p.a) a.forEach((x, j) => { if (j !== 1) put(x); }); (p.x || []).forEach(put); } } return B.V; };
+const vocab = B => { if (!B.V) { B.V = new Set(); const put = s => { for (const w of words(s)) B.V.add(w).add(stem(w)); }; for (const p of B.prompts) { for (const a of p.a) a.forEach((x, j) => { if (j !== 1) put(x); }); (p.x || []).forEach(put); } put(B.w || ''); } return B.V; };
 const NEG = /^(no|not|non|never|without|dont|cant|didnt|isnt|wont|doesnt|stop|avoid)$/;
 
 // The answer whose key words are all there: the one with most key words, then ruled out (-1), then the commoner answer. null is none.
