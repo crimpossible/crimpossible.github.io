@@ -1,28 +1,28 @@
 # Changelog
 
-## 1.7.0 (not live yet)
+## 1.7.0 (25 December 2026)
 
 - 106 new prompts, 263 in all, written so that someone who has never climbed can answer: "Name something climbers forget to pack", "Name something a climber's mum might say". The answer list goes from 16,455 answers to 44,444.
 - From 6 January no prompt comes back within 28 days (it could be 9), and a Daily has one prompt at most that needs a climber's knowledge, like naming routes or climbers. Every Daily up to 5 January is exactly as it was.
 - Three prompts whose answers were shown on Reddit wait until 14 January or later.
 - The answer list is packed smaller and gets ready in less time on a slow phone.
 - Just after an update, a phone still holding some older files keeps working.
-- Worker (needs pasting in, the same file as for 1.4.0 and 1.5.0): the same rules for reading an answer as the game.
+- Worker (pasted in on 25 December 2026, one file for this and every version before it): the same rules for reading an answer as the game.
 
-## 1.6.0 (not live yet)
+## 1.6.0 (25 December 2026)
 
 - "Did you mean Pocket?" When what you type matches an answer with a different name, the game asks before it counts. Press Enter again or "Yes, use it" for yes, or say no and try something else. It never asks for the same words, a plural, a UK or US spelling or a small typing slip, and it never hints at the size of the hold. The clock keeps running.
 - 316 more specific answers now stand on their own instead of counting as a common one: Full crimp, Mini jug, Abseil ring, Snow leopard, Scotch egg and so on.
 - On a small phone the game shrinks its top while the keyboard is open, so the answer box and messages stay in view.
 - Fixed: if the 3D picture was redrawn in the middle of a climb, a leftover timer could end a later climb that had its clock off.
 
-## 1.5.0 (not live yet)
+## 1.5.0 (25 December 2026)
 
 - Finishing a Daily now also counts which listed answer was caught on each move, as a daily total with nothing about who. "Don't count this device" turns it off, and the privacy page says so.
 - The owner's page has a new Rarity tab: every prompt that has been in a Daily, and how often each answer on its list was caught. Nothing changes a hold's size by itself.
-- Worker (needs pasting in): keeps those totals, and accepts only names on that prompt's own list. The game works the same with the Worker from before.
+- Worker (pasted in on 25 December 2026): keeps those totals, and accepts only names on that prompt's own list. The game works the same with the Worker from before.
 
-## 1.4.0 (not live yet)
+## 1.4.0 (25 December 2026)
 
 - The answer list recognises far more of what people type: 16,139 answers instead of 11,091, on the same 157 prompts, with everyday words, brand names, UK, US and Australian wordings, misspellings and climbing slang.
 - Whole phrases work: "their arms are always bent" finds the same answer as "bent arms".
@@ -31,7 +31,7 @@
 - Being thin or light is no longer an answer anywhere, and the AI checker is told never to accept it.
 - The game opens faster on a slow phone: the first screen no longer waits for the answers, which load straight after it.
 - "Every answer on our list" says Pinches, not Pinchs.
-- Worker (needs pasting in): the AI checker knows climbing slang, and the Worker reads only the part of the answer list it needs.
+- Worker (pasted in on 25 December 2026): the AI checker knows climbing slang, and the Worker reads only the part of the answer list it needs.
 
 ## 1.3.0 (24 December 2026)
 
@@ -40,7 +40,7 @@
 - Anyone already on the board keeps their name. Nobody is added for a route they finished, or had started, before this.
 - If the leaderboard can't be reached, the results page says so and offers "Try again".
 - Privacy, Settings and the leaderboard page say plainly that it's on by default, what others can see and how to delete it.
-- Worker (needs pasting in): about 35,000 random names instead of 900, and opening the board reads about 200 rows however many people play, instead of 8 for every score.
+- Worker (pasted in on 25 December 2026): about 35,000 random names instead of 900, and opening the board reads about 200 rows however many people play, instead of 8 for every score.
 
 ## 1.2.1 (24 December 2026)
 
