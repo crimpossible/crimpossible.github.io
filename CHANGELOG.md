@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.7.1 (not live yet)
+## 1.7.1 (25 December 2026)
 
 - One prompt now reads "Name a world-famous climb (a route, a boulder problem, a big wall or a mountain)." Its list gains about 100 mountains, towers and sea stacks, from Mount Fuji to Table Mountain, and the holds are sized for the new wording: Kilimanjaro, Ben Nevis and Snowdon are now Jugs. Places like Yosemite and the Alps are turned down at once.
 - Climbs that are closed, or that local people ask visitors not to climb, don't count there: Uluru, Devils Tower, Shiprock and others.
