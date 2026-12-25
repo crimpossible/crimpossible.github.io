@@ -629,7 +629,7 @@ Pole dancing = pole dancing, pole fitness, pole
 Slacklining = slacklining, slack lining
 Tightrope = tightrope walking, tight rope walking
 Diving = diving, scuba diving
-Ice skating = ice skating, roller skating, figure skating, rollerblading, roller derby
+Ice skating = ice skating, figure skating
 Darts = archery, darts
 Chess = chess
 Puzzles = puzzles, jigsaws, sudoku, rubiks cube, crosswords, rubix cube, lego, jigsaw puzzles, rubik's cube
@@ -683,6 +683,7 @@ Lacrosse = lacrosse
 Bowling = bowling
 Fishing = fishing
 ! sleeping, eating crisps, stamp collecting, watching telly, train spotting, collecting coins, gambling, napping, shopping for hats, smoking, trolling, bird impressions, watching films, sleeping in, eating out, drinking, collecting stamps, trainspotting, online shopping, bird spotting, betting on horses, doom scrolling, watching tv, coin collecting, eating contests, bird watching, shopping, drinking games, binge watching tv, doomscrolling, betting, eating, drinking beer
+Roller skating = roller skating, rollerblading, roller derby
 @511 Name a thing that makes your hands sweat.
 Heat = heat, hot weather, the sun, summer, being hot, warm weather, sunny weather, sunshine, being too warm, a hot day, warm room, summer holidays, heatwave, hot chillies, hot bath, hot, sun, hot water, hot car, warmth, hot sun, hot summer day, hot food
 Exercise = exercise, working out, sport, climbing, exercising, workouts, a race, a high wall, hard moves, climbing a tall wall, bouldering, dancing, top of the wall, sports, a tall climb, getting to the top, trad climbing, thinking about climbing
