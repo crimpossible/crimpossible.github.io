@@ -1,4 +1,3 @@
-// Real human proportions for the drafts only: the numbers are swapped as the files are packed, and gym/ itself is untouched.
-const path = require('path'), fs = require('fs'), KIT = require('os').tmpdir() + '/crimpossible-kit', es = require(KIT + '/node_modules/esbuild'), [,, entry, out, name = 'GYM'] = process.argv;
-const SWAP = { 'grip.mjs': [['ARM = [.56, .55], LEG = [.63, .62], SPINE = .74', 'ARM = [.5, .46], LEG = [.68, .68], SPINE = .70'], ['sg * .232 * w', 'sg * .272 * w'], ['sg * .112 * w', 'sg * .165 * w']] };
-es.build({ entryPoints: [entry], bundle: true, minify: true, format: 'iife', globalName: name, target: 'es2020', nodePaths: [KIT + '/node_modules'], outfile: out, logLevel: 'warning', plugins: [{ name: 'body', setup(b) { b.onLoad({ filter: /gym\/(grip)\.mjs$/ }, a => { let s = fs.readFileSync(a.path, 'utf8'); for (const [x, y] of SWAP[path.basename(a.path)]) { if (!s.includes(x)) throw Error('not found: ' + x); s = s.replace(x, y); } return { contents: s, loader: 'js' }; }); } }] }).then(() => console.log(out, fs.statSync(out).size >> 10, 'KB'));
+// bundle.cjs <entry> <out> [global name]: one file a page can load
+const fs = require('fs'), KIT = require('os').tmpdir() + '/crimpossible-kit', es = require(KIT + '/node_modules/esbuild'), [,, entry, out, name = 'GYM'] = process.argv;
+es.build({ entryPoints: [entry], bundle: true, minify: true, format: 'iife', globalName: name, target: 'es2020', nodePaths: [KIT + '/node_modules'], outfile: out, logLevel: 'warning' }).then(() => console.log(out, fs.statSync(out).size >> 10, 'KB'));

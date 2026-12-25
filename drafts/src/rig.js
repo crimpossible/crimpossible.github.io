@@ -1,14 +1,20 @@
 // From a body (body.mjs) to the bones the graphics chip bends the skin with. Every bone is only ever turned and moved, never stretched.
 // The skin is bent with dual quaternions: a joint keeps its thickness when it bends or twists, where the usual way pinches it.
 import * as T from 'three';
+import { gunzipSync } from 'three/examples/jsm/libs/fflate.module.js';
 import { add, sub, len, norm, mix, clamp, orth, dot, cross as X } from '../../gym/grip.mjs';
 import { RAD, on, into, turn, swing, about, frame, skeleton } from './body.mjs';
 import { handOf, fingers, GRIPS } from './hands.mjs';
-export async function loadBin(b) {
-  const n = new DataView(b).getUint32(4, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 8, n))), v = h.v, o = 8 + n, S = 24;
+// opens what tools/pack.py made: sorted bytes of the steps between numbers, back into one record a point
+export function open(z) {
+  const u = gunzipSync(new Uint8Array(z)), n = new DataView(u.buffer, u.byteOffset).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(u.subarray(4, 4 + n))), K = h.S / 2, v = h.v, b = new ArrayBuffer(v * h.S + h.i * 2 + 2), i16 = new Int16Array(b); let o = 4 + n;
+  const col = (n, to, by) => { let a = 0; for (let i = 0; i < n; i++) { a = a + (u[o + i] | u[o + n + i] << 8) & 65535; i16[to + i * by] = a; } o += n * 2; }; for (let k = 0; k < K; k++) col(v, k, K); col(h.i, v * K, 1); return { b, h };
+}
+export function loadBin(z) {
+  const { b, h } = open(z), v = h.v, o = 0, S = 24;
   const P = new Float32Array(v * 3), N = new Int8Array(v * 4), U = new Uint16Array(v * 2), A = new Uint8Array(v * 4), J = new Uint8Array(v * 4), W = new Uint8Array(v * 4), i16 = new Int16Array(b, o, v * S / 2), i8 = new Int8Array(b, o, v * S), u8 = new Uint8Array(b, o, v * S), u16 = new Uint16Array(b, o, v * S / 2);
   for (let i = 0; i < v; i++) { const q = i * S, w = q >> 1; for (let k = 0; k < 3; k++) { P[i * 3 + k] = i16[w + k] / h.s; N[i * 4 + k] = i8[q + 8 + k]; } A[i * 4] = u8[q + 6]; A[i * 4 + 1] = u8[q + 7]; U[i * 2] = u16[w + 6]; U[i * 2 + 1] = u16[w + 7]; for (let k = 0; k < 4; k++) { J[i * 4 + k] = u8[q + 16 + k]; W[i * 4 + k] = u8[q + 20 + k]; } }
-  const g = new T.BufferGeometry(), at = (k, a, n, z) => g.setAttribute(k, new T.BufferAttribute(a, n, z)); at('position', P, 3); at('normal', N, 4, true); at('uv', U, 2, true); at('ao', A, 4, false); at('bi', J, 4); at('bw', W, 4, true); g.setIndex(new T.BufferAttribute(new Uint16Array(b, o + v * S, h.i), 1)); return { g, h };
+  const g = new T.BufferGeometry(), at = (k, a, n, z) => g.setAttribute(k, new T.BufferAttribute(a, n, z)); at('position', P, 3); at('normal', N, 4, true); at('uv', U, 2, true); at('ao', A, 4, false); at('bi', J, 4); at('bw', W, 4, true); g.setIndex(new T.BufferAttribute(new Uint16Array(b, v * S, h.i), 1)); return { g, h };
 }
 // GLSL: the two halves of a bone come from pair(); the result turns and moves a point
 export const SKIN = `vec3 qr(vec4 q, vec3 v){ return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v); } void bend(vec4 a0, vec4 a1, vec4 b0, vec4 b1, vec4 c0, vec4 c1, vec4 d0, vec4 d1, vec4 w, inout vec3 p, inout vec3 n){ w.yzw*=sign(vec3(dot(a0,b0),dot(a0,c0),dot(a0,d0))+1e-9); vec4 r=a0*w.x+b0*w.y+c0*w.z+d0*w.w, d=a1*w.x+b1*w.y+c1*w.z+d1*w.w; float l=1./length(r); r*=l; d*=l; p=qr(r,p)+2.*(r.w*d.xyz-d.w*r.xyz+cross(r.xyz,d.xyz)); n=qr(r,n); }`;

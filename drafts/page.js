@@ -1,59 +1,52 @@
 'use strict'; {
-// One sample at a time: the old one is thrown away before the next is loaded. Each frame's length is kept, from the moment the climb can start.
-const $ = s => document.querySelector(s), NAMES = { now: 'Today', a: 'A. Print, upgraded', b: 'B. Graphic novel', c: 'C. Realistic' }, TIER = [0, ['Jug', 10], ['Pinch', 25], ['Sloper', 45], ['Crimp', 70], ['Mono', 100]], ORDER = [4, 5, 2, 1, 3], BLANK = ['', 'Goats', 'Puffins', 'Kestrel', 'Scorpion', 'Pika'], LOOK0 = { skin: 3, hairc: 0, hair: 1, top: 0, legs: 1, shoes: 0, hat: 0, build: 0, face: 0, cut: 0, print: 3, fit: 0 };
-const esc = s => s.replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), curl = s => s.replace(/(\w)'(\w)/g, '$1’$2');
-let gym = null, key = '', turn = 0, raf = 0, last = 0, gaps = [], pace = [], script = 0, ticks = 0, info = '', loadS = 0, steps = 0, mode = 'ask', pts = 55, move = 3, clock = 25, auto = 0, moving = !matchMedia('(prefers-reduced-motion: reduce)').matches, land = null;
-const loader = (k, mine, sum) => async name => { // bytes as they arrive, so a slow line shows it's working
-  const r = await fetch('files/' + name); if (!r.ok) throw Error(name); const rd = r.body.getReader(), bits = []; let n = 0;
-  for (;;) { const { done, value } = await rd.read(); if (done) break; bits.push(value); n += value.length; sum.n += value.length; if (mine === turn) say(`Loading ${NAMES[k]}: ${(sum.n / 1048576).toFixed(1)} MB`); }
-  const out = new Uint8Array(n); let o = 0; for (const b of bits) { out.set(b, o); o += b.length; } return out.buffer;
-};
+// The review page for draft B: one climber, five holds, whole routes, and any one move on repeat. The names of moves are for this page only, not the game.
+const $ = s => document.querySelector(s), N = STAGE.NAMES, MISS = STAGE.MISS, HOLD = ['Miss', 'Jug', 'Pinch', 'Sloper', 'Crimp', 'Mono'], still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const GROUPS = [['Feet', 'heel toe drop backstep flag inside outside high swap smear'], ['Hands', 'static lock cross match bump side gaston under'], ['Jumps', 'dead lunge dyno cut campus'], ['Misses', 'slap barn pop short']];
+// ten routes that between them show every move: the route's number, then what's caught (0 is a miss)
+const ROUTES = [[154, [3, 2, 4, 5, 1, 3, 5]], [134, [1, 5, 2, 2, 0, 3, 5]], [219, [5, 5, 3, 0, 2, 3, 1]], [27, [5, 3, 4, 1, 2, 1, 1]], [111, [2, 1, 0, 1, 4, 1, 3]], [19, [3, 5, 4, 2, 1, 1, 1]], [57, [5, 4, 2, 0, 5, 3, 4]], [2, [4, 2, 3, 5, 1, 2, 2]], [9, [4, 3, 5, 2, 1, 3, 3]], [12, [2, 5, 2, 0, 1, 4, 4]]];
+let gym = null, mode = '', view = 'climb', slow = false, last = 0, wait = 0, todo = [], turn = 0, seed = 5, list = [], one = '', loads = { n: 0, first: 0, all: 0, t0: performance.now(), bytes: 0 };
 const say = t => { $('#wait').textContent = t; };
-const script_ = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(Error(src)); document.head.append(s); });
-function place() { // the climber goes wherever the words aren't
-  if (!gym) return; const S = $('#stage').getBoundingClientRect(), w = $('#words').firstElementChild, b = w && w.getBoundingClientRect(), wide = S.width >= 700, gap = wide ? { x: S.width * .43, y: 0, w: S.width * .57, h: S.height } : { x: 0, y: mode === 'ask' && b ? b.height : 120, w: S.width, h: S.height - (mode === 'ask' && b ? b.height : 182) };
-  const list = mode === 'ask' ? (b ? [b] : []) : [...document.querySelectorAll('#words .tape, #words .go')].map(e => e.getBoundingClientRect()); gym.look('climb', gap, list.map(r => ({ x: r.left - S.left, y: r.top - S.top, w: r.width, h: r.height }))); if (!raf) gym.still(0);
-}
-function ask() {
-  mode = 'ask'; clock = 25; $('#words').innerHTML = `<div class="ask"><div class="bar"><h2>Move ${move} of 7</h2><b class="secs">25s</b></div><div class="grip"><i></i></div><p class="q">Name something that lives on cliffs or at crags.</p><form autocomplete="off"><input id="guess" aria-label="Your answer" placeholder="Your answer" maxlength="60" autocapitalize="none" spellcheck="false"><button class="go">Grab</button></form></div>`; $('form').onsubmit = e => { e.preventDefault(); grab($('#guess').value); }; $('#guess').oninput = () => { auto = 1e9; }; place();
-}
-function grab(typed) {
-  if (!gym || mode !== 'ask') return; auto = 1e9; const t = ORDER[(move - 3) % 5], name = curl(typed.trim()) || BLANK[t]; mode = 'got'; const had = document.activeElement && document.activeElement.closest('#words');
-  $('#words').innerHTML = `<div class="got"><div class="bar"><span class="tape e1">Move ${move} of 7</span><span class="tape e3"><span id="pts">${pts}</span> points</span></div><span class="tape e3 big t${t} hide">${esc(name)}</span><span class="tape e1 t${t} hide">${TIER[t][0]}, ${TIER[t][1]} points</span><button type="button" class="go"><span>Next move</span></button></div>`;
-  const show = land = () => { if (land !== show) return; land = null; const h = document.querySelectorAll('#words .hide'); pts += TIER[t][1]; h.forEach(e => e.classList.remove('hide')); $('#pts').textContent = pts; };
-  $('#words .go').onclick = next; if (had) $('#words .go').focus({ preventScroll: true }); place(); gym.sim.answer(t, () => {}, show); setTimeout(show, 4000);
-  if (!moving) { for (let i = 0; i < 300 && gym.sim.busy; i++) gym.sim.step(1 / 30); show(); gym.still(0); } else wake();
-}
-function next() { if (land) land(); if (move >= 7) { move = 3; pts = 55; gym.load(7, [3, 1], 3); } else move++; ask(); if ($('#guess')) $('#guess').focus({ preventScroll: true }); }
-const mid = a => { const b = [...a].sort((x, y) => x - y); return b[b.length >> 1]; };
+// ---------- how long each frame took, counted by the millisecond so there's nothing to sort
+let times, count, worst, script, pace, paceN; const reset = () => { times = new Uint32Array(1001); count = script = pace = paceN = 0; worst = { ms: 0 }; last = performance.now(); report(); };
+function doing() { const s = gym.sim, h = s.lastHit; return (gym.left() ? 'while the last of the art was coming in, ' : '') + (h && s.t - h.at < .6 ? 'just after the hold landed' : s.busy ? 'in the middle of a move' : 'while hanging on'); }
+function timed(ms, js) { times[Math.min(1000, Math.round(ms))]++; count++; script += js; if (ms > worst.ms) worst = { ms, js, what: doing(), at: count }; pace += ms; if (++paceN === 45) { if (pace / 45 > 21 && !gym.left()) gym.softer(); pace = paceN = 0; } }
 function report() {
-  if (!gaps.length) { $('#typ').textContent = $('#bad').textContent = '?'; } else { $('#typ').textContent = Math.round(mid(gaps)) + ' ms'; $('#bad').textContent = Math.round(Math.max(...gaps)) + ' ms'; }
-  $('#more').textContent = `${info}${ticks ? ` Script takes ${(script / ticks).toFixed(1)} ms of each frame.` : ''}${steps ? ` This computer was falling behind, so the picture dropped to ${Math.round((gym && gym.scale ? gym.scale() : 1) * 100)}% size by itself.` : ''}${key === 'now' ? ' Today’s game stands still while the clock runs, so only the catch is timed.' : ''}${moving ? '' : ' Your computer asks for less movement, so this shows stills.'}`;
+  let k = 0, sum = 0; while (count && (sum += times[k]) < count / 2) k++; $('#typ').textContent = count ? k + ' ms' : '?'; $('#bad').textContent = count ? Math.round(worst.ms) + ' ms' : '?'; $('#big').textContent = gym ? Math.round(gym.scale() * 100) + '%' : '?'; if (!gym) return;
+  const i = gym.info(), mb = n => (n / 1048576).toFixed(1); $('#more').textContent = `${still ? 'Your computer asks for less movement, so this shows stills. ' : ''}${count ? `Script takes ${(script / count).toFixed(1)} ms of each frame. The slowest frame came ${worst.what}, and script was ${worst.js.toFixed(0)} ms of it. ` : ''}The climb could start after ${loads.first.toFixed(1)} s, with ${mb(loads.n)} MB of art${loads.all ? `, and the rest was in after ${loads.all.toFixed(1)} s (${mb(loads.bytes)} MB)` : ', and the rest is on its way'}. ${i.calls} drawing jobs and ${Math.round(i.triangles / 1000)} thousand triangles a frame.`;
 }
-function frame(now) {
-  raf = requestAnimationFrame(frame); const ms = now - last; last = now; if (!gym || document.hidden || ms > 3000) return;
-  const run = key !== 'now' || gym.sim.busy || mode === 'got'; // today's version only moves during a catch
-  if (run) { gaps.push(ms); if (gaps.length > 3600) gaps.shift(); const t = performance.now(); gym.tick(Math.min(.05, ms / 1000)); script += performance.now() - t; ticks++; pace.push(ms); if (pace.length > 45) { if (mid(pace) > 24 && gym.softer()) steps++; pace = []; } }
-  if (mode === 'ask') { clock = Math.max(0, clock - ms / 1000); $('.secs').textContent = Math.ceil(clock) + 's'; $('.grip i').style.transform = `scaleX(${clock / 25})`; auto += ms; if (auto > 5000 && auto < 1e8) grab(''); }
-  if (ticks % 15 === 0) report();
+// ---------- what's on the wall
+function place() { if (!gym) return; const w = $('#stage').clientWidth, h = $('#stage').clientHeight, top = w < 700 ? 60 : 0; gym.look(view, { x: 0, y: top, w, h: h - top }, [...document.querySelectorAll('#names .tape')].map(e => { const r = e.getBoundingClientRect(), s = $('#stage').getBoundingClientRect(); return { x: r.left - s.left, y: r.top - s.top, w: r.width, h: r.height }; })); }
+function names(type, t) { $('#names').innerHTML = `<span class="tape e1 big">${N[type]}</span>${t === undefined ? '' : `<span class="tape e3 t${t || 0} hide">${t ? HOLD[t] : 'No hold'}</span>`}`; }
+const show = () => document.querySelectorAll('#names .hide').forEach(e => e.classList.remove('hide'));
+function load(n, tiers, s) { gym.load(n, tiers, s); if (gym.rig) place(); last = performance.now(); wait = .7; }
+function grab(t) { let landed = 0; const k = gym.sim.i + 1; if (k > 6) return false; if (!gym.sim.answer(t, () => {}, () => { if (!landed++) show(); })) return false; names(gym.sim.move, t); list.push(N[gym.sim.move]); if (mode === 'route') said(); return true; }
+const said = () => { $('#list').textContent = mode === 'route' ? 'This route: ' + list.join(', ') + '.' : ''; };
+const press = () => { document.querySelectorAll('#holds button').forEach(b => b.setAttribute('aria-pressed', mode === 'route' ? b.dataset.t === 'r' : 'false')); $('#one').value = mode === 'one' ? one : ''; };
+const act = { // each says what happens once the climber is hanging still
+  hold() { if (todo.length) { if (gym.sim.i >= 6) { seed += 2; load(7, [1 + seed % 5, 1 + (seed + 2) % 5], seed); return; } grab(todo.shift()); } },
+  route() { if (!todo.length) { if (!list.done) { list.done = 1; gym.sim.top(); wait = 1.6; return; } start('route'); return; } grab(todo.shift()); wait = .5; },
+  one() { if (todo.length) { grab(todo.shift()); wait = .9; return; } again(); }
+};
+function start(m, x) { mode = m; list = []; $('#names').innerHTML = ''; if (m === 'route') { const [s, tiers] = ROUTES[turn++ % ROUTES.length]; load(7, [], s); todo = [...tiers]; said(); } else if (m === 'one') { one = x; turn = 0; again(); } else said(); press(); if (still) stills(); }
+function again() { const f = STAGE.find(one, 7, turn++ % 3) || STAGE.find(one); load(7, f.tiers, f.seed); todo = [f.t]; }
+function stills() { for (let i = 0; i < 400 && (gym.sim.busy || todo.length); i++) { if (!gym.sim.busy && wait <= 0) act[mode](); gym.sim.step(1 / 30); wait -= 1 / 30; if (gym.sim.lastHit && gym.sim.t - gym.sim.lastHit.at > 1.6 && mode !== 'route') break; } show(); gym.still(0); report(); }
+function frame(t) {
+  requestAnimationFrame(frame); const ms = t - last; last = t; if (!gym || document.hidden || ms > 3000 || ms <= 0) return; const a = performance.now(), dt = Math.min(.05, ms / 1000) * (slow ? .25 : 1);
+  if (!gym.sim.busy) { wait -= dt; if (wait <= 0 && act[mode]) { act[mode](); if (last > t) { gym.tick(dt); last = performance.now(); return; } } } // starting a route again isn't part of a climb, so that one frame isn't counted
+  gym.tick(dt); timed(ms, performance.now() - a); if (count % 20 === 0) report();
 }
-function wake() { if (raf || !moving) return; last = performance.now(); raf = requestAnimationFrame(frame); }
-const reset = () => { gaps = []; pace = []; script = ticks = 0; last = performance.now(); report(); };
-async function open(k) {
-  const mine = ++turn; key = k; cancelAnimationFrame(raf); raf = 0; if (gym) { try { gym.dispose(); } catch (e) {} gym = null; } $('#words').innerHTML = ''; $('#view').innerHTML = ''; steps = 0; land = null; const sum = { n: 0 }; info = ''; reset(); say(`Loading ${NAMES[k]}`); document.querySelectorAll('#pick button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k));
-  const cv = document.createElement('canvas'), t0 = performance.now(); $('#view').append(cv);
-  try {
-    let g; if (k === 'now') { if (!window.GYM) { await script_('files/today-art.js'); await script_('files/today.js'); } g = GYM.makeScene(cv, LOOK0, {}); g.load(7, [3, 1], 3); while (g.more()) { await new Promise(r => setTimeout(r)); if (mine !== turn) return g.dispose && g.dispose(); } } else { g = await STAGE.makeStage(cv, STAGE.LOOKS[k], loader(k, mine, sum), {}); say('Getting ready'); await new Promise(r => setTimeout(r, 30)); await g.ready(); }
-    if (mine !== turn) return g.dispose && g.dispose(); gym = g; window.sample = g; move = 3; pts = 55; auto = 0; g.load(7, [3, 1], 3); ask(); g.still(0); const i = g.info ? g.info() : {}; loadS = (performance.now() - t0) / 1000; info = `${k === 'now' ? '' : (sum.n / 1048576).toFixed(1) + ' MB of art. '}Ready in ${loadS.toFixed(1)} s.${i.calls ? ` ${i.calls} drawing jobs and ${Math.round(i.triangles / 1000)} thousand triangles a frame.` : ''}`; say('');
-    for (let i = 0; i < 3 && moving; i++) { g.tick(1 / 60); await new Promise(r => requestAnimationFrame(r)); } if (mine !== turn) return; reset(); wake();
-  } catch (e) { if (mine === turn) { console.error(e); say('This draft couldn’t be shown in this browser.'); } }
-}
-$('#pick').innerHTML = Object.entries(NAMES).map(([k, n]) => `<button type="button" data-k="${k}" aria-pressed="false">${n}</button>`).join(''); $('#pick').onclick = e => { const b = e.target.closest('button'); if (b) open(b.dataset.k); };
-$('#zero').onclick = reset; $('#again').onclick = () => { if (!gym) return; if (mode === 'got') next(); grab(''); }; addEventListener('resize', () => { place(); }); document.addEventListener('visibilitychange', () => { last = performance.now(); });
-
-// ---------- the pictures
-const SHOTS = [['home', 'Home'], ['hang', 'Hanging, mid-question'], ['catch', 'The catch'], ['catch-phone', 'The catch on a phone']], TEXT = window.DRAFT_TEXT;
-$('#drafts').innerHTML = TEXT.map(d => `<section${d.k ? '' : ' id="say"'}><h2>${d.h}</h2>${d.p.map(p => `<p>${p}</p>`).join('')}${d.facts ? `<dl>${d.facts.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>` : ''}${d.k ? SHOTS.map(([s, n]) => `<div class="pair${s.endsWith('phone') ? ' tall' : ''}"><h3>${n}</h3>${['now', d.k].map(k => `<figure><button type="button" aria-label="${n}, ${k === 'now' ? 'today' : 'draft ' + k.toUpperCase()}: see it full size"><img loading="lazy" src="pics/${k}-${s}.webp" width="${s.endsWith('phone') ? 780 : 980}" height="${s.endsWith('phone') ? 1688 : 569}" alt="${n}, ${k === 'now' ? 'today’s version' : 'draft ' + k.toUpperCase()}"></button><figcaption>${k === 'now' ? 'Today' : 'Draft ' + k.toUpperCase()}</figcaption></figure>`).join('')}</div>`).join('') : ''}</section>`).join('');
-$('#drafts').onclick = e => { const i = e.target.closest('.pair button'); if (i) { const b = $('#big'), m = i.querySelector('img'); b.querySelector('img').src = m.src; b.querySelector('img').alt = m.alt; b.showModal(); } }; $('#big').onclick = e => { if (e.target.closest('button') || e.target === $('#big')) $('#big').close(); };
-const h = location.hash.slice(1); open(NAMES[h] ? h : 'b');
+// ---------- buttons
+$('#holds').innerHTML = [1, 2, 3, 4, 5].map(t => `<button type="button" data-t="${t}"><span class="tape e${t % 2 ? 1 : 3} t${t}">${HOLD[t]}</span></button>`).join('') + '<button type="button" data-t="r" aria-pressed="false">Play a whole route</button>';
+$('#holds').onclick = e => { const b = e.target.closest('button'); if (!b || !gym) return; if (b.dataset.t === 'r') return start('route'); if (mode !== 'hold') { mode = 'hold'; todo = []; press(); said(); } todo = [+b.dataset.t]; wait = 0; if (still) stills(); };
+$('#one').innerHTML = '<option value="">Choose a move</option>' + GROUPS.map(([g, l]) => `<optgroup label="${g}">${l.split(' ').map(k => `<option value="${k}">${N[k].replace('Miss: ', '')}</option>`).join('')}</optgroup>`).join(''); $('#one').onchange = e => { if (gym && e.target.value) start('one', e.target.value); };
+$('#sides').innerHTML = [['climb', 'Behind'], ['left', 'Left side'], ['right', 'Right side']].map(([k, n]) => `<button type="button" data-v="${k}" aria-pressed="${k === 'climb'}">${n}</button>`).join(''); $('#sides').onclick = e => { const b = e.target.closest('button'); if (!b) return; view = b.dataset.v; document.querySelectorAll('#sides button').forEach(q => q.setAttribute('aria-pressed', q === b)); place(); if (still) gym.still(0); };
+$('#slow').onclick = () => { slow = !slow; $('#slow').setAttribute('aria-pressed', slow); }; $('#zero').onclick = reset; addEventListener('resize', () => { place(); if (still && gym) gym.still(0); }); document.addEventListener('visibilitychange', () => { last = performance.now(); });
+// ---------- loading: enough to climb first, the rest while the climber hangs on
+async function get(name) { const r = await fetch('files/' + name); if (!r.ok) throw Error(name); const rd = r.body.getReader(), bits = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; bits.push(value); n += value.length; loads.bytes += value.length; if (!gym) { loads.n += value.length; say(`Loading: ${(loads.n / 1048576).toFixed(1)} MB`); } } const out = new Uint8Array(n); let o = 0; for (const b of bits) { out.set(b, o); o += b.length; } return out.buffer; }
+(async () => {
+  const cv = document.createElement('canvas'); $('#view').append(cv); reset(); names('high', 1); // drawn once now, behind the loading words, so the first catch isn't the first time
+  const g = await STAGE.makeStage(cv, STAGE.B, get); g.more.then(() => { loads.all = (performance.now() - loads.t0) / 1000; }); await g.ready(); window.sample = gym = g; loads.first = (performance.now() - loads.t0) / 1000; $('#names').innerHTML = ''; say(''); if (still) g.finish().then(() => { g.still(0); report(); }); const h = location.hash.slice(1); if (N[h]) start('one', h); else start('route'); reset(); if (!still) requestAnimationFrame(t => { last = t; requestAnimationFrame(frame); });
+})().catch(e => { console.error(e); say('This draft couldn’t be shown in this browser.'); });
+$('#drafts').innerHTML = window.DRAFT_TEXT.map(d => `<section><h2>${d.h}</h2>${(d.p || []).map(p => `<p>${p}</p>`).join('')}${d.l ? `<ul>${d.l.map(p => `<li>${p}</li>`).join('')}</ul>` : ''}${(d.pics || []).map(([n, a, b, tall]) => `<div class="pair${tall ? ' tall' : ''}"><h3>${n}</h3>${[[a, 'Today'], [b, 'Draft B']].map(([f, c]) => `<figure><img loading="lazy" src="pics/${f}.webp" width="${tall ? 780 : 980}" height="${tall ? 1688 : 569}" alt="${n}, ${c}"><figcaption>${c}</figcaption></figure>`).join('')}</div>`).join('')}</section>`).join('');
+$('#read').innerHTML = 'Checked against: ' + window.DRAFT_READ.map(([n, u]) => `<a href="${u}">${n}</a>`).join(', ') + '.';
 }

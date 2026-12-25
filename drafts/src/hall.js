@@ -1,9 +1,10 @@
-// The hall's shape, shared by all three looks. Its light is already in the picture, so nothing here is worked out while playing.
+// The hall's shape, Its light is already in the picture, so nothing here is worked out while playing.
 import * as T from 'three';
-export async function hallShape(kit) {
-  const b = await kit.get('hall.bin'), n = new DataView(b).getUint32(4, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 8, n))), o = 8 + n, S = 16, v = h.v, P = new Float32Array(v * 3), N = new Int8Array(v * 4), U = new Uint16Array(v * 2), A = new Uint8Array(v * 4), c = b.slice(o, o + v * S), i16 = new Int16Array(c), i8 = new Int8Array(c), u8 = new Uint8Array(c), u16 = new Uint16Array(c);
+import { open } from './rig.js';
+export function hallShape(z) {
+  const { b, h } = open(z), S = 16, v = h.v, P = new Float32Array(v * 3), N = new Int8Array(v * 4), U = new Uint16Array(v * 2), A = new Uint8Array(v * 4), i16 = new Int16Array(b), i8 = new Int8Array(b), u8 = new Uint8Array(b), u16 = new Uint16Array(b);
   for (let i = 0; i < v; i++) { const q = i * S; for (let k = 0; k < 3; k++) { P[i * 3 + k] = i16[q / 2 + k] / h.s; N[i * 4 + k] = i8[q + 8 + k]; } A[i * 4] = u8[q + 6]; U[i * 2] = u16[q / 2 + 6]; U[i * 2 + 1] = u16[q / 2 + 7]; }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(N, 4, true)); g.setAttribute('uv', new T.BufferAttribute(U, 2, true)); g.setAttribute('ao', new T.BufferAttribute(A, 4)); g.setIndex(new T.BufferAttribute(new Uint16Array(b.slice(o + v * S)), 1)); return { g, h };
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(N, 4, true)); g.setAttribute('uv', new T.BufferAttribute(U, 2, true)); g.setAttribute('ao', new T.BufferAttribute(A, 4)); g.setIndex(new T.BufferAttribute(new Uint16Array(b, v * S, h.i), 1)); return { g, h };
 }
 export function addHall(kit, g, m, order = 3.3) { const o = new T.Mesh(g, m); o.frustumCulled = false; o.renderOrder = order; o.matrixAutoUpdate = false; kit.sc.add(o); return o; }
 // thin glowing sheets for light coming in at a slant: [top left, top right, bottom right, bottom left]

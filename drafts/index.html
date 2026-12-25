@@ -3,32 +3,39 @@
 <head>
 <meta charset="utf-8">
 <title>Crimpossible art drafts</title>
-<meta name="claude:search" content="Three moving drafts for the art of Crimpossible, a daily climbing game: an upgraded comic, a painted graphic novel and a realistic version, next to today's. Switch between them, type over the climber, press Grab to see a catch, and read how fast each one runs on this computer. Pictures of each draft sit beside today's version underneath.">
+<meta name="claude:search" content="Draft B of the art for Crimpossible, a daily climbing game: a painted climber with real joints and 27 kinds of climbing move. Try each of the five holds, watch a whole route with each move named, pick any move and play it on repeat, slow it down, look from the side, and read how fast it runs on this computer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="page.css">
 </head>
 <body>
 <header>
-  <h1><span class="tape e1">Three ways to draw Crimpossible</span></h1>
-  <p>Pick one, type while the climber hangs there, then press Grab.</p>
+  <h1><span class="tape e1">Draft B: the new climber</span></h1>
+  <p>Pick a hold, a whole route or a single move.</p>
 </header>
-<nav id="pick" aria-label="Which version to show"></nav>
+<nav class="strip" id="holds" aria-label="Catch a hold"></nav>
 <div id="stage">
   <div id="view" role="img" aria-label="A climber on an indoor wall, with people watching behind"></div>
-  <div id="words"></div>
-  <div id="wait" role="status"></div>
+  <div id="names" role="status"></div>
+  <div id="wait" role="status">Loading</div>
 </div>
+<div class="strip" id="tools">
+  <label>One move, on repeat <select id="one"></select></label>
+  <span id="sides" role="group" aria-label="Where to look from"></span>
+  <button type="button" id="slow" aria-pressed="false">Slow motion</button>
+</div>
+<p id="list"></p>
 <section id="speed" aria-label="How fast it runs on this computer">
   <div><b id="typ">?</b><span>typical frame<br>aim: 20 ms or less</span></div>
   <div><b id="bad">?</b><span>slowest frame<br>aim: 50 ms or less</span></div>
+  <div><b id="big">?</b><span>picture size<br>aim: 100%</span></div>
   <p id="more"></p>
-  <p id="redo"><button type="button" id="again">Play the catch again</button> <button type="button" id="zero">Start the timing again</button></p>
+  <p id="redo"><button type="button" id="zero">Start the timing again</button></p>
 </section>
 <main id="drafts"></main>
-<dialog id="big"><button type="button" id="shut">Close</button><img alt=""></dialog>
 <footer>
   <h2>Where things came from</h2>
-  <p>The people, their clothes, hair and skin start from MakeHuman data (Data Collection AB, Joel Palmius, Jonas Hauquier and its community), released under CC0 1.0, which allows any use. Its logos are painted out. The drawing library is three.js (MIT licence). The hall, wall, holds, climbing shoes, chalk bag, light and all three art styles were made for Crimpossible. Nothing was taken from Skedaddle.</p>
+  <p>The people, their clothes, hair and skin start from MakeHuman data (Data Collection AB, Joel Palmius, Jonas Hauquier and its community), released under CC0 1.0, which allows any use. Its logos are painted out. The drawing library is three.js (MIT licence). The hall, wall, holds, climbing shoes, chalk bag, light and all movement were made for Crimpossible. Nothing was taken from Skedaddle.</p>
+  <p id="read"></p>
 </footer>
 <script src="files/stage.js"></script>
 <script src="text.js"></script>

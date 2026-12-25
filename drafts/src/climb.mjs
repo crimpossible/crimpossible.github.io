@@ -8,16 +8,16 @@ export { NAMES };
 // ---------- what each kind of hold asks of a body hanging on it, and of one arriving at it
 // off: hips from the wall. elbow: how bent the top arm is. under: how nearly the weight hangs straight below that hand. hang: loose shoulders 1, set shoulders 0. open: the hip on that side turned in. lean: against the squeeze. low: how far the hips sit. heel: minus is heels down for more rubber, plus is up on the toes. bend: the back
 const REST = [
-  { off: .46, elbow: .30, under: .35, hang: .6, open: .05, lean: 0, low: 0, heel: 0, bend: .10 },
-  { off: .60, elbow: .10, under: .40, hang: 1, open: .16, lean: 0, low: .02, heel: -.10, bend: .20 },
-  { off: .44, elbow: .42, under: .15, hang: .4, open: -.10, lean: .15, low: 0, heel: 0, bend: .06 },
-  { off: .33, elbow: .08, under: .88, hang: .8, open: 0, lean: 0, low: .10, heel: -.25, bend: .02 },
-  { off: .245, elbow: .66, under: .45, hang: .05, open: .55, lean: 0, low: 0, heel: .28, bend: -.06 },
-  { off: .30, elbow: .30, under: .92, hang: .15, open: 0, lean: 0, low: .02, heel: .10, bend: 0 }];
+  { off: .46, elbow: .30, under: .35, hang: .6, open: .05, lean: 0, low: 0, heel: 0, bend: .10, pitch: .04 },
+  { off: .74, elbow: .06, under: .40, hang: 1, open: .25, lean: 0, low: .12, heel: -.15, bend: .26, pitch: .02 },
+  { off: .46, elbow: .62, under: .15, hang: .4, open: -.15, lean: .30, low: -.02, heel: 0, bend: .04, pitch: .04, roll: .20 },
+  { off: .33, elbow: .05, under: 1, hang: .8, open: 0, lean: 0, low: .24, heel: -.30, bend: -.04, pitch: .10, out: .8 },
+  { off: .20, elbow: 1.15, under: .45, hang: .05, open: .62, in: 1, lean: 0, low: -.10, heel: .32, bend: -.12, pitch: -.30 },
+  { off: .30, elbow: .14, under: 1, hang: .15, open: 0, lean: 0, low: .06, heel: .10, bend: -.05, pitch: -.12, other: 1.1 }];
 const CATCH = [{ off: .36, elbow: .25 }, { off: .42, elbow: .16 }, { off: .36, elbow: .34 }, { off: .29, elbow: .10 }, { off: .225, elbow: .42 }, { off: .27, elbow: .28 }];
 // sag: how deep it dips first. hand: how long the hand is in the air. push: when the legs start. sit: how long the body takes to settle. give: how much it drops onto the hold
 const TIME = [{ sag: .05, hand: .32, push: .14, sit: .5, give: .4 }, { sag: .09, hand: .34, push: .17, sit: .55, give: 1 }, { sag: .05, hand: .36, push: .14, sit: .5, give: .5 }, { sag: .03, hand: .46, push: .10, sit: .8, give: .1 }, { sag: .04, hand: .36, push: .12, sit: .45, give: .18 }, { sag: .03, hand: .46, push: .10, sit: .9, give: .06 }];
-const MORE = { heel: .42, toe: .40, dyno: .34, match: .38, high: .36, bump: .30, swap: .30, campus: .34, lunge: .20, cross: .10, lock: .10, smear: .26, dead: .06, short: .30, pop: .10 }; // how much longer than a plain reach each move takes, in seconds
+const MORE = { drop: .44, heel: .42, toe: .40, dyno: .34, match: .38, high: .36, bump: .30, swap: .30, campus: .34, lunge: .20, cross: .10, lock: .10, smear: .26, dead: .06, short: .30, pop: .10 }; // how much longer than a plain reach each move takes, in seconds
 const LAG = [.86, .86, .86, .9, .9, .9, 1, 1, 1, .8, .8, .8, .8, 1, 1], HOLDW = new Float64Array([1.4, 1.4, 1.4, 1.6, 1.3, 1, 1.1, 1, 1.1, .5, .5, .5, .5, .35, .35]), Z = () => new Float64Array(NQ);
 export function makeClimb(J, wallZ, on = {}) {
   const sk = skeleton(J), s = { t: 0, calm: 30, on, spots: [], tiers: [], holds: [], sk }, q = [], at = k => [s.spots[k][0], s.spots[k][1], wallZ(s.spots[k][0], s.spots[k][1])], later = (d, f) => q.push([s.t + d, f]), sign = i => (i ? 1 : -1), tilt = y => Math.atan((wallZ(0, y + .05) - wallZ(0, y - .05)) * 10), S1 = v => ({ p: [v], v: [0] }), sgn = k => (s.spots[k][0] < 0 ? -1 : 1);
@@ -34,7 +34,7 @@ export function makeClimb(J, wallZ, on = {}) {
   const press = (x, y, w = 1, bare) => { for (let k = s.tiers.length - 1; k >= 0; k--) { const t = s.tiers[k], p = s.spots[k]; if (!t || Math.abs(x - p[0]) > ROOM[t][0] + .12) continue; const T = TOP[t]; if (T && !bare && Math.abs(s.turnOf(k)) < 50 && Math.abs(y - p[1]) < .34) { const u = clamp(x, p[0] - ROOM[t][0] * .55, p[0] + ROOM[t][0] * .55); return place(u, p[1] + T[0], T[1], { edge: .8, load: .6 }); } if (Math.abs(y - p[1]) < ROOM[t][1] + .15) y = p[1] - ROOM[t][1] - .17; } return { p: [x, y, wallZ(x, y) + .012], w, edge: .6, load: .4, on: 'wall' }; };
   // ---------- a position: two hands, two feet and a manner, turned into a body by the solver a little at a time
   function* find(c, st, n = 16) {
-    const H = [st.x, st.y, 0], w = Z(), q0 = Z(); H[2] = wallZ(st.x, st.y) + st.off; q0.set([...H, st.yaw || 0, st.pitch ?? .04, st.roll || 0, st.bend || 0, 0, st.twist ?? -(st.yaw || 0) * .45, st.ph[0], st.th[0], st.ph[1], st.th[1], st.wing?.[0] || 0, st.wing?.[1] || 0]); w.set([.15, st.yW ?? .12, .1, 1.6, .9, .5, .8, .45, .8, .30, .45, .30, .45, .22, .22]); if (st.wing) w[13] = w[14] = .7;
+    const H = [st.x, st.y, 0], w = Z(), q0 = Z(); H[2] = wallZ(st.x, st.y) + st.off; q0.set([...H, st.yaw || 0, st.pitch ?? .04, st.roll || 0, st.bend || 0, 0, st.twist ?? -(st.yaw || 0) * .45, st.ph[0], st.th[0], st.ph[1], st.th[1], st.wing?.[0] || 0, st.wing?.[1] || 0]); w.set([.15, st.yW ?? .12, .1, 1.6, .9, .5, .8, .45, .8, .30, .45, .30, .45, .22, .22]); if (st.wing) w[13] = w[14] = .7; if (st.yawW) w[3] = st.yawW;
     const W = { q: q0, w, style: { elbow: st.elbow, elbowW: st.elbowW, knee: st.knee, kneeW: st.kneeW ?? .35, off: st.off, offW: 5, wall: wallZ, mid: [st.x, 0], midW: [st.xW ?? 2.4, 0], load: st.load ?? .5, shoulders: .3 } }; let best = null;
     if (st.from) { let r = { q: st.from, cost: 1e9 }; for (let i = 0; i < n; i++) { const was = r.cost; r = solve(sk, r.q, c, ground, W, 1, 1e-3); yield; if (was - r.cost < 2e-4 * was && i > 5) break; } if (r.cost < 3) return { q: r.q, B: r.B, cost: r.cost, c, W }; best = r; } // on from the last position, so nothing has to unwind on the way
     // a knot it can't get out of from here is tried again from further off the wall, then lower, then higher
@@ -46,12 +46,14 @@ export function makeClimb(J, wallZ, on = {}) {
   }
   const place2 = (r, tiers) => (r ? (tiers[r.k] ? s.spots[r.k] : s.route.high[r.k]) : null);
   // hanging on after move k, hands where st says, one foot on the hold for this move and the other already on the one for the next
-  function* rest(k, tiers, st, from) {
+  function* rest(k, tiers, st, from) { const r = yield* rest1(k, tiers, st, from); if (r.cost < 5 || k < 0) return r; const p = yield* rest1(k, tiers, st, r.q, 1); return p.cost < r.cost ? p : r; } // where a hold's own way doesn't fit the gap, an ordinary one
+  function* rest1(k, tiers, st, from, plain) {
     if (k < 0) { const c = { hand: [{ ...none }, { ...none }], foot: [mat(-.2, .92), mat(.21, .84)] }, q0 = Z(); q0.set([0, 1.5, 1.32, 0, .02, 0, .02, 0, 0, .2, 0, .24, 0, 0, 0]); c.hand.forEach((h, i) => { h.p = [sign(i) * .4, 1.36, 1.26]; h.R = [[0, 0, sign(i)], [0, -1, 0], [sign(i), 0, 0]]; h.give = .6; }); let r; for (let i = 0; i < 6; i++) { r = solve(sk, r ? r.q : q0, c, ground, { q: q0, w: Z().fill(1.2) }, 1); yield; } return { ...r, c }; }
     const hand = [0, 1].map(i => grab(st.hand[i], i, tiers)), a = low(k), b = low(k + 1), up = b.p[0] > a.p[0] ? 1 : 0, foot = [null, null]; foot[up] = b; foot[1 - up] = a; if (a.on === 'mat') a.p[0] = sign(1 - up) * .2;
-    const T = !hand[1] || (hand[0] && hand[0].p[1] > hand[1].p[1]) ? 0 : 1, top = hand[T], oth = hand[1 - T], u = sign(T), S = REST[top.t], L = REST[oth ? oth.t : 0], m = (p, f = .3) => S[p] * (1 - f) + L[p] * f; if (!oth) hand[1 - T] = { ...none, p: [-u * .5, top.p[1] - 1.3, .75] };
-    const mid = (foot[0].p[0] + foot[1].p[0]) / 2, hx = top.p[0], x = lerp(mid * .55 + (hx + (oth ? oth.p[0] : 0)) * .2, hx, S.under * .5) - u * S.lean, elbow = [Math.max(.12, L.elbow), Math.max(.12, L.elbow)], eW = [.5, .5], knee = [.42, .42]; elbow[T] = S.elbow; eW[T] = 1.1; knee[up] = 1.3; const h = -m('heel');
-    return yield* find({ hand, foot }, { from, off: m('off'), x, y: Math.max(a.p[1] + .8, top.p[1] - 1.74 - S.low), xW: 2.6, yaw: u * m('open', .2), bend: m('bend'), elbow, elbowW: eW, knee, kneeW: .3, ph: [.5, .5], th: a.on === 'mat' ? [up ? 0 : h, up ? h : 0] : [h, h] });
+    const T = !hand[1] || (hand[0] && hand[0].p[1] > hand[1].p[1]) ? 0 : 1, top = hand[T], oth = hand[1 - T], u = sign(T), S = REST[plain ? 0 : top.t], L = REST[oth ? oth.t : 0], m = (p, f = .3) => S[p] * (1 - f) + L[p] * f; if (!oth) hand[1 - T] = { ...none, p: [-u * .5, top.p[1] - 1.3, .75] };
+    const ph = [S.out ?? .5, S.out ?? .5], knee = [.42, .42]; knee[up] = 1.3; if (S.in && b.on !== 'mat') { foot[up] = { ...b, edge: -1 }; ph[up] = -.45; ph[1 - up] = .8; knee[up] = .9; } // turned side on, standing on the outside edge of the higher foot
+    const mid = (foot[0].p[0] + foot[1].p[0]) / 2, hx = top.p[0], x = lerp(mid * .55 + (hx + (oth ? oth.p[0] : 0)) * .2, hx, S.under * .5) - u * S.lean, oe = S.other || Math.max(.12, L.elbow), elbow = [oe, oe], eW = [.5, .5]; elbow[T] = S.elbow; eW[T] = 1.1; const h = -m('heel');
+    return yield* find({ hand, foot }, { from, off: m('off'), x, y: Math.max(a.p[1] + .74, top.p[1] - 1.62 - S.low), yW: .7, xW: 2.6, yaw: (S.in ? sign(up) : u) * m('open', .15), yawW: S.in ? 3 : 2, roll: u * (S.roll || 0), pitch: S.pitch, bend: m('bend'), elbow, elbowW: eW, knee, kneeW: .3, ph, th: a.on === 'mat' ? [up ? 0 : h, up ? h : 0] : [h, h] });
   }
   // ---------- the moves. Each gives its key positions in order: when the body sets off (at) and how long it takes (dur), and which hand or foot goes when
   function* make(m, st, tiers) {
@@ -66,7 +68,11 @@ export function makeClimb(J, wallZ, on = {}) {
       if (type === 'dead') { const dip = ps(R.c.foot[dn]); yield* beat(0, .34, [R.c.hand[0], R.c.hand[1]], feet(F, dip), { y: b.p[1] - 1.98, off: .62, x: lerp(S.x, hx, .4), elbow: [.08, .08], elbowW: [.6, .6], knee: [1.4, 1.4] }); ov.off = .24; ov.yaw = sg * .1; yield* beat(.32, H - .32, hands(a), feet(F, d), ov, { hand: H - .25, air: .25, rush: 1 }); } else yield* beat(M.push, H - M.push, hands(a), feet(F, d), ov, late);
     } else if (type === 'inside' || type === 'outside') { // the free leg crosses to the other side of the standing one: in front of it, next to the wall, or behind it
       const x = F.p[0] - out * (type === 'inside' ? .42 : .50), y = F.p[1] + (type === 'inside' ? .10 : .02), d = type === 'inside' ? press(x, y, .8, 1) : free(x, y); if (type === 'outside') d.p[2] += .14; S.ph[dn] = -.55; S.th[dn] = type === 'inside' ? .3 : -.4; S.ph[up] = type === 'inside' ? .75 : .25; S.knee[up] = type === 'inside' ? .75 : .4; yield* beat(M.push, H - M.push, hands(a), feet(F, d), { off: type === 'inside' ? .46 : C.off + .04, yaw: -sg * .15 }, late);
-    } else if (type === 'backstep' || type === 'drop') { const drop = type === 'drop', d = flagTo(F.p[0] + out * (drop ? .62 : .86), F.p[1] + (drop ? .14 : .26), drop ? 1 : .8), E = { ...F, edge: -1 }; S.ph[up] = drop ? -.75 : -.4; S.knee[up] = drop ? .95 : .35; yield* beat(M.push, H - M.push, hands(a), feet(E, d), { yaw: sign(up) * (drop ? .85 : .64), off: drop ? .25 : C.off }, late);
+    } else if (type === 'backstep') { const d = flagTo(F.p[0] + out * .86, F.p[1] + .26), E = { ...F, edge: -1 }; S.ph[up] = -.4; S.knee[up] = .35; yield* beat(M.push, H - M.push, hands(a), feet(E, d), { yaw: sign(up) * .64, off: C.off }, late);
+    } else if (type === 'drop') { // both feet come up, one each side. Then the foot on the reaching side turns on its toes: that knee drops in and down, and that hip comes to the wall
+      const h = m.drop, v = low(k + 1), d = place(h.at[0], h.at[1], h.chip === undefined ? TOP[was[h.j]][1] : .06), x = lerp(v.p[0], d.p[0], .5), l = feet(d, v); S.ph = [.5, .5]; S.x = lerp(x, S.x, .3);
+      yield* beat(0, .50, [R.c.hand[0], R.c.hand[1]], l, { y: Math.min(b.p[1] - 1.80, Math.max(v.p[1], d.p[1]) + 1.0), off: .52, elbow: [.4, .4], elbowW: [.3, .3], knee: [1.2, 1.2] }, { foot: .02, step: .24, gap: .22, first: dn });
+      S.ph[up] = -.95; S.th[up] = -.35; S.knee[up] = 1.7; S.kneeW = .5; S.ph[dn] = .9; S.knee[dn] = .6; yield* beat(.52, H - .52, hands(a), feet({ ...d, edge: -1 }, v), { y: Math.min(tall, d.p[1] + 1.02), yW: .3, yaw: sign(up) * .95, yawW: 3, off: .25 }, late);
     } else if (type === 'high') { // the foot goes up to hip height, then the hips rock over on top of it
       const h = m.step, f = place(h.at[0], h.at[1], h.chip === undefined ? TOP[was[h.j]][1] : .06), l = feet(F, f); S.ph[dn] = .8; const th = S.th[up]; S.th[up] = 0; yield* beat(0, .40, [R.c.hand[0], R.c.hand[1]], l, { x: lerp(R.q[0], f.p[0], .25), y: b.p[1] - 1.74, off: .44, elbow: [.4, .4], elbowW: [.3, .3], knee: [1, 1] }, { foot: .02, step: .36 }); S.th[up] = -.5; yield* beat(.40, H - .40, hands(a), feet(free(S.x - out * .28, tall - 1.18), f), { x: lerp(f.p[0], (a.p[0] + hx) / 2, .25), off: .30, knee: [1.2, 1.2] }, late); void th;
     } else if (type === 'heel' || type === 'toe') {
@@ -128,7 +134,7 @@ export function makeClimb(J, wallZ, on = {}) {
     const go = () => { // by now the positions are usually worked out. If not, the body waits a frame or two for them, dipped and ready
       const A = s.plan[t]; if (!A) return later(.001, go); s.way = A; const j = m.i, z = s.t - .09; A.beats.forEach((b, n) => {
         const go = Math.max(0, b.at - .09), last = n === A.beats.length - 1, f = [0, 1]; later(go, () => {
-          drive(b.q, b.dur, b.rise || 0); s.edge = b.c.foot.map(f => f.edge); let gap = 0; const order = b.swap ? [m.up, 1 - m.up] : f; for (const i of order) { const c = b.c.foot[i]; if (c.w < .5 ? s.foot[i].fly && !s.foot[i].fly.to && !b.cut && n && !last : same(s.foot[i], c)) continue; const wait = (b.foot ?? (last ? .10 : .04)) + gap; gap += b.gap || (b.swap ? .10 : 0); later(wait, () => step(i, b, b.step || Math.max(.24, Math.min(.5, b.dur - wait - .06)), c.w < .5 && b.cut ? { B: dangling(i), dur: .3 } : { fold: c.w < .5 ? .15 : .35 })); }
+          drive(b.q, b.dur, b.rise || 0); s.edge = b.c.foot.map(f => f.edge); let gap = 0; const order = b.swap ? [m.up, 1 - m.up] : b.first === 1 ? [1, 0] : f; for (const i of order) { const c = b.c.foot[i]; if (c.w < .5 ? s.foot[i].fly && !s.foot[i].fly.to && !b.cut && n && !last : same(s.foot[i], c)) continue; const wait = (b.foot ?? (last ? .10 : .04)) + gap; gap += b.gap || (b.swap ? .10 : 0); later(wait, () => step(i, b, b.step || Math.max(.24, Math.min(.5, b.dur - wait - .06)), c.w < .5 && b.cut ? { B: dangling(i), dur: .3 } : { fold: c.w < .5 ? .15 : .35 })); }
           if (b.leave) later(b.leave - b.at, () => { f.forEach(i => step(i, b, .3, { B: dangling(i, 1.3), to: null })); s.dangle = 1; });
         });
         if (b.hand !== undefined) { const who = b.both ? [0, 1] : [b.who ?? j]; who.forEach((i, n2) => { const go = b.hand[i] ?? b.hand; later(Math.max(0, go - .09), () => move(i, b, b.end ? b.end - go : b.air || M.hand, { fold: b.rush ? .25 : .5, done: () => { if (last && !n2) land(A, i); else if (!last) on.grab && on.grab(k, 1, .3, s.hand[i].p); } })); }); }
@@ -206,5 +212,5 @@ export function makeClimb(J, wallZ, on = {}) {
   };
   s.still = () => { if (s.hairRoot) s.hair.forEach((h, i) => { h.p = add(s.hairRoot, [0, -.125 * i, 0]); h.o = [...h.p]; }); }; // hair hanging still, for a still picture
   s.body = () => { const c = Math.cos(s.pit); return { B: s.B, look: [Math.sin(s.yaw) * c, Math.sin(s.pit), -Math.cos(s.yaw) * c], grip: s.hand.map(h => h.g), flex: s.foot.map((f, i) => (f.on === 'mat' ? clamp(-s.q[10 + i * 2], 0, .6) : f.on === 'wall' ? .35 : 0)), hair: s.hair.map(o => o.p), bag: s.bag.p[0] }; };
-  s.ground = ground; s.at = at; s.try = (tiers, t, seed, force) => { s.load(7, tiers, seed); s.force = force; const A = ready(t); s.force = null; return A; }; return s;
+  s.ground = ground; s.tilt = tilt; s.at = at; s.try = (tiers, t, seed, force) => { s.load(7, tiers, seed); s.force = force; const A = ready(t); s.force = null; return A; }; return s;
 }
