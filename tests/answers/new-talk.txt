@@ -896,7 +896,7 @@ Muscle up = muscle up
 Bulk up = bulk up
 Beef up = beef up
 Fasten up = fatten up
-Sup = sup up
+What's up = sup up
 Slurp up = slurp up
 Mop up = mop up
 Sweep up = sweep up
@@ -981,7 +981,7 @@ Tank up = tank up
 Juice up = juice up
 Sauce up = sauce up
 Cheer yourself up = cheer yourself up
-! coffee cup, sit down, shut down, get down, hiccup, pup, 'sup, down up, up, teacup
+! coffee cup, sit down, shut down, get down, hiccup, pup, down up, up, teacup
 @827 Name a nursery rhyme, fairy tale or story with climbing in it.
 Jack and the Beanstalk = jack and the beanstalk, jack and the bean stalk, beanstalk, jack and the giant beanstalk, jack and his beanstalk, jack beanstalk, the beanstalk, jack & the beanstalk, fee fi fo fum, jack and the beenstalk, jack n the beanstalk, jack and the beanstork, the magic beanstalk, magic beans, jacks beanstalk
 Rapunzel = rapunzel, rapunzel rapunzel let down your hair, repunzel, rapunzle, rapunzal, rapunzul, rupunzel, rapunzel and the tower, rapunzels tower, rapunzel's hair

@@ -2,7 +2,8 @@
 Rough = rough, ruff, textured, scratchy, coarse, really rough, abrasive, rugged, rough as hell, texturey
 Smooth = smooth, silky smooth, smooth as silk
 Grippy = grippy, frictiony, grabby, hard to grip, grippable
-Slippery = slippery, a bit slippy, slimey, slick, very slippery, slippy, slidey, slippery when wet
+Slimy = slimey
+Slippery = slippery, a bit slippy, slick, very slippery, slippy, slidey, slippery when wet
 Cold = cold, cool to the touch, icy cold
 Hard = hard, solid, hard as rock, firm
 Sandpapery = like sandpaper, sandpapery

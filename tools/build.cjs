@@ -7,7 +7,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), E = require('../engine.js');
 const ROOT = path.resolve(__dirname, '..'), at = f => path.join(ROOT, f), VERSION = '1.0', DAYS = 730;
-const REST = 8, FIXED = '2027-01-05'; // days before a prompt can come back; the last day that was already settled when the prompts of January 2027 were added
+const REST = 28, FIXED = '2027-01-05'; // days before a prompt can come back; the last day that was already settled when the prompts of January 2027 were added
 const LATER = { 303: '2027-01-14', 404: '2027-01-14', 406: '2027-01-14' }; // not in a Daily before this day: their answers were shown on Reddit
 const topics = [], prompts = [], ids = new Set(), warn = []; let cut = 0;
 for (const f of ['holds', 'moves', 'gear', 'gym', 'body', 'world', 'people', 'talk']) {
