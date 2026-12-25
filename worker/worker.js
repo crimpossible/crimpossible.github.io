@@ -257,7 +257,9 @@ async function ping(env, b) {
   if (b.e === 'start' || b.e === 'share') { await count(env, [[b.e, b.d, '']]); return { ok: 1 }; }
   if (b.e === 'left' && int(b.n, 0, 6)) { await count(env, [['left', b.d, b.n]]); return { ok: 1 }; }
   if (b.e !== 'done' || !int(b.s, 0, 1000) || !int(b.k, 0, 9999) || !Array.isArray(b.t) || b.t.length !== 7 || !b.t.every(t => int(t, 0, 5))) return bad();
-  await count(env, [['done', b.d, '', b.s], ['band', b.d, bandOf(b.s)], ['streak', b.d, b.k > 29 ? '30+' : b.k > 6 ? '7-29' : b.k > 1 ? '2-6' : '1'], ...b.t.map((t, i) => ['tier', b.d, i + ':' + t])]);
+  // Which listed answer was caught on each move, as a total for that prompt and day. Only names on the prompt's own list are counted, and the finish counts whether or not they can be checked.
+  const said = []; if (Array.isArray(b.a) && b.a.length === 7) try { const B = await bank(env), D = dailyFor(B, b.d); b.a.forEach((n, i) => { const p = D && typeof n === 'string' && B.get(D.ids[i]); if (p && p.a.some(a => a[0] === n)) said.push(['said' + p.id, b.d, n]); }); } catch (e) { console.log('said', String(e)); }
+  await count(env, [...said, ['done', b.d, '', b.s], ['band', b.d, bandOf(b.s)], ['streak', b.d, b.k > 29 ? '30+' : b.k > 6 ? '7-29' : b.k > 1 ? '2-6' : '1'], ...b.t.map((t, i) => ['tier', b.d, i + ':' + t])]);
   const { results } = await (await db(env)).prepare("SELECT a, n FROM counts WHERE kind = 'band' AND day = ?").bind(b.d).all();
   const mine = bandOf(b.s); return { n: results.reduce((s, r) => s + r.n, 0), below: results.reduce((s, r) => s + (+r.a < mine ? r.n : 0), 0) }; // a tie on the same band isn't "beaten"
 }
@@ -354,9 +356,10 @@ async function admin(req, env, b, ip) {
   if (b.do === 'verdict' && typeof b.k === 'string' && ['wrong', 'new', 'keep'].includes(b.v)) { await (b.v === 'keep' ? x.prepare('UPDATE verdicts SET done = 1 WHERE k = ?').bind(b.k) : x.prepare('UPDATE verdicts SET v = ?, n = NULL, done = 1 WHERE k = ?').bind(b.v, b.k)).run(); return [{ ok: 1 }]; }
   if (b.do === 'report' && int(b.id, 1, 1e6)) { await x.prepare('DELETE FROM reports WHERE id = ? AND a = ?').bind(b.id, String(b.a)).run(); return [{ ok: 1 }]; }
   if (b.do === 'player' && int(b.id, 1, 1e9)) { if (b.v === 'rename') { let n; do n = pick(ADJ) + ' ' + pick(NOUN) + ' ' + (10 + crypto.getRandomValues(new Uint32Array(1))[0] % 90); while (n.length > 21); await x.prepare('UPDATE players SET name = ?, lname = ?, flags = 0 WHERE id = ?').bind(n, n.toLowerCase().replace(/ /g, ''), b.id).run(); } else if (b.v === 'remove') await unlist(x, b.id); else await x.prepare('UPDATE players SET flags = 0 WHERE id = ?').bind(b.id).run(); return [{ ok: 1 }]; }
+  if (b.do === 'said' && int(b.id, 1, 1e6)) return [{ said: (await x.prepare('SELECT a, SUM(n) AS n FROM counts WHERE kind = ? GROUP BY a ORDER BY n DESC').bind('said' + b.id).all()).results }];
   const from = addDays(today(), -Math.min(90, num(b.days, 30))), q = (s, ...v) => x.prepare(s).bind(...v).all().then(r => r.results);
   const [counts, news, matches, wrongs, reports, players, flagged] = await Promise.all([
-    q("SELECT kind, day, a, n, total, top FROM counts WHERE day >= ? AND kind <> 'board'", from), q("SELECT k, id, a, uses, day FROM verdicts WHERE v = 'new' AND done = 0 ORDER BY uses DESC, day DESC LIMIT 300"), q("SELECT k, id, a, n, uses, day FROM verdicts WHERE v = 'match' AND done = 0 ORDER BY uses DESC, day DESC LIMIT 300"), q("SELECT k, id, a, uses, day FROM verdicts WHERE v = 'wrong' AND done = 0 ORDER BY uses DESC, day DESC LIMIT 200"),
+    q("SELECT kind, day, a, n, total, top FROM counts WHERE day >= ? AND kind IN ('start', 'done', 'share', 'left', 'band', 'streak', 'tier', 'ai')", from), q("SELECT k, id, a, uses, day FROM verdicts WHERE v = 'new' AND done = 0 ORDER BY uses DESC, day DESC LIMIT 300"), q("SELECT k, id, a, n, uses, day FROM verdicts WHERE v = 'match' AND done = 0 ORDER BY uses DESC, day DESC LIMIT 300"), q("SELECT k, id, a, uses, day FROM verdicts WHERE v = 'wrong' AND done = 0 ORDER BY uses DESC, day DESC LIMIT 200"),
     q('SELECT id, a, n, day FROM reports ORDER BY n DESC, day DESC LIMIT 200'), q('SELECT p.id, p.name, s.score FROM scores s JOIN players p ON p.id = s.player WHERE s.day = ? ORDER BY s.score DESC LIMIT 100', today()), q('SELECT id, name, flags FROM players WHERE flags > 0 ORDER BY flags DESC LIMIT 100')]);
   return [{ today: today(), start: B.start, cap: cap(env), ai: !!env.ANTHROPIC_API_KEY, kill: !!env.KILL, counts, news, matches, wrongs, reports, players, flagged }];
 }

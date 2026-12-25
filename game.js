@@ -1,6 +1,6 @@
 // Crimpossible: screens, rounds and saved progress. The rules live in engine.js, the pictures in art.js.
 'use strict';
-const VERSION = '1.4.0', KEY = 'crimpossible.v1', B = typeof PROMPTS === 'undefined' ? BANK : PROMPTS, N = 7;
+const VERSION = '1.5.0', KEY = 'crimpossible.v1', B = typeof PROMPTS === 'undefined' ? BANK : PROMPTS, N = 7;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], app = $('#app');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const plural = (n, w, ws) => `${n.toLocaleString('en-GB')} ${n === 1 ? w : ws || w + 's'}`;
@@ -136,7 +136,7 @@ function finish() {
   got.lvl = level(S.chalk) !== level(got.from) ? level(S.chalk) : ''; got.up = streak().now > wasStreak;
   save(); sfx.top(); last = { rec, got, fresh: true };
   if (daily) {
-    ping({ d: r.day, e: 'done', s: score, t: r.res.map(x => x.t), k: streak().now }).then(c => { if (c && c.n > 1) { rec.cmp = [c.below, c.n]; if (S.days[r.day]) S.days[r.day].cmp = rec.cmp; save(); if (cur.s === 'result' && last.rec === rec) { const e = $('#cmp'); if (e) e.textContent = cmpText(rec); } } });
+    ping({ d: r.day, e: 'done', s: score, t: r.res.map(x => x.t), k: streak().now, a: r.res.map(x => (x.t && !x.ai ? x.n : null)) }).then(c => { if (c && c.n > 1) { rec.cmp = [c.below, c.n]; if (S.days[r.day]) S.days[r.day].cmp = rec.cmp; save(); if (cur.s === 'result' && last.rec === rec) { const e = $('#cmp'); if (e) e.textContent = cmpText(rec); } } });
     // On the board only if the box was ticked at the start and still is. A climb already open when the box arrived has no lb: only somebody who had joined goes on.
     rec.lb = (r.lb != null ? r.lb : named()) && wants() ? 1 : 0; save(); if (rec.lb) list(r.day);
   }

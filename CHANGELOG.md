@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0 (not live yet)
+
+- Finishing a Daily now also counts which listed answer was caught on each move, as a daily total with nothing about who. "Don't count this device" turns it off, and the privacy page says so.
+- The owner's page has a new Rarity tab: every prompt that has been in a Daily, and how often each answer on its list was caught. Nothing changes a hold's size by itself.
+- Worker (needs pasting in): keeps those totals, and accepts only names on that prompt's own list. The game works the same with the Worker from before.
+
 ## 1.4.0 (not live yet)
 
 - The answer list recognises far more of what people type: 16,139 answers instead of 11,091, on the same 157 prompts, with everyday words, brand names, UK, US and Australian wordings, misspellings and climbing slang.
