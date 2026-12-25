@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.2 (25 December 2026)
+
+- Devils Tower counts again on "Name a world-famous climb", as a Sloper. The National Park Service allows climbing there, and its June closure is voluntary. The other climbs taken off in 1.7.1 stay off.
+- No Worker change, and every Daily is exactly as it was.
+
 ## 1.7.1 (25 December 2026)
 
 - One prompt now reads "Name a world-famous climb (a route, a boulder problem, a big wall or a mountain)." Its list gains about 100 mountains, towers and sea stacks, from Mount Fuji to Table Mountain, and the holds are sized for the new wording: Kilimanjaro, Ben Nevis and Snowdon are now Jugs. Places like Yosemite and the Alps are turned down at once.
