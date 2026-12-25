@@ -147,7 +147,7 @@ Too many dynos = dynos
 Rental shoes = expensive shoes hire
 Showers = broken showers, no hot water
 Getting pumped = being pumped
-! free coffee, good friends, new routes they love, a perfect day, sunshine, high fives, cheap entry, clean holds, sending their project, encouragement, victory, great setting, compliments, trophies, puppies giving kisses, winning, applause, clean toilets, free pizza, their best send, a compliment, sharks, rain, sunburn, a snowstorm, holiday, wild boar, jellyfish, friendly staff, a new kilter board, their birthday, free chalk, sending, midges, winning a comp, a hug, quiet mornings, perfect holds, big jugs, free entry, a rockfall, high fives from friends, cheesecake, good friction, seagulls, sleet, sunny holidays, avalanche, moose, a gold medal, rockfall, free cake, new holds they love, wasps, a holiday, kittens, free stuff, summer rain, tigers, good vibes, snow, new shoes, best friends, a rainbow, holidays, lions, hail, a birthday gift, a nice view, sleeping
+! free coffee, good friends, nice staff, new routes they love, a perfect day, sunshine, high fives, cheap entry, clean holds, sending their project, encouragement, victory, great setting, compliments, trophies, puppies giving kisses, winning, applause, clean toilets, free pizza, their best send, a compliment, sharks, rain, sunburn, a snowstorm, holiday, wild boar, jellyfish, friendly staff, a new kilter board, their birthday, free chalk, sending, midges, winning a comp, a hug, quiet mornings, perfect holds, big jugs, free entry, a rockfall, nice people, high fives from friends, cheesecake, good friction, seagulls, sleet, sunny holidays, avalanche, moose, a gold medal, rockfall, free cake, new holds they love, wasps, a holiday, kittens, free stuff, summer rain, tigers, good vibes, snow, new shoes, best friends, a rainbow, kind staff, holidays, lions, hail, a birthday gift, a nice view, sleeping
 @403 Name something people wear to go climbing.
 Climbing shoes = climbing shoes, shoes, rock shoes, climbing slippers, scarpas, la sportivas, sticky shoes, tight shoes, rubber shoes, running shoes, walking boots, barefoot shoes
 Trainers = trainers, old trainers
@@ -202,7 +202,7 @@ Necklace = jewellery, bracelet
 Belt = belt
 Rucksack = backpack
 Sun cream = sun cream
-! suit and tie, wedding dress, high heels, skis, ball gown, scuba tank, flippers, armour, tuxedo, wellies, clown shoes, kilt pin, oven gloves, a suit and tie, ski boots, football boots, wellington boots, snowshoes, a wedding dress, diving mask, a crown, roller skates, suit of armour, tie, blazer, tutu and tiara, stilettos, ski goggles and skis, cape made of lead, spacesuit, bow tie, snorkel, roller blades, clogs, deep sea helmet of brass
+! suit and tie, wedding dress, high heels, skis, ball gown, scuba tank, flippers, top hat, armour, tuxedo, wellies, clown shoes, kilt pin, oven gloves, a suit and tie, ski boots, football boots, wellington boots, snowshoes, a wedding dress, diving mask, a crown, roller skates, suit of armour, tie, blazer, tutu and tiara, stilettos, ski goggles and skis, cape made of lead, spacesuit, bow tie, snorkel, roller blades, clogs, deep sea helmet of brass
 @404 Name an excuse for not getting up a climb.
 Too tired = im tired, too tired, tired, im pumped, pumped, forearms are pumped, my arms hurt, arms are dead, i'm knackered, i'm shattered, i'm exhausted, my arms gave up, my arms are jelly, jelly arms, flash pumped, pumped out of my mind, tired arms, arms are pumped, sore arms
 No skin = my skin hurts, sore skin, no skin left, split tip, no skin, skin hurts
@@ -436,7 +436,7 @@ Running away from something = to get out of the house, freedom
 Covid = covid
 Injury from another sport = rehab
 Dog friendly = dogs
-! to get rich, to learn french, free parking, to buy a car, to sleep more, to fix the sink, hatred of climbing, to grow taller, vitamin d tablets, to lose their keys, to win the lottery, tax reasons, to avoid their cat, to learn piano, to become thinner, free parking space, bake bread, to avoid tax, to catch fish, their cat, playing the piano, tooth ache, to drive a bus, sink ships, win money, free food for life, become a chef, get taller, sleep better at sea, learn german, buy a house, their goldfish, get skinny, weight loss, get a driving licence, sleep, to lose weight, cooking, learning spanish, to be shorter, tax, fish, bus pass, to look thinner, promotion, a nice car
+! to get rich, to learn french, free parking, to buy a car, to sleep more, to fix the sink, bad weather at sea, hatred of climbing, to grow taller, vitamin d tablets, to lose their keys, to win the lottery, tax reasons, to avoid their cat, to learn piano, to become thinner, free parking space, bake bread, to avoid tax, to catch fish, their cat, playing the piano, tooth ache, to drive a bus, sink ships, to get to work, win money, free food for life, become a chef, get taller, sleep better at sea, learn german, buy a house, their goldfish, get skinny, weight loss, get a driving licence, sleep, to lose weight, cooking, learning spanish, to be shorter, tax, fish, bus pass, to look thinner, promotion, a nice car
 @408 Name a job at or around a climbing centre.
 Route setter = route setter, routesetter, setter, setting, setting routes
 Instructor = instructor, climbing instructor, teacher, kids club leader, climbing teacher, teaching assistant, kids instructor, pilates teacher
@@ -629,7 +629,7 @@ Knee bar = knee bar
 One-move wonder = one move
 Old school = trad
 Dual texture = slippery, polished
-! sandwich, glacier, waterfall, sleeping, snow covered peak, underwater, bus route, maths problem, milk run, paper round, plumbing problem, marathon, ice, tarmac road, canoe slalom, relationship problem, glacier crossing, snow gully, marathon route, paper route, river crossing, cheese sandwich, silk road, underwater one, milk round, train line, algebra problem, drinking problem, ski run, motorway, ice waterfall, car trouble, plumbing, mountain pass, relationship, postal route, a29, train track, silk route, maths, bus, airline, hangover, snowy, river, escape route, sheep track
+! sandwich, glacier, waterfall, sleeping, snow covered peak, underwater, bus route, maths problem, milk run, paper round, plumbing problem, marathon, ice, tarmac road, canoe slalom, trade route, relationship problem, glacier crossing, snow gully, marathon route, paper route, river crossing, cheese sandwich, silk road, underwater one, milk round, train line, algebra problem, drinking problem, ski run, motorway, ice waterfall, car trouble, plumbing, mountain pass, relationship, postal route, a29, train track, silk route, maths, bus, airline, hangover, snowy, river, escape route, sheep track
 @411 Name a snack or drink climbers bring.
 Water = water, bottle of water, bottled water, sparkling water, fizzy water
 Coffee = coffee, flask of coffee, iced coffee, iced latte, coffee in a flask, black coffee, espresso
@@ -1074,7 +1074,7 @@ Real rock = real rock, rock, real holds, natural holds, real rocks, feel of rock
 Longer routes = longer routes, bigger walls, taller, higher, taller climbs, longer climbs, bigger
 Variety = more routes, variety, different rock types, unlimited routes, different routes, more variety
 Multi-pitch = multi pitch
-Adventure = adventure, more adventure, excitement, more exciting, more adventurous, thrill, adrenaline, exciting
+Adventure = adventure, more adventure, excitement, more exciting, more adventurous, thrill, adrenaline, exploring, exciting
 Fun = more fun, fun, enjoyable, more interesting
 Challenge = challenge, more challenging, harder, more difficult, bigger challenge
 Quiet = peace and quiet, peace, quiet, fewer people, no crowds, less busy, solitude, space, more space, big open space, not crowded, less crowded, away from people, peaceful, calm, tranquility, alone time, no waiting, quieter, less people
@@ -1086,7 +1086,7 @@ Wildlife = wildlife, animals, birds
 Exercise = exercise, better for you, healthier, more exercise
 Vitamin D = vitamin d
 Tan = tan, get a tan
-Travel = travel, new places, explore, exploring, road trip, holiday, see new places
+Travel = travel, new places, explore, road trip, holiday, see new places
 Camping = camping, van life
 Picnic = picnic, the pub afterwards, bbq, pub after, pub
 Friends = friends, with friends, family, meet people, social
@@ -1121,7 +1121,7 @@ Mountains = mountains
 Deep water soloing = sea
 Escape the city = escape the city, get away
 Conditions = cooler
-! rain, warmer toilets, coloured holds, cafe, padded floor, air conditioning, showers, vending machines, no wind, auto belays, padded mats, bright lights, wifi, softer landing, hot showers, free coffee, safer, vending machine, less walking, nearby toilets, warmer, new set every week, lockers, aircon, a cafe, close to home, heaters, safer landings, convenient, moonboard
+! rain, warmer toilets, coloured holds, cafe, padded floor, air conditioning, music, showers, vending machines, no wind, auto belays, padded mats, bright lights, wifi, softer landing, hot showers, free coffee, safer, vending machine, less walking, nearby toilets, warmer, new set every week, lockers, coloured routes, aircon, a cafe, close to home, heaters, safer landings, convenient, moonboard
 @418 Name something that would ruin a day's climbing outdoors.
 Rain = rain, raining, hail, bad weather, wet rock, wet holds, heavy rain, pouring rain, a downpour, wet rocks, hailstones, wet feet
 Thunder = storm, thunder, lightning, thunderstorm
@@ -1406,7 +1406,7 @@ Pay attention = be aware
 Mind your fingers = mind your fingers, watch your fingers
 Long nails = no long nails
 No spraying beta = no spray, no beta
-! merry christmas, free pizza, welcome home, best before may, deep end, speed limit 70, two for one, beware of the sharks, happy hour, vote now, sale now on, baby on board, no parking on sundays, no fishing, beware of the bull, bear country, no lifeguard on duty, speed limit 30, private beach, danger thin ice, deep water, sharks, no trespassing geese, cyclists dismount, welcome, no parking, free wifi, no swimming, beware of the dog and bull, bears, danger of drowning, speed bumps, no lifeguard, minefield, happy birthday, cattle crossing, shark, bull in field, thin ice, dog waste, no cycling, school crossing, stop, fuel, low bridge, slow children, low flying aircraft, duck crossing, men at work, bridge out
+! merry christmas, please run, free pizza, welcome home, smoke here, best before may, deep end, speed limit 70, two for one, beware of the sharks, happy hour, vote now, sale now on, baby on board, no parking on sundays, no fishing, beware of the bull, bear country, no lifeguard on duty, speed limit 30, private beach, danger thin ice, deep water, sharks, no trespassing geese, cyclists dismount, welcome, no parking, free wifi, no swimming, beware of the dog and bull, bears, danger of drowning, speed bumps, no lifeguard, minefield, happy birthday, cattle crossing, shark, bull in field, thin ice, dog waste, no cycling, school crossing, stop, fuel, low bridge, slow children, toilets this way please, low flying aircraft, duck crossing, men at work, bridge out
 @422 Name something you'd do on a rest day.
 Sleep = sleep, lie in, nap, sleep all day, sleep in, have a nap, stay in bed, lay in
 Rest = rest, relax, chill, chill out, do nothing, lounge around, chill on the sofa, relaxing, nothing, be lazy, sit down, sit on the sofa, lie down, put your feet up
@@ -1464,4 +1464,4 @@ DIY = diy
 Pray = church
 Watch sport = football
 Dance = dance
-! win a comp, send your project, break a leg, run three marathons back to back, rob a bank, max hangs then boulder all day, climb everest, joust, go to the moon, campus board session until failure, free solo a skyscraper, wrestle a bear, give birth, fight a shark, run a marathon, max hangs, limit bouldering, an ultramarathon, break your leg, 1000 pull ups, free solo el cap, compete, starve yourself, lose weight, campus board session, win a gold medal, triathlon, run an ultramarathon, free solo half dome, deadlift max, skip meals, starve, win the olympics, 100 pull ups, climb k2, rob a train, break an arm, boxing match, fast all day
+! win a comp, send your project, break a leg, run three marathons back to back, rob a bank, max hangs then boulder all day, climb everest, joust, go to the moon, campus board session until failure, free solo a skyscraper, move a piano upstairs, wrestle a bear, give birth, fight a shark, run a marathon, max hangs, limit bouldering, an ultramarathon, break your leg, 1000 pull ups, free solo el cap, compete, starve yourself, lose weight, campus board session, win a gold medal, triathlon, run an ultramarathon, free solo half dome, deadlift max, skip meals, starve, win the olympics, 100 pull ups, climb k2, rob a train, break an arm, boxing match, fast all day
