@@ -33,9 +33,11 @@ const FILLER = new Set(('to in on at with for from by and is are was it its that
 // Describing words that can go if nothing else matched: "big old bucket" is a bucket. Only ever dropped from what was typed, never from a listed answer.
 const SOFT = new Set('big large huge giant massive small little tiny mini old new different various other extra nice lovely favourite coloured colored colourful colorful bit bits piece pieces chunk chunks'.split(' '));
 const fold = s => String(s).replace(/[łŁ]/g, 'l').replace(/[øØ]/g, 'o').replace(/ß/g, 'ss').replace(/ı/g, 'i').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-const words = s => fold(s).replace(/([a-z])\1{2,}/g, '$1$1').replace(/['’‘`"“”]/g, '').replace(/&/g, ' and ').replace(/\bplus\b/g, '+').replace(/([0-9a-d]) \+/g, '$1+')
+const split = s => fold(s).replace(/([a-z])\1{2,}/g, '$1$1').replace(/['’‘`"“”]/g, '').replace(/&/g, ' and ').replace(/\bplus\b/g, '+').replace(/([0-9a-d]) \+/g, '$1+')
   .replace(/[^a-z0-9+.]+/g, ' ').replace(/\.(?!\d)|(?<!\d)\./g, ' ').replace(/(?<![0-9a-d])\+/g, ' ')
-  .split(' ').filter(Boolean).map(w => { w = (NUM[w] || w).replace(/^(\w{4,})iz(e|es|ed|er|ing|ation)$/, '$1is$2'); if (SPELL[w]) return SPELL[w]; const one = w.replace(/s$/, ''); return SPELL[one] ? SPELL[one] + 's' : w; });
+  .split(' ').filter(Boolean);
+const spell = w => { w = (NUM[w] || w).replace(/^(\w{4,})iz(e|es|ed|er|ing|ation)$/, '$1is$2'); if (SPELL[w]) return SPELL[w]; const one = w.replace(/s$/, ''); return SPELL[one] ? SPELL[one] + 's' : w; };
+const words = s => split(s).map(spell);
 // Plurals and past tenses that don't follow the rules.
 const ODD = { feet: 'foot', teeth: 'tooth', mice: 'mouse', calves: 'calf', broke: 'break', broken: 'break', lost: 'lose', forgot: 'forget', forgotten: 'forget', froze: 'freeze', frozen: 'freeze', bent: 'bend', held: 'hold', hung: 'hang', swung: 'swing', torn: 'tear', tore: 'tear', worn: 'wear', fell: 'fall', fallen: 'fall', tied: 'tie', tying: 'tie', untied: 'untie', untying: 'untie', lying: 'lie', dying: 'die', died: 'die', dies: 'die', slept: 'sleep', ran: 'run', stood: 'stand', threw: 'throw', thrown: 'throw', ate: 'eat', eaten: 'eat', took: 'take', taken: 'take', shook: 'shake', shaken: 'shake', slid: 'slide', spun: 'spin', wrote: 'write', written: 'write', bitten: 'bite', children: 'child', men: 'man', women: 'woman', knives: 'knife', shelves: 'shelf', geese: 'goose' };
 const stem = w => {
@@ -90,7 +92,9 @@ function compile(p) {
   return (p.ix = { E, S, L, G, X, O, K, drop });
 }
 // Every word in the bank: a real word is never read as a typo of another real word.
-const vocab = B => { if (!B.V) { B.V = new Set(); const put = s => { for (const w of words(s)) B.V.add(w).add(stem(w)); }; for (const p of B.prompts) { for (const a of p.a) a.forEach((x, j) => { if (j !== 1) put(x); }); (p.x || []).forEach(put); } put(B.w || ''); } return B.V; };
+const vocab = B => B.V || (B.V = wordSet([B.w || '', ...B.prompts.flatMap(p => [...p.a.flatMap(a => a.filter((x, j) => j !== 1)), ...(p.x || [])])]));
+// All the words in a list, and their stems. Read in one go: one at a time takes a slow phone more than a second.
+const wordSet = list => { const s = new Set(); for (const x of new Set(split(list.join(' | ')))) { const w = spell(x); s.add(w).add(stem(w)); } return s; };
 const NEG = /^(no|not|non|never|without|dont|cant|didnt|isnt|wont|doesnt|stop|avoid)$/;
 
 // The answer whose key words are all there: the one with most key words, then ruled out (-1), then the commoner answer. null is none.
@@ -144,7 +148,7 @@ const SHORT = /\b(krab|biner)s?\b/i; // names words() reads as "carabiner"
 const letters = s => fold(s).replace(/[^a-z0-9]/g, '');
 const sameWords = (a, b) => { if (letters(a) === letters(b)) return true; const [x, y] = [a, b].map(s => words(s.replace(/mantle\b/i, 'mantel').replace(/\b(i['’]?m|am|(i|you|we|they)['’]?ve|(you|we|they)['’]?re)\b/gi, ' '))), k = bag(x); return SHORT.test(a) === SHORT.test(b) && (keyExact(x) === keyExact(y) || keyStem(x) === keyStem(y) || stem(keyExact(x)) === stem(keyExact(y)) || (k !== '' && k === bag(y))); };
 // Words spelled properly: the wordings also hold common misspellings, which are slips.
-function proper(B) { if (!B.N) { B.N = new Set(); const put = x => { for (const w of words(x)) B.N.add(w).add(stem(w)); }; put(B.w || ''); B.prompts.forEach(q => q.a.forEach(a => put(a[0]))); } return B.N; }
+const proper = B => B.N || (B.N = wordSet([B.w || '', ...B.prompts.flatMap(q => q.a.map(a => a[0]))]));
 function isName(B, p, i, text) {
   const N = proper(B);
   const name = p.a[i][0], gap = (x, y) => { const a = keyExact(words(x)), b = keyExact(words(y)), cap = Math.min(slack(a.length), slack(b.length)), d = edits(a, b, cap); return d > cap ? 99 : d; };

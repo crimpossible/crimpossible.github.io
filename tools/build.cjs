@@ -78,7 +78,11 @@ if (sch.pool !== pool || sch.days.length < DAYS) {
 }
 for (const d of sch.days) for (const id of d) if (!byId.has(id)) throw Error(`the schedule uses prompt ${id}, which is gone: put it back (a played day must keep its prompts)`);
 const made = '// Made by tools/build.cjs from bank/*.txt. Don\'t edit by hand.\n', out = { v: VERSION, start: sch.start, topics, days: sch.days, w: real, size: prompts.reduce((n, p) => n + p.a.length, 0), prompts: prompts.map(p => (p.x.length ? p : (({ x, ...r }) => r)(p))) };
-fs.writeFileSync(at('bank.js'), made + 'const BANK = ' + JSON.stringify(out) + ';\nif (typeof module !== \'undefined\') module.exports = BANK;\n');
+// To keep the download small, each prompt's answers are packed into one string: a line for each run of answers on one tier ("1Jug|bucket;Pinch"), and a lone ~ for key words that are just the name.
+const pack = p => p.a.map((a, i) => (i && p.a[i - 1][1] === a[1] ? ';' : (i ? '\n' : '') + a[1]) + [a[0], ...a.slice(2).map(x => (x[0] === '~' && E.words(x).join() === E.words(a[0]).join() ? '~' : x))].join('|')).join('');
+const unpack = s => s.split('\n').flatMap(l => l.slice(1).split(';').map(a => { const [n, ...w] = a.split('|'); return [n, +l[0], ...w.map(x => (x === '~' ? '~' + n : x))]; }));
+for (const p of prompts) if (JSON.stringify(unpack(pack(p)).map(a => a.map(x => (typeof x === 'string' ? E.words(x) : x)))) !== JSON.stringify(p.a.map(a => a.map(x => (typeof x === 'string' ? E.words(x) : x))))) throw Error(`the answers on ${p.id} don't unpack to what they were`);
+fs.writeFileSync(at('bank.js'), made + 'const BANK = ' + JSON.stringify({ ...out, prompts: out.prompts.map(p => ({ ...p, a: pack(p) })) }) + `;\nBANK.prompts.forEach(p => { p.a = (${unpack})(p.a); });\nif (typeof module !== 'undefined') module.exports = BANK;\n`);
 const { w, ...first } = out; first.prompts = prompts.map(({ id, t, f, q }) => ({ id, t, f, q }));
 fs.writeFileSync(at('prompts.js'), made + 'const PROMPTS = ' + JSON.stringify(first) + ';\n');
 // One prompt to a line, so the Worker reads only the line it needs: the free plan gives it 10 ms a request.
