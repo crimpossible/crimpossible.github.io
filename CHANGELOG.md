@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.8.1 (not released yet)
+## 1.8.1 (25 December 2026)
 
 A fairer, faster answer checker, and answers from the first two days of players, checked one by one. **The Worker needs pasting in** (step 3, number 2 of `SETUP.md`).
 
