@@ -15,7 +15,7 @@ function frame(at) {
 // at rest: does what the hands and feet can do add up to one body weight, held still, and how much of it is on the feet?
 function rest(at) {
   const m = middle(sk, s.B), P = []; s.foot.forEach((f, i) => { if (f.on && !f.fly) P.push({ p: s.B.leg[i].held, w: 1, foot: 1 }); }); s.hand.forEach((h, i) => { if (h.w >= .5 && !h.fly) P.push({ p: s.B.arm[i].held, w: .45 }); });
-  if (P.length < 3) return; const F = forces(m, P); let feet = 0, wrong = 0; P.forEach((p, i) => { if (p.foot) feet += F[i][1]; wrong = Math.max(wrong, p.foot ? Math.max(-F[i][1], -F[i][2]) : F[i][2]); }); put('feet', feet); up('wrongway', wrong, at); put('wrong', wrong); const xs = P.map(p => p.p[0]); up('outside', Math.max(Math.min(...xs) - m[0], m[0] - Math.max(...xs)), at);
+  if (P.length < 3) return; const F = forces(m, P); let feet = 0, wrong = 0; P.forEach((p, i) => { if (p.foot) feet += F[i][1]; wrong = Math.max(wrong, p.foot ? Math.max(-F[i][1], -F[i][2]) : F[i][2]); }); put('feet', feet); up('wrongway', wrong, at); put('wrong', wrong); const xs = P.map(p => p.p[0]); const out = Math.max(Math.min(...xs) - m[0], m[0] - Math.max(...xs)); up('outside', out, at); put('tip', out);
 }
 function climb(tiers, seed, moves, only) {
   s.shakeAt = 1e9; s.load(7, only ? tiers : [], seed); was = null; for (let i = 0; i < 30; i++) frame('start ' + seed);
@@ -27,4 +27,4 @@ for (const j of W.jobs) {
     (all.rests ||= []).push([j.hold, q, [H[2] - wall(H[0], H[1]), top.p[1] - H[1], (H[0] - top.p[0]) * g, R.q[3] * g * D, R.q[5] * g * D, Math.atan2(C[2] - H[2], C[1] - H[1]) * D, el(T), el(1 - T), Math.max(...kn), Math.min(...kn)]]); }
   else { climb([], j.seed, Array.from({ length: 7 }, (_, i) => { const r = (j.seed * 7919 + i * 104729 + j.seed * i * 31) % 100; return r < 12 ? 0 : r < 36 ? 1 : r < 58 ? 2 : r < 76 ? 3 : r < 90 ? 4 : 5; })); s.top(); let f = 0; do frame(`route ${j.seed}, the top`); while (s.busy && ++f < 500); }
 }
-parentPort.postMessage({ M, slip: (all.slip || []).sort((x, y) => x - y).filter((_, i, a) => i % 50 === 0 || i > a.length - 3), n: (all.slip || []).length, hooked: (all.hooked || []).length, feet: all.feet || [], wrong: all.wrong || [], rests: all.rests || [], seen, late });
+parentPort.postMessage({ M, slip: (all.slip || []).sort((x, y) => x - y).filter((_, i, a) => i % 50 === 0 || i > a.length - 3), n: (all.slip || []).length, off: (all.slip || []).filter(e => e > .03).length, tip: all.tip || [], hooked: (all.hooked || []).length, feet: all.feet || [], wrong: all.wrong || [], rests: all.rests || [], seen, late });
