@@ -35,6 +35,7 @@ export function makeSim(wallZ, on = {}) {
     if (i < 2 && hs[0] === null && hs[1] === null) return { c: [0, 2.13, .6], hip: [0, 1.4, .56], yaw: 0, hand: [{ w: [-.45, 1.32, .52], y: norm([-.06, -1, -.12]), z: norm([-1, 0, .35]), g: GRIP.relax, k: null }, palm(.42, 2.2, 1)], foot: [onMat(-.19, .5, -1), onMat(.21, .42, 1)] }; // still on the mat, reading the route
     const n = Math.max(...hs.map(k => k ?? -1)), sg = n % 2 ? 1 : -1, low = Math.max(s.spots[i][1] - 2.1, 1.88), xs = hs.filter(k => k !== null).map(k => at(k)[0]), x = xs.reduce((a, b) => a + b, 0) / xs.length * (xs.length > 1 ? .5 : .62) || 0, c = [x, low, 0];
     if (n >= 0) { const W = take(hold(n), sg).w, dx = W[0] - x - sg * .2; c[1] = Math.max(low, W[1] - Math.sqrt(1 - Math.min(.6, dx * dx)) - .26); }
+    if (s.spots[i][3]) [c[0], c[1]] = s.spots[i][3]; // a set pose for a photograph on the guide pages: where the chest goes
     c[2] = wallZ(c[0], c[1]) + .5; const hip = [c[0] * .7, c[1] - .73, 0]; hip[2] = wallZ(hip[0], hip[1]) + .4;
     const near = (g, sg) => g.w[1] > c[1] - .05 && dist(g.w, [c[0] + sg * .23, c[1] + .2, c[2]]) < ARMS - .02, own = [-1, 1].map((sg, k) => { const g = hs[k] !== null && take(hold(hs[k]), sg); return g && (hs[k] === i || near(g, sg)) ? { ...g, k: hs[k] } : null; });
     // a hand with nothing of its own shares the other one's hold if there's room (not on a pinch or a pocket) and it's overhead, or presses on the wall for balance
@@ -52,7 +53,7 @@ export function makeSim(wallZ, on = {}) {
   function long(k, W, foot, low) { const sg = k % 2 ? 1 : -1, x = W[0] * .34, dx = W[0] - x - sg * .2, c = [x, Math.max(low, W[1] - Math.sqrt(.92 - Math.min(.5, dx * dx)) - .26), 0], hip = [lerp(x, foot.p[0], .3), c[1] - .74, 0]; c[2] = wallZ(c[0], c[1]) + .43; hip[2] = wallZ(hip[0], hip[1]) + .31; return { c, hip, yaw: -sg * .42 }; }
   // put the climber straight at the end of a route's results so far
   s.load = (n, tiers, seed) => {
-    s.spots = spotsFor(n, seed); s.i = tiers.length - 1; s.tiers = [...tiers]; s.holds = s.tiers.map(() => ({ wob: 0, spin: S1(0), size: S1(1) })); q.length = 0; s.fly = null; s.shake = 0; s.kick = S1(0); s.slow = 1; s.slowTo = 1; s.dim = 0; s.dimTo = 0; s.zoom = 0; s.zoomTo = 0; s.cheer = 0; s.dog = 0; s.tremble = 0; s.smile = 0; s.pump = 0; s.dangle = 0; s.flash = 0; s.flashT = 1; s.busy = false; s.glow = 0; s.lastHit = null;
+    s.spots = Array.isArray(seed) ? seed : spotsFor(n, seed); s.i = tiers.length - 1; s.tiers = [...tiers]; s.holds = s.tiers.map(() => ({ wob: 0, spin: S1(0), size: S1(1) })); q.length = 0; s.fly = null; s.shake = 0; s.kick = S1(0); s.slow = 1; s.slowTo = 1; s.dim = 0; s.dimTo = 0; s.zoom = 0; s.zoomTo = 0; s.cheer = 0; s.dog = 0; s.tremble = 0; s.smile = 0; s.pump = 0; s.dangle = 0; s.flash = 0; s.flashT = 1; s.busy = false; s.glow = 0; s.lastHit = null;
     const P = pose(s.i); s.P = s.go = P; s.view = P.c; s.chest = { p: [...P.c], v: V() }; s.hip = { p: [...P.hip], v: V() }; s.hand = P.hand.map(h => ({ ...h, tw: null })); s.foot = P.foot.map(f => ({ ...f, tw: null })); s.turn = P.yaw; s.shakeAt = s.t + 6 + Math.random() * 5; s.firm = 0; s.hair = Array.from({ length: 5 }, (_, i) => ({ p: add(P.c, [0, .3 - i * .12, .4]), o: add(P.c, [0, .3 - i * .12, .4]) }));
     s.lookTo = at(Math.min(s.i + 1, n - 1)); s.lookHold = s.t + 2; [s.yaw, s.pit] = aim(); s.twist = P.yaw * .5; s.blink = 0; s.blinkAt = s.t + 2; s.cam = { p: [.2, P.c[1], 0], v: V() }; s.bag = S1(0);
   };
@@ -69,7 +70,7 @@ export function makeSim(wallZ, on = {}) {
   const fist = o => { const sg = o ? 1 : -1; return { w: add(s.P.c, [sg * .5, .92, .42]), y: norm([sg * .1, 1, 0]), z: [0, 0, 1], g: GRIP.fist }; };
   // hanging off one arm with the feet off, turned open like a barn door
   const swing = (h, o, yaw) => { const sg = o ? 1 : -1, c = [h.w[0] - sg * .16, h.w[1] - 1.24, 0]; c[2] = wallZ(c[0], c[1]) + .6; s.dangle = 1; s.foot.forEach(cut); s.go = { c, hip: add(c, [-sg * .12, -.72, .16]), yaw }; };
-  s.answer = (t, onLand) => {
+  s.answer = (t, onLand, onHand) => { // onLand: the hold is on the wall. onHand: the hand is on the hold
     if (s.busy || s.i >= s.spots.length - 1) return false;
     s.busy = true; const k = s.i + 1, side = k % 2, o = 1 - side, sg = side ? 1 : -1, spot = at(k), pw = POWER[t], h = s.hand[side], h2 = s.hand[o], rest = s.P, T = t ? (t === 5 ? .72 : .56) : .5; s.lookTo = spot; s.lookHold = s.t + 2.2;
     s.tiers[k] = t; const Q = pose(k); s.tiers.length = k; s.view = Q.c; // the picture starts up the wall with the climber, so the new hold is in view when it lands
@@ -85,7 +86,7 @@ export function makeSim(wallZ, on = {}) {
       later(T + .04, () => {
         s.i = k; s.P = Q; lunge();
         move(h, W, .32, { done: () => {
-          h.k = k; s.go = Q; s.firm = 0; s.chest.v = add(s.chest.v, [sg * .3, -.5, .25], pw); s.hip.v = add(s.hip.v, [sg * .7, -.5, .5], pw); s.holds[k].size.v[0] -= 2.4; s.glow = pw; cheer(pw); if (t === 4) s.tremble = 1; on.grab && on.grab(k, t, pw, W.w);
+          h.k = k; s.go = Q; s.firm = 0; s.chest.v = add(s.chest.v, [sg * .3, -.5, .25], pw); s.hip.v = add(s.hip.v, [sg * .7, -.5, .5], pw); s.holds[k].size.v[0] -= 2.4; s.glow = pw; cheer(pw); if (t === 4) s.tremble = 1; on.grab && on.grab(k, t, pw, W.w); onHand && onHand();
           if (t === 5) { swing(h, side, sg * .3); s.hip.v = add(s.hip.v, [sg * 2.4, -.4, 3]); later(.62, () => { s.dangle = 0; s.go = Q; step(s.foot[o], stood); later(.2, () => step(s.foot[side], Q.foot[side])); }); } // a jump: the feet cut loose, swing and come back
           else { far && step(s.foot[o], stood, .24); later(far ? .2 : .08, () => step(s.foot[side], Q.foot[side])); }
           if (!far && dist(Q.hand[o].w, h2.w) > .04) later(.2, () => move(h2, Q.hand[o], .28, { done: () => { h2.k = Q.hand[o].k; } }));
@@ -100,7 +101,7 @@ export function makeSim(wallZ, on = {}) {
     } else {
       // nothing there: a slap on bare wall, the fingers drag, and off it comes
       later(T - .26, () => { lunge(); move(h, W, .26, { over: .02, done: () => {
-        s.shake = .5; s.kick.v[0] -= 1.4; s.dog = .8; s.tiers[k] = 0; s.holds[k] = { wob: 0, spin: S1(0), size: S1(1) }; s.i = k; s.P = Q; s.firm = 0; on.miss && on.miss(k, W.w); onLand && onLand();
+        s.shake = .5; s.kick.v[0] -= 1.4; s.dog = .8; s.tiers[k] = 0; s.holds[k] = { wob: 0, spin: S1(0), size: S1(1) }; s.i = k; s.P = Q; s.firm = 0; on.miss && on.miss(k, W.w); onLand && onLand(); onHand && onHand();
         s.lookTo = 'down'; s.lookHold = s.t + .9; const held = h2.k !== null; move(h, { ...W, w: add(W.w, [0, -.22, .01]) }, .13, { slide: 1, done: () => {
           h.off = held ? [sg * .62, -.5, .5] : [sg * .6, .02, .28];
           if (held) { swing(h2, o, sg * .75); s.chest.v = add(s.chest.v, [sg * .6, -2.2, 1.6]); s.hip.v = add(s.hip.v, [sg * 2, -1.6, 2.6]); } else { s.go = { ...s.go, c: add(rest.c, [0, -.1, .16]), hip: add(rest.hip, [0, -.12, .1]) }; } } });

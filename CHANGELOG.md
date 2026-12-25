@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.8.0 (25 December 2026)
+
+A new look, called Setter's tape. In a real gym the setters mark climbs with strips of coloured tape and write on them, so now the game does too.
+
+- Catch a hold and your answer goes up on the wall on tape in that hold's colour. A finished route is seven strips: tap one for its prompt and the rest of the list.
+- The tape waits for the climber's hand, and the score waits for the tape, so the top of the screen no longer gives the catch away.
+- One plain sheet for words in place of stacks of tilted cards, a new typeface (Londrina Solid), and colours that only ever mean a kind of hold.
+- The home screen is the headline, today's route and plain links. Today's targets come after the climb. Projects are in Bouldering.
+- The gym: a white starburst that shows off the hold, bolt holes in place of grey rings, background holds in six shapes, fewer wooden volumes, a proper chalk bag, tape printed on the shirt, a ponytail that stays on, a crowd that reacts in its own ways, and the clipboard and the nut hung on the wall. On a wide screen the words and the climber each have their own side.
+- A phone too slow to move the gym gets still pictures of it, like comic panels, in place of a different set of drawings. There's a "Still pictures" switch in Settings.
+- With no 3D at all, or "Simple pictures" on, there's a drawn wall with panels, holds and dotted shadows, and nobody on it.
+- The Logbook says it in a sentence or two, draws the last 14 grades as a line up a wall, and shows holds caught as strips of tape.
+- The guide pages, the saved picture, the icons and the leaderboard match. The guide to holds has photos of sidepulls, underclings and gastons.
+- Scores, answers, saves, the leaderboard and every Daily are exactly as they were. No Worker change.
+
 ## 1.7.2 (25 December 2026)
 
 - Devils Tower counts again on "Name a world-famous climb", as a Sloper. The National Park Service allows climbing there, and its June closure is voluntary. The other climbs taken off in 1.7.1 stay off.
