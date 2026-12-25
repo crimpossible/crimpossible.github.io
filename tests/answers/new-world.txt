@@ -1000,7 +1000,7 @@ Mount Hylia = mount hylia
 Skull Island = skull mountain, king kong mountain, skull island
 Ice mountain = ice mountain
 Blue Mountains = blue mountain, blue ridge mountains
-Andes = andes, jack and jill hill
+Andes = andes
 Rocky Mountains = rocky mountains
 Snowdon = snowdon
 Mont Blanc = mont blanc
@@ -1045,6 +1045,7 @@ Jade Mountain = jade mountain
 Vertical Limit = vertical limit
 ! gandalf, hogwarts, shrek, frodo, bilbo, a hill
 @627 Name a mountain range.
+! up and over
 Alps = alps, the alps, swiss alps, french alps, the alpes, alpes, alpines, the swiss alps, austrian alps, italian alps, the alps mountains, the alpine
 Himalayas = himalayas, himalaya, himilayas, himalyas, himalayan mountains, himalayan range, the himalayan mountains, himalaya mountains, himalyan, himalays
 Andes = andes, andies, andes mountains, the andes mountains

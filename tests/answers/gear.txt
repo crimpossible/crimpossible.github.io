@@ -189,6 +189,7 @@ BFK = bfk
 Double overhand = double overhand
 ! granite, carabiner, a rope, harness, slab, belay, grigri, sling, crimp, tie, dyno, screwgate, quickdraw, cam, gym, pretzel, plait, chalk, tangled hair, belay loop, bow and arrow, ropey, nylon, buckle, zip, velcro, half pipe, foot jam
 @304 Name a climbing shoe brand.
+Boreal = boriel, borial
 La Sportiva = la sportiva, sportiva, lasportiva, sportivas, lasportive, la sportive, la-sportiva, sportiva solutions, la sportiva solution, laspotiva, la sportivia
 Scarpa = scarpa, scarper, scapa, scarpas, scarpa shoes, scarpe, scarpa instinct, scarpia, scrapa
 Five Ten = five ten, 5.10, 5 10, five 10, adidas, five tens, fiveten, 5-10, 5.10s, adidas 5.10, 5 ten, five-ten, adidas five tens, 510
@@ -227,6 +228,7 @@ Oliunid = oliunid
 Vibram = vibram
 ! petzl, dmm, beal, crocs, gucci, vans, converse, puma, clarks, dr martens, harness, metolius, skechers, ugg, a trainer, reebok, timberland, prada, hugo boss, balenciaga, zara, h&m, nike air, jimmy choo, kickers, dunlop, primark, louboutin, nike, hoka, next, ralph lauren
 @305 Name a climbing shoe model.
+! mystic
 Super Gratton = super gratton, eb super gratton
 Solution = solution, solutions, la sportiva solution, sportiva solutions
 Instinct = instinct, instincts, instinct sr, scarpa instinct, instinct s, instinct lace, instinct slipper, vsr, scarpa vsr
@@ -315,6 +317,7 @@ Solution Comp = solution comp, solution comps, la sportiva solution comp
 Instinct VS = instinct vs
 Instinct VSR = instinct vsr
 @306 Name a brand that makes climbing gear.
+Mammut = mammoot, mamoot
 Petzl = pets all, petsall, petzul
 Petzl = petzl, petzel, petzyl
 Black Diamond = black diamond, bd, blackdiamond, black diamonds

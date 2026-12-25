@@ -543,6 +543,7 @@ Tennis racket grip = grip tape
 Sweat = sweat
 ! butter, soap, oil, water, rope, ice cube, banana skin, helmet, olive oil, fridge, ice, vaseline, shampoo, scissors, grease, lube, washing up liquid, a spoon, feathers
 @132 Name something slippery you wouldn't want on a climbing hold.
+! slash
 Butter = butter, margarine, lard
 Oil = oil, olive oil, baby oil, engine oil, cooking oil
 Soap = soap, soapy water

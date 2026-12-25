@@ -966,6 +966,7 @@ Piton = piton
 Bolt hole = bolt hole
 Blood stain = blood stain
 @117 Name a climbing hold or volume company.
+! thrice
 Silly Goat = silly goat, silly goat holds, Silly Goat Climbing
 So iLL = so ill, soill
 Moon = moon, moon climbing

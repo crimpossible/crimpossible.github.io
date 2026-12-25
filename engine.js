@@ -24,8 +24,9 @@ const toMidnight = ms => { const d = dayKey(ms); let lo = ms, hi = ms + 26 * 36e
 const dailyFor = (B, day) => { const n = dayNo(B.start, day); if (n < 1) return null; return { n, ids: B.days[(n - 1) % B.days.length] }; };
 
 // ---- matcher ----
-const NUM = { one: '1', two: '2', three: '3', four: '4', five: '5', six: '6', seven: '7', eight: '8', nine: '9', ten: '10', fifteen: '15', twenty: '20' };
-const SPELL = { colour: 'color', grey: 'gray', centre: 'center', fibre: 'fiber', fibreglass: 'fiberglass', mould: 'mold', tyre: 'tire', karabiner: 'carabiner', carabina: 'carabiner', biner: 'carabiner', krab: 'carabiner', aluminium: 'aluminum', moustache: 'mustache', doughnut: 'donut', metre: 'meter', practise: 'practice', pyjama: 'pajama', trainer: 'trainer', arete: 'arete', arrete: 'arete', fav: 'favourite', favorite: 'favourite', mum: 'mom', mums: 'moms', prussik: 'prusik', prussic: 'prusik', prusick: 'prusik', prussick: 'prusik', yogurt: 'yoghurt', grigris: 'grigri', carabeener: 'carabiner', caribeener: 'carabiner', karabina: 'carabiner', ur: 'your', thier: 'their' };
+// __proto__: null, or "constructor" is found in every one of these
+const NUM = { __proto__: null, one: '1', two: '2', three: '3', four: '4', five: '5', six: '6', seven: '7', eight: '8', nine: '9', ten: '10', fifteen: '15', twenty: '20' };
+const SPELL = { __proto__: null, colour: 'color', grey: 'gray', centre: 'center', fibre: 'fiber', fibreglass: 'fiberglass', mould: 'mold', tyre: 'tire', karabiner: 'carabiner', carabina: 'carabiner', biner: 'carabiner', krab: 'carabiner', aluminium: 'aluminum', moustache: 'mustache', doughnut: 'donut', metre: 'meter', practise: 'practice', pyjama: 'pajama', trainer: 'trainer', arete: 'arete', arrete: 'arete', fav: 'favourite', favorite: 'favourite', mum: 'mom', mums: 'moms', prussik: 'prusik', prussic: 'prusik', prusick: 'prusik', prussick: 'prusik', yogurt: 'yoghurt', grigris: 'grigri', carabeener: 'carabiner', caribeener: 'carabiner', karabina: 'carabiner', ur: 'your', thier: 'their' };
 const ARTICLE = new Set(['a', 'an', 'the', 'my', 'your', 'his', 'her', 'their', 'our', 'some', 'of']);
 // Words that change nothing about an answer. "no", "not", "without" and "never" are never dropped.
 const FILLER = new Set(('to in on at with for from by and is are was it its that this them they you i we me be being been get getting got have having has use using do doing go going make making put putting ' +
@@ -39,7 +40,7 @@ const split = s => fold(s).replace(/([a-z])\1{2,}/g, '$1$1').replace(/['’‘`"
 const spell = w => { w = (NUM[w] || w).replace(/^(\w{4,})iz(e|es|ed|er|ing|ation)$/, '$1is$2'); if (SPELL[w]) return SPELL[w]; const one = w.replace(/s$/, ''); return SPELL[one] ? SPELL[one] + 's' : w; };
 const words = s => split(s).map(spell);
 // Plurals and past tenses that don't follow the rules.
-const ODD = { feet: 'foot', teeth: 'tooth', mice: 'mouse', calves: 'calf', broke: 'break', broken: 'break', lost: 'lose', forgot: 'forget', forgotten: 'forget', froze: 'freeze', frozen: 'freeze', bent: 'bend', held: 'hold', hung: 'hang', swung: 'swing', torn: 'tear', tore: 'tear', worn: 'wear', fell: 'fall', fallen: 'fall', tied: 'tie', tying: 'tie', untied: 'untie', untying: 'untie', lying: 'lie', dying: 'die', died: 'die', dies: 'die', slept: 'sleep', ran: 'run', stood: 'stand', threw: 'throw', thrown: 'throw', ate: 'eat', eaten: 'eat', took: 'take', taken: 'take', shook: 'shake', shaken: 'shake', slid: 'slide', spun: 'spin', wrote: 'write', written: 'write', bitten: 'bite', children: 'child', men: 'man', women: 'woman', knives: 'knife', shelves: 'shelf', geese: 'goose' };
+const ODD = { __proto__: null, feet: 'foot', teeth: 'tooth', mice: 'mouse', calves: 'calf', broke: 'break', broken: 'break', lost: 'lose', forgot: 'forget', forgotten: 'forget', froze: 'freeze', frozen: 'freeze', bent: 'bend', held: 'hold', hung: 'hang', swung: 'swing', torn: 'tear', tore: 'tear', worn: 'wear', fell: 'fall', fallen: 'fall', tied: 'tie', tying: 'tie', untied: 'untie', untying: 'untie', lying: 'lie', dying: 'die', died: 'die', dies: 'die', slept: 'sleep', ran: 'run', stood: 'stand', threw: 'throw', thrown: 'throw', ate: 'eat', eaten: 'eat', took: 'take', taken: 'take', shook: 'shake', shaken: 'shake', slid: 'slide', spun: 'spin', wrote: 'write', written: 'write', bitten: 'bite', children: 'child', men: 'man', women: 'woman', knives: 'knife', shelves: 'shelf', geese: 'goose' };
 const single = w => { // "pins" is "pin", but "pine" stays "pine"
   w = ODD[w] || w;
   if (/\d/.test(w) || w.length < 4) return w;
@@ -52,7 +53,7 @@ const stem = w => {
   if (/\d/.test(w) || w.length < 4) return w;
   const m = /^(.*[aeiouy].*)(ing|ed)$/.exec(w);
   if (m && m[1].length > 2 && !/eed$/.test(w)) { w = m[1]; if (/([bdfgmnprt])\1$/.test(w)) w = w.slice(0, -1); }
-  return w.length > 3 ? w.replace(/[^aeiou]ie$/, x => x[0] + 'y').replace(/e$/, '') : w;
+  return w.length > 3 && !/^(ande|fore)$/.test(w) ? w.replace(/[^aeiou]ie$/, x => x[0] + 'y').replace(/e$/, '') : w; // the Andes aren't "and", nor "fore" "for"
 };
 const plain = ws => ws.filter(w => !ARTICLE.has(w));
 const keyExact = ws => (plain(ws).join('') || ws.join(''));

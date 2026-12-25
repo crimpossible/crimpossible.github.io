@@ -446,6 +446,7 @@ Foot slipped = foot slip, feet slipping, foot slipped off, foot slipped, his foo
 Hand slipped = hand slipped, hand slip, hands slipping
 Split skin = skin split
 @207 Name a grip or hand position used in climbing.
+! handbrake, a handbrake
 Crimp = crimp, crimping, crimps
 Full crimp = full crimp, closed crimp, full crimps, closed hand
 Half crimp = half crimp, half crimping

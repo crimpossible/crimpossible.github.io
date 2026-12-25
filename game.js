@@ -40,6 +40,7 @@ async function call(path, body, ms = 6000) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
   try { const r = await fetch(API + path, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify(body), signal: c.signal }); return await r.json(); } catch (e) { return null; } finally { clearTimeout(t); }
 }
+// call('/', {}) says nothing: it wakes the Worker as a climb starts, so the first check is quick
 const ping = b => { if (!S.set.mute) return call('/ping', b); return Promise.resolve(null); };
 
 // ---------------- the answers ----------------
@@ -69,7 +70,7 @@ function start(m, o) {
   const secs = o.secs != null ? o.secs : 25;
   S.open[slot] = { m, day: o.day || '', n: o.n || 0, ids: o.ids, secs, i: 0, res: [], dl: 0, rej: [], ...(m === 'daily' && { lb: wants() ? 1 : 0 }) };
   if (!S.first) S.first = today();
-  ask(); if (m === 'daily') ping({ d: o.day, e: 'start' });
+  ask(); call('/', {}); if (m === 'daily') ping({ d: o.day, e: 'start' });
 }
 function ask() { const r = run(); r.dl = r.secs ? Date.now() + r.secs * 1000 : 0; r.at = Date.now(); r.rej = []; r.asks = 0; delete r.left; draftSet(''); save(); go('play'); }
 function startDaily() {
@@ -79,7 +80,7 @@ function startDaily() {
   if (S.seen.how) return begin();
   S.seen.how = 1; save(); howDialog(begin);
 }
-function resume(which) { if (!ready()) return withAnswers(() => resume(which)); slot = which; const r = run(); if (!r) return go('home'); if (r.left) { r.dl = Date.now() + r.left; delete r.left; save(); } go('play'); }
+function resume(which) { if (!ready()) return withAnswers(() => resume(which)); slot = which; const r = run(); if (!r) return go('home'); call('/', {}); if (r.left) { r.dl = Date.now() + r.left; delete r.left; save(); } go('play'); }
 // A Daily left unfinished when its day ended can't be finished; it can still be climbed from the Archive.
 function tidy() {
   const r = S.open.daily; if (r && r.day !== today() && !(cur.s === 'play' && slot === 'daily')) { ping({ d: r.day, e: 'left', n: r.res.length }); delete S.open.daily; save(); }
@@ -98,22 +99,22 @@ async function submit(text, final) {
   if (j.multi) return final ? land(0, null, text) : tell('One hold at a time. Give a single answer.');
   const k = keyStem(words(text));
   const had = r.rej.find(x => x[1] === k), was = had && had[3] ? p.a.findIndex(a => a[0] === had[3]) : -1; if (was >= 0) return credit(was); if (had && !had[2]) return final ? land(0, null, text) : retry(`You’ve already tried “${text}”.`); // one that couldn't be tested is asked again
-  const no = (msg, why) => { r.rej = r.rej.filter(x => x[1] !== k); r.rej.push(why ? [text, k, why] : [text, k]); save(); if (final) return land(0, null, text, 0, why); sfx.no(); retry(msg); };
+  const no = (msg, why, keep) => { r.rej = r.rej.filter(x => x[1] !== k); r.rej.push(why ? [text, k, why] : [text, k]); save(); if (final) return land(0, null, text, 0, why); sfx.no(); retry(msg, keep); };
   if (j.out) return no(`“${text}” doesn’t count here. Try another hold.`);
   if (/!/.test(p.f)) return no(`“${text}” isn’t on this list, and the list is complete. Try another.`);
   if (!API) return no(`“${text}” isn’t on our list. Try another hold.`);
   if (r.asks >= ASKS) { const why = `You’ve used your ${ASKS} AI checks on this move, so “${text}” couldn’t be tested.`; return no(why + ' Answers on our list still count.', why); }
   // Not on the list: the clock stops while the AI checker looks at it.
   busy = true; r.left = r.dl ? Math.max(1000, r.dl - Date.now()) : 0; save(); tell(`Testing “${text}”…`, 'wait'); const inp = $('#guess'), me = r.i; if (inp) inp.disabled = true;
-  const v = await call('/check', { id: p.id, a: text, m: r.m }, 3200);
+  const ask = () => call('/check', { id: p.id, a: text, m: r.m }, 2000); let v = await ask(); if (final && (!v || v.v === 'late')) v = await ask(); // out of time, there's no trying again by hand. The Worker is still on the first one, so this is mostly the wait for it
   busy = false; if (S.open[slot] !== r || r.i !== me || !asking(r)) return;
   if (inp) inp.disabled = false;
   if (r.dl) r.dl = Date.now() + (final ? 0 : r.left); delete r.left; if (v && /^(match|new|wrong)$/.test(v.v)) r.asks = (r.asks || 0) + 1; save();
   if (v && v.v === 'match') { const i = p.a.findIndex(a => a[0] === v.n); if (i >= 0) return credit(i); }
   if (v && v.v === 'new') return land(3, krab(text.charAt(0).toUpperCase() + text.slice(1)), text, 1);
   if (v && v.v === 'wrong') return no(`“${text}” spins. It doesn’t fit the prompt, so try another.`);
-  const why = v && v.v === 'limit' ? `The checker has reached its limit for ${r.m === 'daily' ? 'today' : 'practice today'}, so “${text}” couldn’t be tested.` : `“${text}” isn’t on our list, and we couldn’t reach the checker.`;
-  no(why + ' Try it again, or try another.', why);
+  const limit = v && v.v === 'limit', why = limit ? `The checker has reached its limit for ${r.m === 'daily' ? 'today' : 'practice today'}, so “${text}” couldn’t be tested.` : `“${text}” isn’t on our list, and ${v && v.v === 'late' ? 'the checker took too long' : 'we couldn’t reach the checker'}.`;
+  no(why + (limit ? ' Try another.' : ' That didn’t use up a check, so press Grab to try it again.'), why, !limit);
 }
 // They said one thing and it matched an answer with another name, so ask before it counts. It looks the same whatever that answer is worth, and the clock keeps running.
 let sug = null;
@@ -125,7 +126,7 @@ function answered(yes) {
   if (!sug || Date.now() - sug.at < 400) return; const { a, text } = sug, r = run(); sug = null; if (yes) return land(a[1], a[0], text);
   const k = keyStem(words(text)); r.rej = r.rej.filter(x => x[1] !== k); r.rej.push([text, k, '', a[0]]); save(); retry('OK. Try another answer.'); // kept for "Tell us": it may be a different thing
 }
-const retry = msg => { tell(msg); const i = $('#guess'); if (i) { i.value = ''; draftSet(''); i.focus(); } };
+const retry = (msg, keep) => { tell(msg); const i = $('#guess'); if (i) { if (!keep) { i.value = ''; draftSet(''); } i.focus(); } };
 function land(t, name, typed, ai, why) {
   const r = run(), p = prompt(r), pts = TIERS[t].p, x = { id: p.id, q: p.q, g: typed || '', n: name, t, p: pts };
   if (ai) x.ai = 1; if (why) x.u = why; x.s = Math.round((Date.now() - r.at) / 1000);

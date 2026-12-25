@@ -64,6 +64,7 @@ for (const id of [303, 404, 406]) ok(E.addDays(B.start, B.days.findIndex(d => d.
 for (const t of ['5,5', '5,4', '5.5']) ok(got(808, t) === '5.5', `808 “${t}” is a grade with a decimal comma, not two answers: ${got(808, t)}`);
 { // "biner" counts when it's typed and is never shown. (The game changes it in saves and AI answers: see tests/game.test.cjs)
   const fs = require('fs'), at = f => require('path').join(__dirname, '..', f), bad = B.prompts.flatMap(p => [p.q, ...p.a.map(a => a[0])].filter(t => /\bbiner/i.test(t)).map(t => p.id + ' ' + t)); ok(!bad.length, 'shown to players: ' + bad);
+  for (const p of B.prompts) for (const t of ['constructor', 'valueOf', '__proto__', 'the constructor']) ok(typeof E.judge(B, p, t) === 'object', `${p.id}: “${t}” is a word like any other`);
   for (const id of [222, 801, 813]) for (const t of ['biner', 'biners', 'Biner']) { const p = E.promptOf(B, id), r = E.judge(B, p, t); ok('hit' in r && p.a[r.hit][0] === 'Krab' && p.a[r.hit][1] === 2 && E.isName(B, p, r.hit, t), `${id}: “${t}” is a Krab`); }
   for (const f of ['glossary.js', 'art.js', 'manifest.webmanifest', 'tools/guides.cjs', ...require('../tools/sitemap.cjs').pages().map(p => p.f)]) ok(!/\bbiner/i.test(fs.readFileSync(at(f), 'utf8')), f + ' says biner');
 }

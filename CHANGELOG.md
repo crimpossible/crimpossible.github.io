@@ -2,16 +2,22 @@
 
 ## 1.8.1 (not released yet)
 
-A fairer answer checker, and answers from the first two days of players, checked one by one. **The Worker needs pasting in** (step 3, number 2 of `SETUP.md`).
+A fairer, faster answer checker, and answers from the first two days of players, checked one by one. **The Worker needs pasting in** (step 3, number 2 of `SETUP.md`).
 
 - Five AI checks on each move. After that the game says so, and answers on the list still count.
 - The checker has clearer instructions: typing slips, words spelled by ear, British and American slang and jokey wording all get a fair look, and a word that only sounds like a real name doesn't count.
 - A verdict given under old instructions is asked again the next time somebody types that answer. One marked Done on the stats page is kept.
 - The Worker looks at the list before it asks the AI, and "sock" and "socks" share one verdict.
 - A check that fails is counted and shown on the stats page, and the player can try the same answer again.
+- Quicker checks. The Worker wakes up when a climb starts, makes one trip to the database in place of three, and shows the verdict before it saves anything. The AI gives a one-word reply, and Anthropic keeps the instructions and each prompt's list ready for an hour.
+- A check gives up after two seconds. The game says so, keeps what was typed, and trying again is free. The checker carries on in the background, so the second try is usually instant. When the clock has run out, the game tries again by itself.
+- The stats page shows how long the AI and the database really take, and how many checks were too slow.
+- 1,425 everyday words are no longer read as a typo of something listed: "thrice" was Thrive, "eternity" was Eternit and "slash" was snow.
+- "Did you mean The Andes?" no longer comes up for any answer with "and" in it, and one loose word like "needle", "peak" or "nose" no longer brings up a mountain.
+- Typing "constructor" no longer stops the game from answering.
 - On the leaderboard, a rude answer shows as "Answer hidden". The score stays.
 - The stats page shows what was really asked, and matches that are numbers show too.
-- New on the lists: Spots of Time, Silly Goat, Boot Bananas, Creatine, Massage gun, Granola, Eyes, Bad holds, Coordination moves, Elvis leg, Twitch, Brain Rot, Belay gloves, and about 200 real British crags, climbers, climbs and films, each checked against a source.
+- New on the lists: Spots of Time, Silly Goat, Boot Bananas, Creatine, Massage gun, Granola, Eyes, Bad holds, Coordination moves, Elvis leg, Twitch, Brain Rot, Belay gloves, Trust your feet, and about 230 real crags, climbers, climbs and films, most of them British, each checked against a source.
 - More wordings count at once: Tenzing, "guns", "tri", "coordo", "no tex", "sewing machine leg", "5,5" and others. Nature Valley maple syrup is an Energy bar now, not Honey, and a belay loop is part of a Harness.
 - "Worse holds" and "manky holds" are Bad holds now, not Smaller holds. Both are Jugs. Uniqueness is a Sloper now, not a Mono.
 - Turned down at once: "sky cliff", "ronos" and "onos" as climbs, "clock" as something that clips, "climbon" as an app, "camera" as an app, "falling" as something that makes a climb harder, North Korea as a climbing country, and "skipping meals to be lighter".

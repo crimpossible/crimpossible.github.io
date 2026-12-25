@@ -846,6 +846,7 @@ Dodgeball = dodgeball
 Sports day = sports day
 ! swimming lessons, skiing, football match, swimming gala
 @430 Name an excuse for not going climbing today.
+! the van wouldn't start again third time this month
 Too tired = i'm tired, tired, i'm knackered, didn't sleep well, tired from work, bad night's sleep, tired legs, baby won't sleep
 Injury = injured, hurt my shoulder, twisted ankle, my throat hurts, my skin hurts, my elbow hurts, i hurt my knee, i've hurt my knee, pulled a hamstring
 Raining = it's raining, wet, too wet, too wet outside, the crag is wet, it's pouring down

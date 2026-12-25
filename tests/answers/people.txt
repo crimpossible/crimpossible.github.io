@@ -1,4 +1,20 @@
 @701 Name a famous climber, past or present.
+Manolo = manolo, maurizio zanolla, maurizio manolo zanolla, zanolla
+Charles Albert = charles albert, barefoot charles
+Quinn Brett = quinn brett
+Dave Cuthbertson = dave cuthbertson, cubby cuthbertson
+Nick Dixon = nick dixon
+Rab Carrington = rab carrington
+Nico Pelorson = nico pelorson, nicolas pelorson
+Markus Bock = markus bock
+Alexandre Chabot = alexandre chabot, alex chabot
+Peter Harding = peter harding
+Mark Edwards = mark edwards
+Matt Fultz = matt fultz
+Janja Garnbret = yanya garnbret
+Johnny Dawes = johnny dors, johnny doors
+Catherine Destivelle = katherine destivel, catherine destivel
+Lynn Hill = lin hill
 Simon Yates = simon yates
 Mick Fowler = mick fowler
 Jesse Dufton = jesse dufton
@@ -385,6 +401,13 @@ Lisa Rands = lisa rands
 Allison Vest = allison vest
 ! alex honnold, adam ondra, taylor swift, serena williams, simone biles, beyonce, chris sharma, tommy caldwell, lara croft, wonder woman, emma watson, princess diana, madonna, rapunzel, catwoman, amelia earhart, jessica ennis, magnus midtbo, toby roberts, dua lipa
 @705 Name a world-famous climb (a route, a boulder problem, a big wall or a mountain).
+! eternity, captain cook
+Big Paw = big paw, the big paw
+Becoming = becoming
+Eternit = eternit
+Hydrangea = hydrangea
+Ammagamma = ammagamma
+Sogni di Gloria = sogni di gloria
 Powerband = powerband
 New Statesman = new statesman
 Left Wall = left wall
@@ -665,6 +688,7 @@ Laval = laval
 Guiyang = guiyang
 ! atlantis, hogwarts, gotham, france, everest, narnia, slovenia, mars, springfield where homer lives, japan, yosemite, sahara, usa, utah, london bridge, austria, fontainebleau, kalymnos, italy
 @707 Name a film, documentary or show about climbing or with a memorable climbing scene.
+! free solero
 Psycho Vertical = psycho vertical
 The Real Thing = the real thing
 One Summer = one summer

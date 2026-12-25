@@ -1,4 +1,5 @@
 @601 Name a type of rock people climb on.
+! bouldering
 Granite = granite, grante, granite rock, the granite, granit
 Limestone = limestone, limestne, lime stone, limestone cliffs, limstone, carboniferous limestone
 Sandstone = sandstone, southern sandstone, sand stone, sandstone boulders, sanstone, desert sandstone
@@ -105,6 +106,12 @@ Georgia = georgia
 Taiwan = taiwan
 ! maldives, netherlands, vatican city, atlantis, narnia, bahrain, yorkshire pudding, the beach, monaco grand prix, london, mars, patagonia, antarctica, europe, africa, south america, asia, the moon, everest, paris, california, hawaii, bangladesh, himalayas
 @603 Name a famous climbing area anywhere in the world.
+! peak of despair
+Céüse = seuse, sayuse, say use, see use, seooze, sayooze, sayooz
+Siurana = see you rana, suirana, syurana, siuranna
+Fontainebleau = fontenblow, fontaine blue, fontain blow
+Kalymnos = callimnos, calimnos, kalimnos
+! rock and ice, font and blue
 Chamonix = shamoni, shamony, shamonee, shamonix
 Yosemite = yosemite, yosemite valley, yosemite national park, yosemity, yosemite valley california
 El Capitan = el capitan, el cap, el capitan yosemite
@@ -405,6 +412,19 @@ Mount Washington = mount washington
 Mauna Kea = mauna kea
 ! mount doom, olympus mons, space mountain, the shard, eiffel tower, nile, a molehill, big ben, brokeback mountain, splash mountain, sahara, lake windermere, the eiffel tower, molehill, the thames, wembley, loch ness, the moon
 @606 Name a UK climbing area or crag.
+Jack Rock = jack rock
+Harmers Wood = harmers wood
+Coudy Rocks = coudy rocks, coudy rock
+Bridestones = bridestones, the bridestones
+Hetchell = hetchell, hetchell crag
+Baildon Bank = baildon bank, baildon
+Eavestone = eavestone, eavestone crag
+Carreg Hyll-Drem = carreg hyll drem, carreg hylldrem, hyll drem
+Cyrn Las = cyrn las, gyrn las
+Craig Dorys = craig dorys, craig dorys cilan
+Berry Head = berry head, the old redoubt, old redoubt
+Carn Vellan = carn vellan
+Stanage = stannidge, stanidge, stanedge
 Higgar Tor = higgar tor, higgar
 Dinas Mot = dinas mot
 Baslow Edge = baslow edge, baslow
@@ -743,6 +763,10 @@ Central Park = central park
 Flagstaff = flagstaff
 ! fontainebleau, central park zoo, disneyland, times square, broadway, niagara gift shop, stanage, hawaii beach, florida, hollywood, chamonix, siurana, the white house, ben nevis, snowdon, statue of liberty, walmart, spain
 @608 Name a climbing area in France, Spain or Italy.
+Erto = erto
+Céüse = seuse, sayuse, say use, see use, seooze, sayooze, sayooz
+Siurana = see you rana, suirana, syurana, siuranna
+Fontainebleau = fontenblow, fontaine blue, fontain blow
 Chamonix = shamoni, shamony, shamonee, shamonix
 Fontainebleau = fontainebleau, font, bleau, fontainbleau, fontainebleau near paris
 Céüse = ceuse
@@ -1502,6 +1526,7 @@ Sherpas = sherpa
 Broken tag = damage
 ! breathing, air, gravity, sunshine, love, their mistakes emotionally only, a pet elephant, friendship, dreams, smiles, clouds, fresh air, the view, birdsong, happiness, hugs
 @618 Name a big wall, tower or sea stack climbers know.
+! ketterhorn needle, broken nose tower
 El Capitan = el capitan, el cap, the nose, dawn wall, the captain, el capitain, yosemite el capitan, the dawn wall, elcapitan
 Half Dome = half dome
 Old Man of Hoy = old man of hoy, hoy, the old man of hoy
