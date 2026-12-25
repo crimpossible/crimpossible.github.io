@@ -24,6 +24,8 @@ assert.deepStrictEqual(E.TIERS.map(t => t.p), [0, 10, 25, 45, 70, 100]);
 { // key words (~): any wording that has them all, unless an exact answer, a longer set of key words or a ruled-out one fits better
   const K = { prompts: [{ id: 1, q: 'Name a mistake.', f: '', a: [['Bent arms', 1, '~bent arm'], ['Not warming up', 2, '~not warm'], ['Panicking', 3, '~fear'], ['Wrist bends', 4, 'bent wrist']], x: ['~fear cake', '~good'] }] }, p = K.prompts[0], k = t => { const r = E.judge(K, p, t); return 'hit' in r ? p.a[r.hit][0] : r.out ? 'OUT' : null; };
   for (const [t, want] of [['their arms are always bent', 'Bent arms'], ['bending your arms too much', 'Bent arms'], ['bent', null], ['arms not bent', null], ['didnt warm up at all', 'Not warming up'], ['warm hands', null], ['a silly feer of heights', null], ['fear of heights', 'Panicking'], ['fear of falling into a cake', 'OUT'], ['good bent arms', 'Bent arms'], ['a good laugh', 'OUT'], ['bent wrist', 'Wrist bends']]) ok(k(t) === want, `key words: "${t}" should be ${want}, got ${k(t)}`); }
+{ // a ruled-out "=slim" is that spelling only
+  const K = { prompts: [{ id: 1, q: 'Name a rhyme.', f: '', a: [['Slime', 1, '~slime'], ['Time', 1], ['Lime', 2], ['Dime', 3]], x: ['=slim'] }] }, p = K.prompts[0], j = t => E.judge(K, p, t); ok(j('slim').out && j('a slim').out && p.a[j('slime').hit][0] === 'Slime' && p.a[j('slimes').hit][0] === 'Slime', '"slim" is out and "slime" is in'); }
 ok(E.maxFor(S, [1, 2]) === 125, 'the most a climb can score');
 ok(E.gradeOf(0, 700) === '3' && E.gradeOf(700, 700) === '9c' && E.gradeOf(315, 700) === '7a' && E.gradeOf(315, 700, 1) === 'V7', 'grades');
 // London dates, including both clock changes

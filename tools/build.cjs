@@ -2,7 +2,7 @@
 //   node tools/build.cjs                 rebuild the bank; days up to tomorrow (and up to FIXED) stay exactly as they are, later days are redrawn only if prompts were added or removed
 //   node tools/build.cjs --start DATE    LAUNCH ONLY: start again with DATE as Daily #1
 // Bank format: "# key | Topic name", then per prompt "@id[flags] text", five tier lines "1: Name|other wording; Name", optional "x: ruled out; ruled out".
-// A wording or a ruled-out answer that starts with ~ is key words: "~bent arm" is anything that mentions both, like "their arms are always bent". A "no", "not" or "never" has to be there in both or in neither. Exact wordings always win.
+// A wording or a ruled-out answer that starts with ~ is key words: "~bent arm" is anything that mentions both, like "their arms are always bent". A "no", "not" or "never" has to be there in both or in neither. Exact wordings always win. A ruled-out answer that starts with = is that spelling only: "=slim" leaves "slime" alone.
 // Flags: * = good opener (every Daily starts with one), ! = complete list (never sent to the AI), p = people (surname is enough), s = needs a climber's knowledge, like naming routes (one to a Daily at most).
 'use strict';
 const fs = require('fs'), path = require('path'), E = require('../engine.js');
