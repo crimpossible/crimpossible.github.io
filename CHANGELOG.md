@@ -2,13 +2,20 @@
 
 ## 1.8.1 (not released yet)
 
-Answers from the first two days of players, checked one by one.
+A fairer answer checker, and answers from the first two days of players, checked one by one. **The Worker needs pasting in** (step 3, number 2 of `SETUP.md`).
 
-- New on the lists: Spots of Time, Silly Goat, Boot Bananas, Creatine, Massage gun, Granola, Eyes, Bad holds, Coordination moves and Elvis leg.
+- Five AI checks on each move. After that the game says so, and answers on the list still count.
+- The checker has clearer instructions: typing slips, words spelled by ear, British and American slang and jokey wording all get a fair look, and a word that only sounds like a real name doesn't count.
+- A verdict given under old instructions is asked again the next time somebody types that answer. One marked Done on the stats page is kept.
+- The Worker looks at the list before it asks the AI, and "sock" and "socks" share one verdict.
+- A check that fails is counted and shown on the stats page, and the player can try the same answer again.
+- On the leaderboard, a rude answer shows as "Answer hidden". The score stays.
+- The stats page shows what was really asked, and matches that are numbers show too.
+- New on the lists: Spots of Time, Silly Goat, Boot Bananas, Creatine, Massage gun, Granola, Eyes, Bad holds, Coordination moves, Elvis leg, Twitch, Brain Rot, Belay gloves, and about 200 real British crags, climbers, climbs and films, each checked against a source.
 - More wordings count at once: Tenzing, "guns", "tri", "coordo", "no tex", "sewing machine leg", "5,5" and others. Nature Valley maple syrup is an Energy bar now, not Honey, and a belay loop is part of a Harness.
-- "Worse holds" and "manky holds" are Bad holds now, not Smaller holds. Both are Jugs.
-- Turned down at once: "sky cliff", "ronos" and "onos" as climbs, "clock" as something that clips, and "climbon" as an app.
-- No Worker change, and every Daily is exactly as it was.
+- "Worse holds" and "manky holds" are Bad holds now, not Smaller holds. Both are Jugs. Uniqueness is a Sloper now, not a Mono.
+- Turned down at once: "sky cliff", "ronos" and "onos" as climbs, "clock" as something that clips, "climbon" as an app, "camera" as an app, "falling" as something that makes a climb harder, North Korea as a climbing country, and "skipping meals to be lighter".
+- Every Daily has exactly the same prompts as it did.
 
 ## 1.8.0 (25 December 2026)
 

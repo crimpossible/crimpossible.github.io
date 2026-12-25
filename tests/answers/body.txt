@@ -355,6 +355,7 @@ Injuries = injuries
 Calmness = how calm they are
 ! their hair colour, shoe size of their mum, how loud they shout at a bus, passport, spelling test, eye colour, their star sign, favourite colour, maths exam, credit score, being skinny, body fat, shoe colour, height of their dog, how much they weigh, bmi, their weight, how thin they are, reading age, favourite film, bank balance, their accent, waist size, iq test, how many cats they own, shoe price, number of selfies, favourite food, haircut, star sign, height of socks, their name, their phone, how many hats they have, mass, thinness, favourite cheese, car, blood type, shoe brand, skin colour, their diet pills, how loud they are, shoe size, what they weigh, how many cats, spelling, their mum, their car
 @506 Name something that affects how you climb on the day.
+! skipping meals to be lighter, being lighter
 Sleep = sleep, lack of sleep, how much sleep you got, how well you slept, bad sleep, fatigue, hours of sleep, no sleep, how awake you are, how much you slept, how much sleep you had
 Tiredness = tiredness, being tired, energy, energy levels, how tired you are, tired, muscle fatigue, tired arms, tiredness from work, being sleepy, exhaustion, tired muscles
 Food = food, what you ate, breakfast, hunger, what you had for breakfast, eating well, diet, lunch, not eating, being hungry, too full, how hungry you are, big lunch, what you've eaten

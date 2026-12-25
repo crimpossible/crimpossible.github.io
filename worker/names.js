@@ -4,8 +4,8 @@ const BAD_PART = /fuck|fuk|shit|(?<!s)cunt|nig+(?:a|er|ga)|fag+ot|hitler|nazi|wa
 const BAD_WORD = /^(?:dick|cock|cum|anal|sex|rape|tits?|boobs?|paki|coon|dyke|spaz|prick|arse|piss|knob|jizz|fanny|gays?|homos?|lesbos?|slags?|sket|thots?|hoes?|minger|mong|incel|kys|suicide|die|molest|milf|pikey|chinks?|gook|wog|yid|negro|gyppo|cocaine|heroin|snap(?:chat)?|insta(?:gram)?|whatsapp|discord|nudes?|sexy|horny|minge|stfu|terrorist)$/;
 // More abuse, telling someone to harm themselves, and contact details (many players are under 18).
 const BAD_PART2 = /cnut|fck|(?<!s)kil+(?:(?:yo)?u?rself|me$|you|al+)|suckmy|send ?nudes|bollocks|titties|selfharm|(?<!the)rapist|molester|groomer|onlyfans|hentai|blowjob|handjob|dildo|dickhead|arsehole|asshole|cocksuck|raghead|towelhead|gaschamber|holocaust|binladen/, SPACED = /^(?:kys|gay|slag|dick|cock|cum|rape|sex)$/;
-function nicknameOk(name) {
-  if (typeof name !== 'string' || !safeName.test(name)) return false;
+const nicknameOk = name => typeof name === 'string' && safeName.test(name) && clean(name);
+function clean(name) { // also used on answers the AI let in, before other players see them
   if (/\d{6}/.test(name.replace(/[ _-]/g, ''))) return false; // a phone number or a date of birth
   const lower = name.toLowerCase().replace(/[0134578]/g, c => ({0:'o',1:'i',3:'e',4:'a',5:'s',7:'t',8:'b'})[c]);
   const words = lower.split(/[ _-]+/).filter(Boolean), squashed = words.join('');

@@ -227,6 +227,7 @@ Oliunid = oliunid
 Vibram = vibram
 ! petzl, dmm, beal, crocs, gucci, vans, converse, puma, clarks, dr martens, harness, metolius, skechers, ugg, a trainer, reebok, timberland, prada, hugo boss, balenciaga, zara, h&m, nike air, jimmy choo, kickers, dunlop, primark, louboutin, nike, hoka, next, ralph lauren
 @305 Name a climbing shoe model.
+Super Gratton = super gratton, eb super gratton
 Solution = solution, solutions, la sportiva solution, sportiva solutions
 Instinct = instinct, instincts, instinct sr, scarpa instinct, instinct s, instinct lace, instinct slipper, vsr, scarpa vsr
 Miura = miura, miura vs, miura lace, miuras, muira vs, sportiva miura, miura velcro
@@ -314,6 +315,7 @@ Solution Comp = solution comp, solution comps, la sportiva solution comp
 Instinct VS = instinct vs
 Instinct VSR = instinct vsr
 @306 Name a brand that makes climbing gear.
+Petzl = pets all, petsall, petzul
 Petzl = petzl, petzel, petzyl
 Black Diamond = black diamond, bd, blackdiamond, black diamonds
 DMM = dmm, dmm wales
@@ -486,6 +488,7 @@ Marking the crash pad = padding
 Holding down a rope end = rope ends
 ! drinking, eating, belaying a partner, tying in, abseiling, a sandwich, cleaning your teeth, watching tv, sleeping, singing, cooking, breathing, falling, chalk, drinking water, eat lunch, tie a knot, belaying, abseil, wrapping a gift, hide a body, brushing teeth, dinner, dancing, going to sleep, warming up muscles by jogging, shouting, hair dye, counting, cooking dinner, falling asleep, tying shoelaces, sealing a letter, running, parcels, drinking a beer, counting to ten, swimming, eating soup, driving, writing a novel, drinking tea, telling jokes
 @309 Name something on a climbing harness.
+Belay gloves = belay gloves, gloves, glove
 Belay loop = belay loop, loop, loops, safety loop, the belay loop, belay loops, loop at the back, belay loop at the front, trailing loop, prusik loop
 Gear loops = gear loops, gear loop, loops for gear
 Leg loops = leg loops, leg loop, legs, the leg loops, leg holes, leg bits, thigh straps, your legs
@@ -1134,6 +1137,9 @@ Certified = certified
 Damaged = damaged
 ! crimpy, tasty, spicy, granite, angry, edible, sloper, musical, wooden, slabby, juicy, barefoot, sandy beach, a dyno, concrete, crunchy, overhanging, delicious, polished granite, chalky fingers, cheese, sleepy, lead balloon, crimp, crusty bread, muscular, sour, electric, gluten free, bouldery, hungry, slopey, hilarious, bookish, frozen pizza, talkative, cheesy, sweet
 @321 Name something that clips.
+Twitch = twitch, twitch chat, twitch streams, twitch stream, a twitch clip
+Action camera = action camera, gopro
+! camera, a camera, cameras
 Carabiner = karabeener
 Harness = belay loop
 Belay device = belay aid, belay device

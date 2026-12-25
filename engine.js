@@ -40,12 +40,16 @@ const spell = w => { w = (NUM[w] || w).replace(/^(\w{4,})iz(e|es|ed|er|ing|ation
 const words = s => split(s).map(spell);
 // Plurals and past tenses that don't follow the rules.
 const ODD = { feet: 'foot', teeth: 'tooth', mice: 'mouse', calves: 'calf', broke: 'break', broken: 'break', lost: 'lose', forgot: 'forget', forgotten: 'forget', froze: 'freeze', frozen: 'freeze', bent: 'bend', held: 'hold', hung: 'hang', swung: 'swing', torn: 'tear', tore: 'tear', worn: 'wear', fell: 'fall', fallen: 'fall', tied: 'tie', tying: 'tie', untied: 'untie', untying: 'untie', lying: 'lie', dying: 'die', died: 'die', dies: 'die', slept: 'sleep', ran: 'run', stood: 'stand', threw: 'throw', thrown: 'throw', ate: 'eat', eaten: 'eat', took: 'take', taken: 'take', shook: 'shake', shaken: 'shake', slid: 'slide', spun: 'spin', wrote: 'write', written: 'write', bitten: 'bite', children: 'child', men: 'man', women: 'woman', knives: 'knife', shelves: 'shelf', geese: 'goose' };
-const stem = w => {
+const single = w => { // "pins" is "pin", but "pine" stays "pine"
   w = ODD[w] || w;
   if (/\d/.test(w) || w.length < 4) return w;
-  if (/ies$/.test(w) && w.length > 4) w = w.slice(0, -3) + 'y';
-  else if (/(ch|sh|x|ss|zz)es$/.test(w)) w = w.slice(0, -2);
-  else if (/s$/.test(w) && !/(ss|us|is)$/.test(w)) w = w.slice(0, -1);
+  if (/ies$/.test(w) && w.length > 4) return w.slice(0, -3) + 'y';
+  if (/(ch|sh|x|ss|zz)es$/.test(w)) return w.slice(0, -2);
+  return /s$/.test(w) && !/(ss|us|is)$/.test(w) ? w.slice(0, -1) : w;
+};
+const stem = w => {
+  w = single(w);
+  if (/\d/.test(w) || w.length < 4) return w;
   const m = /^(.*[aeiouy].*)(ing|ed)$/.exec(w);
   if (m && m[1].length > 2 && !/eed$/.test(w)) { w = m[1]; if (/([bdfgmnprt])\1$/.test(w)) w = w.slice(0, -1); }
   return w.length > 3 ? w.replace(/[^aeiou]ie$/, x => x[0] + 'y').replace(/e$/, '') : w;
@@ -159,4 +163,4 @@ function isName(B, p, i, text) {
 }
 const maxFor = (B, ids) => ids.reduce((s, id) => s + TIERS[Math.max(...promptOf(B, id).a.map(a => a[1]))].p, 0);
 const promptOf = (B, id) => (B.byId || (B.byId = new Map(B.prompts.map(p => [p.id, p])))).get(id);
-if (typeof module !== 'undefined') module.exports = { TIERS, GRADES, gradeOf, dayKey, dayNo, addDays, toMidnight, dailyFor, words, stem, keyExact, keyStem, bag, edits, compile, find, byKey, judge, isName, vocab, proper, maxFor, promptOf };
+if (typeof module !== 'undefined') module.exports = { TIERS, GRADES, gradeOf, dayKey, dayNo, addDays, toMidnight, dailyFor, words, single, stem, keyExact, keyStem, bag, edits, compile, find, byKey, judge, isName, vocab, proper, maxFor, promptOf };

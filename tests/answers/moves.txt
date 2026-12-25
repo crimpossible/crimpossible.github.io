@@ -1349,6 +1349,8 @@ Tree frog = tree frog
 Coconut crab = coconut crab
 Tree kangaroo = tree kangaroo
 @220 Name something that makes a climb harder.
+Fear = fear of falling, scared of falling
+! falling, falling off, a fall
 Bad holds = bad holds, poor holds, bad hand holds, worse holds, proper manky holds mate, manky holds, holds are bad
 Loose rock = shaky holds, a shaky hold, loose holds
 Overhang = wall anglw, wall angle

@@ -780,6 +780,8 @@ Loners = loners
 Competitive = competitive
 ! love football, scared of dogs, hate rocks, sell insurance to penguins, bald eagles, live underwater, afraid of coffee, collect stamps on boats, royal family, own yachts, allergic to rope, made of cheese, play tuba, are all called steve, hate nature, love golf, hate chalk, scared of rocks, can't tie shoelaces, always wear suits, skinny, tuba players, stamp collectors, allergic to air, all called kevin, penguins, professional bowlers, hate being high, fat, bankers in bowler hats, love lawn bowls, allergic to chalk, pirates, all royalty, ballet dancers from mars, underweight, on a diet, deep sea divers, opera fans, very thin, wear armour
 @413 Name something you'd see in a climber's home.
+Climbing photo of themselves = climbing photo of themselves
+! the summit, a summit
 Massage gun = massage gun, theragun
 Foam roller = foam roller, massage ball
 Creatine = creatine, ceatine

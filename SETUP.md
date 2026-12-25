@@ -2,7 +2,7 @@
 
 **Done on 24 December 2026:** every step marked ✅. The game is at https://crimpossible.github.io/ and its Worker is at https://crimpossible.giffen-game.workers.dev. The one thing left to confirm is the spending limit (step 3, number 5).
 
-**Done on 25 December 2026:** the Worker was updated to the `worker/worker.js` of version 1.7.0, and the AI checker, the leaderboard and the block on other sites were tested with it. Nothing is waiting to be pasted in.
+**Done on 25 December 2026:** the Worker was updated to the `worker/worker.js` of version 1.7.0, and the AI checker, the leaderboard and the block on other sites were tested with it. **Waiting to be pasted in:** the `worker/worker.js` of version 1.8.1 (step 3, number 2), once 1.8.1 is merged. The settings, keys and database stay as they are.
 
 The game works without steps 2 to 5; they switch on the AI checker, leaderboard and stats. Ask Claude to do anything marked **Claude**. Never paste a key into a chat.
 

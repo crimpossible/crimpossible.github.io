@@ -849,6 +849,7 @@ Lip = lip
 Stop = stop
 ! start, start hold, bottom, belayer, crux, middle, warm up, chalk, begin, first hold, foothold, rope, crash mat, sit start, foot of the wall, beginning, mat, footholds, beta, harness
 @115 Name something that makes rock good for climbing.
+Uniqueness = uniqueness, unique
 Uniqueness = unique
 Shape = unique shape
 Friction = friction, grip, grippy, stickiness, non slip, not slippery, sticky, good friction

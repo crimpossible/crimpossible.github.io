@@ -57,7 +57,7 @@ const withAnswers = f => {
 };
 
 // ---------------- rounds ----------------
-// run = {m: 'daily' | 'archive' | 'boulder' | 'project', day, n, ids, secs, i, res, dl, left, rej}. S.open.daily and S.open.other survive a reload.
+// run = {m: 'daily' | 'archive' | 'boulder' | 'project', day, n, ids, secs, i, res, dl, left, rej, asks}. S.open.daily and S.open.other survive a reload.
 let slot = 'other', timer = 0, busy = false;
 const run = () => S.open[slot];
 const prompt = r => promptOf(B, r.ids[r.i]);
@@ -71,7 +71,7 @@ function start(m, o) {
   if (!S.first) S.first = today();
   ask(); if (m === 'daily') ping({ d: o.day, e: 'start' });
 }
-function ask() { const r = run(); r.dl = r.secs ? Date.now() + r.secs * 1000 : 0; r.at = Date.now(); r.rej = []; delete r.left; draftSet(''); save(); go('play'); }
+function ask() { const r = run(); r.dl = r.secs ? Date.now() + r.secs * 1000 : 0; r.at = Date.now(); r.rej = []; r.asks = 0; delete r.left; draftSet(''); save(); go('play'); }
 function startDaily() {
   const d = today(), D = daily(d); if (!D || S.days[d]) return go('home');
   if (S.open.daily && S.open.daily.day === d) return resume('daily');
@@ -87,6 +87,7 @@ function tidy() {
 }
 const scoreOf = r => r.res.reduce((s, x) => s + x.p, 0);
 
+const ASKS = 5; // answers the AI checker will test on one move, or guessing is free and uses up everybody's checks
 async function submit(text, final) {
   const r = run(); if (!r || !asking(r) || busy) return;
   if (sug && (final || String(text).trim() === sug.text)) return final || Date.now() - sug.at >= 400 ? land(sug.a[1], sug.a[0], sug.text) : 0; // Enter again means yes, but a double press doesn't
@@ -96,22 +97,23 @@ async function submit(text, final) {
   if (j.empty) return final ? land(0, null, '') : tell('Type an answer first.');
   if (j.multi) return final ? land(0, null, text) : tell('One hold at a time. Give a single answer.');
   const k = keyStem(words(text));
-  const had = r.rej.find(x => x[1] === k), was = had && had[3] ? p.a.findIndex(a => a[0] === had[3]) : -1; if (was >= 0) return credit(was); if (had) return final ? land(0, null, text, 0, had[2]) : retry(had[2] ? had[2] + ' Try another.' : `You’ve already tried “${text}”.`);
-  const no = (msg, why) => { r.rej.push(why ? [text, k, why] : [text, k]); save(); if (final) return land(0, null, text); sfx.no(); retry(msg); };
+  const had = r.rej.find(x => x[1] === k), was = had && had[3] ? p.a.findIndex(a => a[0] === had[3]) : -1; if (was >= 0) return credit(was); if (had && !had[2]) return final ? land(0, null, text) : retry(`You’ve already tried “${text}”.`); // one that couldn't be tested is asked again
+  const no = (msg, why) => { r.rej = r.rej.filter(x => x[1] !== k); r.rej.push(why ? [text, k, why] : [text, k]); save(); if (final) return land(0, null, text, 0, why); sfx.no(); retry(msg); };
   if (j.out) return no(`“${text}” doesn’t count here. Try another hold.`);
   if (/!/.test(p.f)) return no(`“${text}” isn’t on this list, and the list is complete. Try another.`);
   if (!API) return no(`“${text}” isn’t on our list. Try another hold.`);
+  if (r.asks >= ASKS) { const why = `You’ve used your ${ASKS} AI checks on this move, so “${text}” couldn’t be tested.`; return no(why + ' Answers on our list still count.', why); }
   // Not on the list: the clock stops while the AI checker looks at it.
   busy = true; r.left = r.dl ? Math.max(1000, r.dl - Date.now()) : 0; save(); tell(`Testing “${text}”…`, 'wait'); const inp = $('#guess'), me = r.i; if (inp) inp.disabled = true;
   const v = await call('/check', { id: p.id, a: text, m: r.m }, 3200);
   busy = false; if (S.open[slot] !== r || r.i !== me || !asking(r)) return;
   if (inp) inp.disabled = false;
-  if (r.dl) r.dl = Date.now() + (final ? 0 : r.left); delete r.left; save();
+  if (r.dl) r.dl = Date.now() + (final ? 0 : r.left); delete r.left; if (v && /^(match|new|wrong)$/.test(v.v)) r.asks = (r.asks || 0) + 1; save();
   if (v && v.v === 'match') { const i = p.a.findIndex(a => a[0] === v.n); if (i >= 0) return credit(i); }
   if (v && v.v === 'new') return land(3, krab(text.charAt(0).toUpperCase() + text.slice(1)), text, 1);
   if (v && v.v === 'wrong') return no(`“${text}” spins. It doesn’t fit the prompt, so try another.`);
   const why = v && v.v === 'limit' ? `The checker has reached its limit for ${r.m === 'daily' ? 'today' : 'practice today'}, so “${text}” couldn’t be tested.` : `“${text}” isn’t on our list, and we couldn’t reach the checker.`;
-  if (final) return land(0, null, text, 0, why); no(why + ' Try another.', why);
+  no(why + ' Try it again, or try another.', why);
 }
 // They said one thing and it matched an answer with another name, so ask before it counts. It looks the same whatever that answer is worth, and the clock keeps running.
 let sug = null;
@@ -386,7 +388,7 @@ const screens = {
   guide() {
     app.innerHTML = `${bar('How to play')}<div class="sheet"><p>Each day brings a new route: seven climbing prompts, 25 seconds each. Any right answer gets you a hold. The one everyone says is a big easy jug. The one hardly anyone thinks of is a one-finger mono, and it’s worth ten times as much.</p>${tierList()}<p>Wrong answers cost nothing but time, so keep trying until the clock runs out. Miss a move and you score nothing for it.</p>
       <section><h2>Grades</h2><p>Your score, as a share of the most you could have scored, becomes a climbing grade. Routes run from 3 to 9c, like real sport climbs. Bouldering sessions run from VB to V17.</p><p class="hint">Hold sizes are our own estimate of how rare an answer is. They aren’t live player data.</p></section>
-      <section><h2>Answers that aren’t on our list</h2><p>${plural(Math.floor((B.size || 1e4) / 100) * 100, 'answer')} are built in, and spelling slips are fine. If yours isn’t there, an AI checker tests it while the clock is stopped. A right answer that’s new to us counts as a sloper.${API ? '' : ' The checker isn’t switched on yet.'}</p><p>If your answer is on our list under another name, we ask “Did you mean…?” before it counts. Press Enter again for yes, or say no and try something else. The clock keeps running.</p><p>Only the prompt and what you typed are sent. Don’t type anything personal. <a href="privacy.html">Privacy</a></p></section>
+      <section><h2>Answers that aren’t on our list</h2><p>${plural(Math.floor((B.size || 1e4) / 100) * 100, 'answer')} are built in, and spelling slips are fine. If yours isn’t there, an AI checker tests it while the clock is stopped, up to five times on each move. A right answer that’s new to us counts as a sloper.${API ? '' : ' The checker isn’t switched on yet.'}</p><p>If your answer is on our list under another name, we ask “Did you mean…?” before it counts. Press Enter again for yes, or say no and try something else. The clock keeps running.</p><p>Only the prompt and what you typed are sent. Don’t type anything personal. <a href="privacy.html">Privacy</a></p></section>
       <section><h2>Streaks and rest days</h2><p>Climb the Daily every day to build a streak. Climbers need rest, so one missed day in any seven won’t break it. A new route goes up at midnight, London time.</p></section>
       <section><h2>Get in touch</h2><p>Found a bug, think we’re missing an answer, or just have something to say? Email ${mail}.</p></section>${btn('Back to the wall', 'go:home', 'go')}</div>`;
   },

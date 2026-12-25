@@ -45,7 +45,9 @@ It's a game, not a lesson: no Class mode, no study material. Look: a bright clim
 - A served Daily never changes, and saved results stand on their own (name, tier and points are stored), so bank edits are safe any day. Don't delete a prompt the schedule has used.
 - Saves are only ever extended (`blank()` in `game.js` fills in new parts). Never reset them.
 - A check that couldn't happen (limit reached, no connection) is never shown as a wrong answer.
-- AI verdicts are kept by prompt and answer, not by list, so changing answers doesn't wipe them. Changing a prompt's wording does.
+- AI verdicts are kept by prompt and answer, not by list, so changing answers doesn't wipe them. Changing a prompt's wording does. Changing `RULES` or `MODEL` in `worker/src.mjs` has each one asked again the next time it's typed, except those marked Done.
+- A move has five AI checks (`ASKS` in `game.js`). Only a real verdict uses one up, and listed answers count after that. The AI never picks the points: an answer that isn't listed is always 45 until Noah reviews it.
+- The checker is a small model and doesn't know obscure names, so real ones go in the bank. Never tell it to guess: made-up names get in.
 - An answer credited under a different name is asked about first ("Did you mean Pocket?"): `isName()` in `engine.js` decides, `suggest()` in `game.js` asks. The question looks the same whatever the answer is worth and the clock keeps running. Time running out counts it without asking. Noah asked for this.
 - Animation stops with reduced motion, in hidden tabs and while a move's clock is running.
 - The climber's head never turns further than a real neck can, about 70 degrees from the chest. Noah asked for this.
