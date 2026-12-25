@@ -1,19 +1,21 @@
 // Turns bank/*.txt into bank.js (the game), prompts.js (bank.js without the answers, so the first screen doesn't wait for them) and bank.json (the Worker), and keeps schedule.json.
-//   node tools/build.cjs                 rebuild the bank; days up to tomorrow stay exactly as they are, later days are redrawn only if prompts were added or removed
+//   node tools/build.cjs                 rebuild the bank; days up to tomorrow (and up to FIXED) stay exactly as they are, later days are redrawn only if prompts were added or removed
 //   node tools/build.cjs --start DATE    LAUNCH ONLY: start again with DATE as Daily #1
 // Bank format: "# key | Topic name", then per prompt "@id[flags] text", five tier lines "1: Name|other wording; Name", optional "x: ruled out; ruled out".
 // A wording or a ruled-out answer that starts with ~ is key words: "~bent arm" is anything that mentions both, like "their arms are always bent". A "no", "not" or "never" has to be there in both or in neither. Exact wordings always win.
-// Flags: * = good opener (every Daily starts with one), ! = complete list (never sent to the AI), p = people (surname is enough).
+// Flags: * = good opener (every Daily starts with one), ! = complete list (never sent to the AI), p = people (surname is enough), s = needs a climber's knowledge, like naming routes (one to a Daily at most).
 'use strict';
 const fs = require('fs'), path = require('path'), E = require('../engine.js');
 const ROOT = path.resolve(__dirname, '..'), at = f => path.join(ROOT, f), VERSION = '1.0', DAYS = 730;
+const REST = 8, FIXED = '2027-01-05'; // days before a prompt can come back; the last day that was already settled when the prompts of January 2027 were added
+const LATER = { 303: '2027-01-14', 404: '2027-01-14', 406: '2027-01-14' }; // not in a Daily before this day: their answers were shown on Reddit
 const topics = [], prompts = [], ids = new Set(), warn = []; let cut = 0;
 for (const f of ['holds', 'moves', 'gear', 'gym', 'body', 'world', 'people', 'talk']) {
   let p = null;
   for (const l of fs.readFileSync(at(`bank/${f}.txt`), 'utf8').split('\n').map(s => s.trim()).filter(Boolean)) {
     let m;
     if ((m = /^# (\w+) \| (.+)$/.exec(l))) topics.push([m[1], m[2]]);
-    else if ((m = /^@(\d+)([*!p]*) (.+)$/.exec(l))) {
+    else if ((m = /^@(\d+)([*!ps]*) (.+)$/.exec(l))) {
       const id = +m[1]; if (ids.has(id)) throw Error('two prompts have id ' + id); ids.add(id);
       prompts.push(p = { id, t: f, f: m[2], q: m[3], a: [], x: [] });
     } else if ((m = /^([1-5]): (.+)$/.exec(l))) for (const g of m[2].split(';').map(s => s.trim()).filter(Boolean)) {
@@ -53,17 +55,19 @@ const pool = prompts.map(p => p.id).sort((a, b) => a - b).join();
 if (startArg && !/^\d{4}-\d\d-\d\d$/.test(startArg)) throw Error('--start needs a date like 2027-01-15');
 if (!sch) sch = { start: startArg || E.dayKey(Date.now()), pool: '', days: [] };
 if (sch.pool !== pool || sch.days.length < DAYS) {
-  const keep = startArg ? 0 : Math.max(0, Math.min(sch.days.length, E.dayNo(sch.start, E.dayKey(Date.now())) + 1)); // today and tomorrow are fixed
+  const keep = startArg ? 0 : Math.max(0, Math.min(sch.days.length, Math.max(E.dayNo(sch.start, E.dayKey(Date.now())) + 1, E.dayNo(sch.start, FIXED)))); // today and tomorrow are fixed
   const days = sch.days.slice(0, keep), last = new Map();
   days.forEach((d, i) => d.forEach(id => last.set(id, i)));
   for (let i = days.length; i < DAYS; i++) {
-    const r = rng(`crimp|${sch.start}|${i}`), age = id => (last.has(id) ? i - last.get(id) : 1000 + r());
-    // One prompt from each topic but one; the topic left out is the one whose prompts have rested least. An opener comes first.
+    const r = rng(`crimp|${sch.start}|${i}`), day = E.addDays(sch.start, i), age = id => (last.has(id) ? i - last.get(id) : 1000 + r()), is = (id, f) => byId.get(id).f.includes(f);
+    // An opener first, then one prompt from each of the other topics but one; the topic left out is the one whose prompts have rested least.
+    let ids = []; const free = l => l.map(p => p.id).filter(id => age(id) >= REST && !(LATER[id] > day) && !ids.includes(id) && !(is(id, 's') && ids.some(x => is(x, 's'))));
     const pick = list => { const s = list.map(id => [age(id), id]).sort((a, b) => b[0] - a[0]); return s[Math.floor(r() * Math.min(3, s.length))][1]; };
-    const need = topics.map(([t]) => { const l = prompts.filter(p => p.t === t).map(p => p.id); return [l.filter(id => age(id) > l.length * 0.6).length / l.length + r() * 0.3, t]; }).sort((a, b) => b[0] - a[0]).slice(0, 7).map(x => x[1]);
-    let ids = need.map(t => pick(prompts.filter(p => p.t === t && !p.f.includes('*')).map(p => p.id)));
-    const openers = prompts.filter(p => p.f.includes('*')).map(p => p.id), op = pick(openers), j = need.indexOf(byId.get(op).t);
-    if (j >= 0) ids.splice(j, 1); else ids.pop();
+    const op = pick(free(prompts.filter(p => p.f.includes('*')))), rest = prompts.filter(p => !p.f.includes('*')); ids.push(op);
+    const need = topics.map(([t]) => { const l = rest.filter(p => p.t === t); return [free(l).length / l.length + r() * 0.3, t]; }).filter(x => x[1] !== byId.get(op).t).sort((a, b) => b[0] - a[0]).map(x => x[1]);
+    for (const t of [...need, ...need]) { const l = free(rest.filter(p => p.t === t)); if (ids.length < 7 && l.length) ids.push(pick(l)); }
+    if (ids.length < 7) throw Error(`not enough rested prompts for ${day}: add prompts, or make REST smaller`);
+    ids = ids.slice(1);
     for (let k = ids.length - 1; k > 0; k--) { const m = Math.floor(r() * (k + 1)); [ids[k], ids[m]] = [ids[m], ids[k]]; }
     ids = [op, ...ids]; ids.forEach(id => last.set(id, i));
     days.push(ids);
