@@ -35,7 +35,7 @@ const FILLER = new Set(('to in on at with for from by and is are was it its that
 const SOFT = new Set('big large huge giant massive small little tiny mini old new different various other extra nice lovely favourite coloured colored colourful colorful bit bits piece pieces chunk chunks'.split(' '));
 const fold = s => String(s).replace(/[łŁ]/g, 'l').replace(/[øØ]/g, 'o').replace(/ß/g, 'ss').replace(/ı/g, 'i').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const split = s => fold(s).replace(/([a-z])\1{2,}/g, '$1$1').replace(/['’‘`"“”]/g, '').replace(/&/g, ' and ').replace(/\bplus\b/g, '+').replace(/([0-9a-d]) \+/g, '$1+')
-  .replace(/[^a-z0-9+.]+/g, ' ').replace(/\.(?!\d)|(?<!\d)\./g, ' ').replace(/(?<![0-9a-d])\+/g, ' ')
+  .replace(/[^a-z0-9+.]+/g, ' ').replace(/(\d\.(?=\d)|[0-9a-d]\+)|[.+]/g, (m, keep) => keep || ' ') // only 5.12 and 6a+ keep theirs. No lookbehind: before iOS 16.4 it stops the whole game
   .split(' ').filter(Boolean);
 const spell = w => { w = (NUM[w] || w).replace(/^(\w{4,})iz(e|es|ed|er|ing|ation)$/, '$1is$2'); if (SPELL[w]) return SPELL[w]; const one = w.replace(/s$/, ''); return SPELL[one] ? SPELL[one] + 's' : w; };
 const words = s => split(s).map(spell);

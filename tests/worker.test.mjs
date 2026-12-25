@@ -17,6 +17,7 @@ globalThis.fetch = async (u, o) => { u = String(u); if (u.includes('bank.json'))
 const env = { DB, SITE: 'https://game.example/', ANTHROPIC_API_KEY: 'k', ADMIN_KEY: 'a-long-owner-key', RATE_PER_MIN: 1000 }, waits = [];
 let ip = 1; const post = async (p, b, o = {}) => { const r = await W.fetch(new Request('https://w.example' + p, { method: 'POST', headers: { origin: o.origin || 'https://game.example', 'cf-connecting-ip': o.ip || '1.1.1.' + ip }, body: typeof b === 'string' ? b : JSON.stringify(b) }), { ...env, ...o.env }, { waitUntil: p => waits.push(p) }); return { s: r.status, ...(await r.json()) }; };
 const id = bank.p.find(p => !/!/.test(p.f)).id, P = bank.p.find(p => p.id === id);
+{ const t = trips, v = await (await W.fetch(new Request('https://w.example/'), env, {})).json(); ok(v.ok === 1 && /^\d+\.\d+\.\d+$/.test(v.version) && trips === t && !calls.length, 'opening the address shows which version is running, with no database or AI'); }
 // checker
 let r = await post('/check', { id, a: 'A moon hold', m: 'daily' }); ok(r.v === 'new' && calls.length === 1, 'a new answer is accepted'); ok(calls[0].model === 'claude-haiku-5-5' && calls[0].messages[0].content[1].text.includes('"answer":"A moon hold"'), 'request shape');
 r = await post('/check', { id, a: 'moon  HOLD!', m: 'boulder' }); ok(r.v === 'new' && calls.length === 1, 'the same answer again uses the saved verdict');

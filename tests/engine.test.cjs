@@ -68,5 +68,9 @@ for (const t of ['5,5', '5,4', '5.5']) ok(got(808, t) === '5.5', `808 “${t}”
   for (const id of [222, 801, 813]) for (const t of ['biner', 'biners', 'Biner']) { const p = E.promptOf(B, id), r = E.judge(B, p, t); ok('hit' in r && p.a[r.hit][0] === 'Krab' && p.a[r.hit][1] === 2 && E.isName(B, p, r.hit, t), `${id}: “${t}” is a Krab`); }
   for (const f of ['glossary.js', 'art.js', 'manifest.webmanifest', 'tools/guides.cjs', ...require('../tools/sitemap.cjs').pages().map(p => p.f)]) ok(!/\bbiner/i.test(fs.readFileSync(at(f), 'utf8')), f + ' says biner');
 }
+{ // an iPhone on iOS 15 can read everything the site loads. gym.js is packed, so this looks at what three.js brings too
+  const fs = require('fs'), root = require('path').join(__dirname, '..') + '/', files = fs.readdirSync(root).filter(f => /\.(js|html)$/.test(f)); ok(files.includes('gym.js') && files.includes('engine.js'), 'the files are there');
+  for (const f of files) { const m = /\(\?<[!=]|\.roundRect\(|\.at\(-|\.findLast|Object\.hasOwn\b|structuredClone\(/.exec(fs.readFileSync(root + f, 'utf8')); ok(!m, `${f} has ${m}, which iOS 15 can't read`); }
+}
 const use = {}; B.days.forEach(d => d.forEach(id => (use[id] = (use[id] || 0) + 1))); console.log('shortest gap', gap, 'days; uses per prompt', Math.min(...Object.values(use)), 'to', Math.max(...Object.values(use)), '; openers', B.prompts.filter(p => p.f.includes('*')).length);
 console.log(process.exitCode ? 'FAILED' : `engine: ${n} checks passed`);

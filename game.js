@@ -1,6 +1,6 @@
 // Crimpossible: screens, rounds and saved progress. The rules live in engine.js, the pictures in art.js.
 'use strict';
-const VERSION = '1.8.1', KEY = 'crimpossible.v1', B = typeof PROMPTS === 'undefined' ? BANK : PROMPTS, N = 7;
+const VERSION = '1.8.2', KEY = 'crimpossible.v1', B = typeof PROMPTS === 'undefined' ? BANK : PROMPTS, N = 7;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], app = $('#app');
 // The bank keeps plain quote marks, because changing a prompt's wording wipes its saved AI verdicts, so they turn curly here, as they're drawn.
 const curl = s => String(s == null ? '' : s).replace(/(^|[\s(])"/g, '$1“').replace(/"/g, '”').replace(/(^|[\s(])'(?=[a-z]{3})/gi, '$1‘').replace(/'/g, '’');
@@ -488,6 +488,10 @@ async function compare(d, id) {
 
 // ---- dialogs ----
 let dlgOk = null, dlgFrom = null;
+{ const d = $('#dlg'); if (!d.showModal) { // iOS 15.0 to 15.3 has no pop-ups of its own. shortcut: the page behind can still be pressed, drop this with iOS 15
+  d.showModal = () => { d.open = true; d.setAttribute('open', ''); };
+  d.close = () => { d.open = false; d.removeAttribute('open'); d.dispatchEvent(new Event('close')); };
+} }
 function dialog(title, html, ok, okText = 'OK', cancel) {
   const d = $('#dlg'); dlgOk = ok || null; dlgFrom = document.activeElement; d.innerHTML = `<h2 id="dlg-h" tabindex="-1">${title}</h2><div class="dbody">${html}</div><div class="btns">${btn(okText, 'dlg-ok', 'go')}${cancel ? btn(cancel, 'dlg-no', 'go alt') : ''}</div>`;
   if (!d.open) d.showModal(); d.scrollTop = 0; $('#dlg-h').focus();
@@ -583,7 +587,7 @@ const acts = {
   wipe: () => dialog('Delete everything?', `<p>Your ${plural(dayRecs().length, 'route')}, streak, chalk and kit will be gone for good.${S.lb ? ' Your leaderboard name goes too.' : ''}</p>`, async () => { if (S.lb) { const v = await call('/leave', { key: S.lb.key }); if (!v || !v.ok) { toast('Couldn’t reach the leaderboard to remove your name, so nothing was deleted. Try again later.'); return; } } S = blank(); try { store.removeItem(KEY); store.removeItem(KEY + '.draft'); store.removeItem(KEY + '.broken'); } catch (e) {} last = null; go('home'); toast('All gone. Fresh start.'); }, 'Delete it all', 'Keep it'),
   egg: k => egg(k), 'dlg-no': () => $('#dlg').close(), 'dlg-ok': async () => { const r = dlgOk ? await dlgOk() : null; if (r === false) return; $('#dlg').close(); const g = $('#guess'); if (g) g.focus({ preventScroll: true }); },
 };
-document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; const [k, ...a] = b.dataset.act.split(':'); if (Object.hasOwn(acts, k)) acts[k](...a); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; const [k, ...a] = b.dataset.act.split(':'); if (acts.hasOwnProperty(k)) acts[k](...a); });
 document.addEventListener('submit', e => {
   e.preventDefault(); const f = e.target;
   if (f.id === 'f') submit($('#guess').value, false);

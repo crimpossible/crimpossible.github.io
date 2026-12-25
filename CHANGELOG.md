@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.8.2 (25 December 2026)
+
+Crimpossible opens on older iPhones, back to iOS 15 (an iPhone 7). **The Worker needs pasting in** (step 3, number 2 of `SETUP.md`): this one has everything from 1.8.1 too.
+
+- One pattern in the answer matcher couldn't be read before iOS 16.4, so the game never opened. The new one does exactly the same job: answers are judged as before.
+- Before iOS 16 the 3D gym gave up and the flat drawings showed instead. Before iOS 15.4 buttons and pop-ups didn't work.
+- Opening the Worker's address shows which version is running.
+
 ## 1.8.1 (25 December 2026)
 
 A fairer, faster answer checker, and answers from the first two days of players, checked one by one. **The Worker needs pasting in** (step 3, number 2 of `SETUP.md`).

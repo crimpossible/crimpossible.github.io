@@ -42,6 +42,7 @@ It's a game, not a lesson: no Class mode, no study material. Look: a bright clim
 
 ## Rules that must hold
 
+- The game opens and plays on iOS 15 (an iPhone 7). Nothing the site loads may use lookbehind in a pattern (`(?<!x)`), `roundRect`, `.at(-1)`, `Object.hasOwn` or anything newer without a way round it: one pattern it can't read stops the whole game. A test looks.
 - A served Daily never changes, and saved results stand on their own (name, tier and points are stored), so bank edits are safe any day. Don't delete a prompt the schedule has used.
 - Saves are only ever extended (`blank()` in `game.js` fills in new parts). Never reset them.
 - A check that couldn't happen (limit reached, no connection) is never shown as a wrong answer.
