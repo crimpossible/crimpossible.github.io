@@ -2,12 +2,13 @@
 
 ## 1.4.0 (not live yet)
 
-- The answer list recognises far more of what people type: 16,144 answers instead of 11,091, on the same 157 prompts, with everyday words, brand names, UK, US and Australian wordings, misspellings and climbing slang.
+- The answer list recognises far more of what people type: 16,139 answers instead of 11,091, on the same 157 prompts, with everyday words, brand names, UK, US and Australian wordings, misspellings and climbing slang.
 - Whole phrases work: "their arms are always bent" finds the same answer as "bent arms".
 - Common wrong guesses are turned down at once, without using up an AI check.
 - Everyday answers score like everyday answers. Many that weren't listed used to get a Sloper from the AI checker.
 - Being thin or light is no longer an answer anywhere, and the AI checker is told never to accept it.
 - The game opens faster on a slow phone: the first screen no longer waits for the answers, which load straight after it.
+- "Every answer on our list" says Pinches, not Pinchs.
 - Worker (needs pasting in): the AI checker knows climbing slang, and the Worker reads only the part of the answer list it needs.
 
 ## 1.3.0 (24 December 2026)

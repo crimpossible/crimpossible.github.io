@@ -384,7 +384,7 @@ const tierTable = () => `<table class="tiers"><caption class="sr">Hold types and
 function othersHtml(p, mine) {
   return `<ul class="oth">${[5, 4, 3, 2, 1].map(t => { const l = p.a.filter(a => a[1] === t && a[0] !== mine).map(a => a[0]); if (!l.length) return ''; const k = (p.id * 7 + routeNo(today())) % l.length, s = [...l.slice(k), ...l.slice(0, k)].slice(0, 3); return `<li>${holdIcon(t, 30)}<span><b style="color:${TIERS[t].dark}">${TIERS[t].n}</b> ${s.map(esc).join(', ')}</span></li>`; }).join('')}</ul>`;
 }
-const fullList = p => [5, 4, 3, 2, 1].map(t => { const l = p.a.filter(a => a[1] === t); return l.length ? `<p><b style="color:${TIERS[t].dark}">${TIERS[t].n}s:</b> ${l.map(a => esc(a[0])).join(', ')}.</p>` : ''; }).join('');
+const fullList = p => [5, 4, 3, 2, 1].map(t => { const l = p.a.filter(a => a[1] === t); return l.length ? `<p><b style="color:${TIERS[t].dark}">${TIERS[t].n}${t === 2 ? 'es' : 's'}:</b> ${l.map(a => esc(a[0])).join(', ')}.</p>` : ''; }).join('');
 // moves of a finished climb worth another go. 0: the ones that beat you (not ones we couldn't check). 1: the ones that only gave a jug.
 const again = (r, t) => r.res.filter(x => x.t === t && !x.u && promptOf(B, x.id)).map(x => x.id);
 const targetCard = () => { const d = today(); if (!daily(d)) return ''; const done = S.tg.d === d ? S.tg.done : []; return `<div class="card tg"><h2>Today’s targets</h2><ul>${targets(d).map(t => `<li class="${done.includes(t[0]) ? 'on' : ''}"><i aria-hidden="true"></i>${t[1]}<span class="sr">${done.includes(t[0]) ? ', done' : ', not done'}</span></li>`).join('')}</ul><p class="hint">Any climb counts. Each one earns 50 chalk.</p></div>`; };
