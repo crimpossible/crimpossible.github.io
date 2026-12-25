@@ -61,5 +61,10 @@ for (const id of [303, 404, 406]) ok(E.addDays(B.start, B.days.findIndex(d => d.
   for (const [id, t] of [[101, 'jugs'], [104, 'gray'], [301, 'carabeener'], [301, 'karabiners'], [304, 'scapa'], [304, 'la sportive'], [701, 'tommy cauldwell'], [701, 'adam andra'], [606, 'stannage'], [706, 'insbruck'], [404, 'I’m injured'], [103, 'gulley'], [201, 'mantle'], [110, 'moonbord'], [303, 'clove hich']]) ok(asks(id, t) === '', `${id} “${t}” shouldn’t ask: ${asks(id, t)}`);
   for (const [id, t, n] of [[301, 'krab', 'Carabiner'], [301, 'biner', 'Carabiner'], [108, 'kitchen sink', 'Sink'], [108, 'kichen sink', 'Sink'], [504, 'crumpets', 'Bread'], [707, 'spider-man 2', 'Spider-Man'], [302, 'woolly hat', 'Hat'], [410, 'morpho', 'Reachy'], [101, 'slopey', 'Sloper'], [313, 'grigri 2', 'Grigri']]) ok(asks(id, t) === n, `${id} “${t}” should ask about ${n}: ${asks(id, t) || 'it didn’t'}`);
 }
+{ // "biner" counts when it's typed and is never shown. (The game changes it in saves and AI answers: see tests/game.test.cjs)
+  const fs = require('fs'), at = f => require('path').join(__dirname, '..', f), bad = B.prompts.flatMap(p => [p.q, ...p.a.map(a => a[0])].filter(t => /\bbiner/i.test(t)).map(t => p.id + ' ' + t)); ok(!bad.length, 'shown to players: ' + bad);
+  for (const id of [222, 801, 813]) for (const t of ['biner', 'biners', 'Biner']) { const p = E.promptOf(B, id), r = E.judge(B, p, t); ok('hit' in r && p.a[r.hit][0] === 'Krab' && p.a[r.hit][1] === 2 && E.isName(B, p, r.hit, t), `${id}: “${t}” is a Krab`); }
+  for (const f of ['glossary.js', 'art.js', 'manifest.webmanifest', 'tools/guides.cjs', ...require('../tools/sitemap.cjs').pages().map(p => p.f)]) ok(!/\bbiner/i.test(fs.readFileSync(at(f), 'utf8')), f + ' says biner');
+}
 const use = {}; B.days.forEach(d => d.forEach(id => (use[id] = (use[id] || 0) + 1))); console.log('shortest gap', gap, 'days; uses per prompt', Math.min(...Object.values(use)), 'to', Math.max(...Object.values(use)), '; openers', B.prompts.filter(p => p.f.includes('*')).length);
 console.log(process.exitCode ? 'FAILED' : `engine: ${n} checks passed`);

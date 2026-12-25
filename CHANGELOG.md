@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.7.1 (not live yet)
+
+- One prompt now reads "Name a world-famous climb (a route, a boulder problem, a big wall or a mountain)." Its list gains about 100 mountains, towers and sea stacks, from Mount Fuji to Table Mountain, and the holds are sized for the new wording: Kilimanjaro, Ben Nevis and Snowdon are now Jugs. Places like Yosemite and the Alps are turned down at once.
+- Climbs that are closed, or that local people ask visitors not to climb, don't count there: Uluru, Devils Tower, Shiprock and others.
+- "Biner" is never shown any more. It still counts when you type it, and shows as "Krab".
+- No Worker change, and every Daily is exactly as it was.
+
 ## 1.7.0 (25 December 2026)
 
 - 106 new prompts, 263 in all, written so that someone who has never climbed can answer: "Name something climbers forget to pack", "Name something a climber's mum might say". The answer list goes from 16,455 answers to 44,444.

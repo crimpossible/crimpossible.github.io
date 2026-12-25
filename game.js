@@ -1,6 +1,6 @@
 // Crimpossible: screens, rounds and saved progress. The rules live in engine.js, the pictures in art.js.
 'use strict';
-const VERSION = '1.7.0', KEY = 'crimpossible.v1', B = typeof PROMPTS === 'undefined' ? BANK : PROMPTS, N = 7;
+const VERSION = '1.7.1', KEY = 'crimpossible.v1', B = typeof PROMPTS === 'undefined' ? BANK : PROMPTS, N = 7;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], app = $('#app');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const plural = (n, w, ws) => `${n.toLocaleString('en-GB')} ${n === 1 ? w : ws || w + 's'}`;
@@ -60,6 +60,7 @@ let slot = 'other', timer = 0, busy = false;
 const run = () => S.open[slot];
 const prompt = r => promptOf(B, r.ids[r.i]);
 const asking = r => r.res.length === r.i;
+const krab = s => String(s).replace(/\bbiner/gi, m => (m[0] === 'B' ? 'Krab' : 'krab')); // Noah doesn't want "biner" shown: the list has no such name now, but a save, another player's score or an answer the AI let in can
 function start(m, o) {
   if (!ready()) return withAnswers(() => start(m, o));
   slot = m === 'daily' ? 'daily' : 'other';
@@ -105,7 +106,7 @@ async function submit(text, final) {
   if (inp) inp.disabled = false;
   if (r.dl) r.dl = Date.now() + (final ? 0 : r.left); delete r.left; save();
   if (v && v.v === 'match') { const i = p.a.findIndex(a => a[0] === v.n); if (i >= 0) return credit(i); }
-  if (v && v.v === 'new') return land(3, text.charAt(0).toUpperCase() + text.slice(1), text, 1);
+  if (v && v.v === 'new') return land(3, krab(text.charAt(0).toUpperCase() + text.slice(1)), text, 1);
   if (v && v.v === 'wrong') return no(`“${text}” spins. It doesn’t fit the prompt, so try another.`);
   const why = v && v.v === 'limit' ? `The checker has reached its limit for ${r.m === 'daily' ? 'today' : 'practice today'}, so “${text}” couldn’t be tested.` : `“${text}” isn’t on our list, and we couldn’t reach the checker.`;
   if (final) return land(0, null, text, 0, why); no(why + ' Try another.', why);
@@ -304,7 +305,7 @@ const screens = {
       const g = $('#guess'); g.value = draftGet(); g.focus({ preventScroll: true }); if (r.i === 0 || !r.spoke || r.spoke !== r.i + 1) { r.spoke = r.i + 1; say(p.q); }
       if (sug) suggest(sug.a, sug.text); if (r.secs) { lastSec = -1; clearInterval(timer); tick(); timer = setInterval(tick, 200); }
     } else {
-      const nm = x.t ? esc(x.n) : x.u ? 'Not checked' : 'Slipped!', mean = meaning(x.n), same = x.n && keyExact(words(x.g)) === keyExact(words(x.n)), best = p.a.filter(a => a[1] > 3 && a[0] !== x.n && meaning(a[0]))[(r.i + p.id) % 5];
+      const nm = x.t ? esc(krab(x.n)) : x.u ? 'Not checked' : 'Slipped!', mean = meaning(x.n), same = x.n && keyExact(words(x.g)) === keyExact(words(x.n)), best = p.a.filter(a => a[1] > 3 && a[0] !== x.n && meaning(a[0]))[(r.i + p.id) % 5];
       const said = x.t ? (x.ai ? '<p>That wasn’t on our list, so the AI checker tested it. It holds.</p>' : same ? '' : `<p>You said “${esc(x.g)}”.</p>`) : `<p>${x.u ? esc(x.u) : x.g ? `You ended on “${esc(x.g)}”.` : 'You let go of that one.'}</p>`, about = mean ? `<p class="mean">${mean}</p>` : '', head = `<header class="bar"><h1 tabindex="-1">${what} ${r.i + 1} of ${n}</h1><b class="secs">${scoreOf(r)} pts</b></header>`, name = `<h2>${nm}</h2><p class="tl" style="color:${TIERS[x.t].dark}">${tierLine(x)}</p>${said}`;
       app.innerHTML = `<div class="play reveal">${!flat() ? `<div class="first">${head}<div class="card got t${x.t}${landing && gym && !calm() ? ' wait' : ''}">${name}</div><div class="gap" id="gap"></div></div>` : `${head}
         <p class="tape small">${esc(p.q)}</p>
@@ -327,7 +328,7 @@ const screens = {
       <div class="btns">${btn('Share result', 'share', 'big')}${btn('Save picture', 'picture', 'big alt')}</div></div>
       ${got && last.fresh ? rewards(got) : ''}
       ${rec.m === 'daily' && API ? boardJoin(day) : ''}
-      <div class="card"><h2>Move by move</h2><ol class="moves">${rec.res.map((x, i) => `<li>${holdIcon(x.t, 40)}<div><p>${esc(x.q)}</p><b>${x.t ? esc(x.n) : x.g ? `“${esc(x.g)}” ${x.u ? 'couldn’t be checked' : 'didn’t hold'}` : 'No answer'}</b> <span style="color:${TIERS[x.t].dark}">${tierLine(x)}</span>${ready() && promptOf(B, x.id) ? `<details><summary>What else was up there</summary>${othersHtml(promptOf(B, x.id), x.n)}</details>` : ''}</div></li>`).join('')}</ol></div>
+      <div class="card"><h2>Move by move</h2><ol class="moves">${rec.res.map((x, i) => `<li>${holdIcon(x.t, 40)}<div><p>${esc(x.q)}</p><b>${x.t ? esc(krab(x.n)) : x.g ? `“${esc(x.g)}” ${x.u ? 'couldn’t be checked' : 'didn’t hold'}` : 'No answer'}</b> <span style="color:${TIERS[x.t].dark}">${tierLine(x)}</span>${ready() && promptOf(B, x.id) ? `<details><summary>What else was up there</summary>${othersHtml(promptOf(B, x.id), x.n)}</details>` : ''}</div></li>`).join('')}</ol></div>
       <div class="card"><h2>${rec.m === 'daily' ? `Next route in <span class="cd">${countdown()}</span>` : 'Keep climbing'}</h2><div class="btns">${misses ? btn(`Work the ${plural(misses, 'move')} that beat you`, 'work:0', 'small') : ''}${jugs ? btn('Find something rarer', 'work:1', 'small') : ''}${rec.m === 'boulder' ? btn('Another session', 'go:practice', 'small') : btn('Go bouldering', 'go:practice', 'small')}${btn('Home', 'go:home', 'small alt')}</div></div></div></div>`;
     topped = last.fresh; if (flat() && last.fresh && !calm()) animate($('.route'), R, tiers, 1.05, 390, h, -1, n - 1);
     if (last.fresh) say(`${title} finished. Grade ${recGrade(rec)}, ${plural(rec.score, 'point')}.`); last.fresh = false;
@@ -432,7 +433,7 @@ function week() {
   const mv = D.flatMap(r => r.res), top = mv.filter(x => x.t).sort((a, b) => b.t - a.t || a.s - b.s)[0], b = D.reduce((a, r) => (r.score / r.max > a.score / a.max ? r : a));
   return { label: `${niceDay(from)} to ${niceDay(addDays(from, 6))}`, n: D.length, pts: D.reduce((a, r) => a + r.score, 0), best: recGrade(b), tiers: [0, 1, 2, 3, 4, 5].map(k => mv.filter(x => x.t === k).length), top };
 }
-const weekList = W => `<ul class="wk"><li><b>${W.n}</b> of 7 routes climbed</li><li><b>${W.pts.toLocaleString('en-GB')}</b> points</li><li><b>${W.best}</b> hardest route</li><li><b>${W.tiers[5]}</b> ${W.tiers[5] === 1 ? 'mono' : 'monos'} and <b>${W.tiers[4]}</b> ${W.tiers[4] === 1 ? 'crimp' : 'crimps'}</li>${W.top ? `<li>Best hold: <b>${esc(W.top.n)}</b></li>` : ''}</ul>`;
+const weekList = W => `<ul class="wk"><li><b>${W.n}</b> of 7 routes climbed</li><li><b>${W.pts.toLocaleString('en-GB')}</b> points</li><li><b>${W.best}</b> hardest route</li><li><b>${W.tiers[5]}</b> ${W.tiers[5] === 1 ? 'mono' : 'monos'} and <b>${W.tiers[4]}</b> ${W.tiers[4] === 1 ? 'crimp' : 'crimps'}</li>${W.top ? `<li>Best hold: <b>${esc(krab(W.top.n))}</b></li>` : ''}</ul>`;
 
 // ---- leaderboard ----
 // S.auto: 1 list my Dailies, 0 don't, null never touched, which means yes unless this device isn't counted. A finished route's lb: 0 not listed, 1 should be but the server hasn't said so yet, 2 listed. (No lb: it was finished before the box existed.)
@@ -454,7 +455,7 @@ async function list(d) {
 async function join(d, name) {
   const r = S.days[d]; if (!r || r.late) return null;
   if (!S.lb) { S.lb = { key: uuid(), name: '', on: 0 }; save(); } // saved before it's sent, so an entry can always be changed or deleted from here
-  const v = await call('/join', { d, key: S.lb.key, name: name || S.lb.name || '', a: r.res.map(x => (x.t ? [x.n, x.ai ? 1 : 0, x.g] : null)) }, 15000);
+  const v = await call('/join', { d, key: S.lb.key, name: name || S.lb.name || '', a: r.res.map(x => (x.t ? [krab(x.n), x.ai ? 1 : 0, x.g] : null)) }, 15000);
   if (v && v.name && S.lb && S.days[d]) { S.lb.name = v.name; S.lb.on = 1; S.days[d].lb = 2; save(); } return v;
 }
 const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (+c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (+c / 4)))).toString(16)));
@@ -469,7 +470,7 @@ async function compare(d, id) {
   const mine = S.days[d]; if (!mine) return dialog('Climb it first', '<p>You can compare answers once you’ve finished this route yourself.</p>');
   const v = await call('/compare', { d, id: +id, key: (S.lb && S.lb.key) || '' });
   if (!v || !v.a) return dialog('Can’t compare yet', `<p>${v && v.e === 'join' ? 'Put your own score on the board first, then you can see everyone’s holds.' : 'The leaderboard isn’t answering. Try again in a minute.'}</p>`);
-  dialog(`You and ${esc(v.name)}`, `<table class="vs"><thead><tr><th scope="col">Move</th><th scope="col">You</th><th scope="col">${esc(v.name)}</th></tr></thead><tbody>${mine.res.map((x, i) => `<tr><th scope="row">${i + 1}</th><td>${holdIcon(x.t, 28)} ${x.t ? esc(x.n) : 'No hold'}</td><td>${holdIcon(v.a[i] ? v.a[i][1] : 0, 28)} ${v.a[i] ? esc(v.a[i][0]) : 'No hold'}</td></tr>`).join('')}</tbody><tfoot><tr><th scope="row">Total</th><td>${mine.score}</td><td>${v.score}</td></tr></tfoot></table>${btn('Report this name', 'badname:' + id, 'link')}`);
+  dialog(`You and ${esc(v.name)}`, `<table class="vs"><thead><tr><th scope="col">Move</th><th scope="col">You</th><th scope="col">${esc(v.name)}</th></tr></thead><tbody>${mine.res.map((x, i) => `<tr><th scope="row">${i + 1}</th><td>${holdIcon(x.t, 28)} ${x.t ? esc(krab(x.n)) : 'No hold'}</td><td>${holdIcon(v.a[i] ? v.a[i][1] : 0, 28)} ${v.a[i] ? esc(krab(v.a[i][0])) : 'No hold'}</td></tr>`).join('')}</tbody><tfoot><tr><th scope="row">Total</th><td>${mine.score}</td><td>${v.score}</td></tr></tfoot></table>${btn('Report this name', 'badname:' + id, 'link')}`);
 }
 
 // ---- dialogs ----
