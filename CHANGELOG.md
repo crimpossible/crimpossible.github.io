@@ -2,7 +2,7 @@
 
 ## 1.7.0 (not live yet)
 
-- 106 new prompts, 263 in all, written so that someone who has never climbed can answer: "Name something climbers forget to pack", "Name something a climber's mum might say". The answer list goes from 16,455 answers to 44,443.
+- 106 new prompts, 263 in all, written so that someone who has never climbed can answer: "Name something climbers forget to pack", "Name something a climber's mum might say". The answer list goes from 16,455 answers to 44,444.
 - From 6 January no prompt comes back within 28 days (it could be 9), and a Daily has one prompt at most that needs a climber's knowledge, like naming routes or climbers. Every Daily up to 5 January is exactly as it was.
 - Three prompts whose answers were shown on Reddit wait until 14 January or later.
 - The answer list is packed smaller and gets ready in less time on a slow phone.
