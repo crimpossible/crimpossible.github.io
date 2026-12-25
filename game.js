@@ -1,6 +1,6 @@
 // Crimpossible: screens, rounds and saved progress. The rules live in engine.js, the pictures in art.js.
 'use strict';
-const VERSION = '1.8.0', KEY = 'crimpossible.v1', B = typeof PROMPTS === 'undefined' ? BANK : PROMPTS, N = 7;
+const VERSION = '1.8.1', KEY = 'crimpossible.v1', B = typeof PROMPTS === 'undefined' ? BANK : PROMPTS, N = 7;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], app = $('#app');
 // The bank keeps plain quote marks, because changing a prompt's wording wipes its saved AI verdicts, so they turn curly here, as they're drawn.
 const curl = s => String(s == null ? '' : s).replace(/(^|[\s(])"/g, '$1“').replace(/"/g, '”').replace(/(^|[\s(])'(?=[a-z]{3})/gi, '$1‘').replace(/'/g, '’');

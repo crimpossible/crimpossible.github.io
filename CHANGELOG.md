@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.8.1 (not released yet)
+
+Answers from the first two days of players, checked one by one.
+
+- New on the lists: Spots of Time, Silly Goat, Boot Bananas, Creatine, Massage gun, Granola, Eyes, Bad holds, Coordination moves and Elvis leg.
+- More wordings count at once: Tenzing, "guns", "tri", "coordo", "no tex", "sewing machine leg", "5,5" and others. Nature Valley maple syrup is an Energy bar now, not Honey, and a belay loop is part of a Harness.
+- "Worse holds" and "manky holds" are Bad holds now, not Smaller holds. Both are Jugs.
+- Turned down at once: "sky cliff", "ronos" and "onos" as climbs, "clock" as something that clips, and "climbon" as an app.
+- No Worker change, and every Daily is exactly as it was.
+
 ## 1.8.0 (25 December 2026)
 
 A new look, called Setter's tape. In a real gym the setters mark climbs with strips of coloured tape and write on them, so now the game does too.

@@ -1134,6 +1134,11 @@ Certified = certified
 Damaged = damaged
 ! crimpy, tasty, spicy, granite, angry, edible, sloper, musical, wooden, slabby, juicy, barefoot, sandy beach, a dyno, concrete, crunchy, overhanging, delicious, polished granite, chalky fingers, cheese, sleepy, lead balloon, crimp, crusty bread, muscular, sour, electric, gluten free, bouldery, hungry, slopey, hilarious, bookish, frozen pizza, talkative, cheesy, sweet
 @321 Name something that clips.
+Carabiner = karabeener
+Harness = belay loop
+Belay device = belay aid, belay device
+Action camera = action camera, gopro
+! clock, clocks
 Carabiner = carabiner, karabiner, caribiner, krab, dmm alpha, carabiners, a carabiner, karabina, krabs
 Quickdraw = quickdraw, quickdraws, draws, quick draw, extender
 Clip = clip

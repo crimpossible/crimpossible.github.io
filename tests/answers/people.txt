@@ -351,6 +351,10 @@ Lisa Rands = lisa rands
 Allison Vest = allison vest
 ! alex honnold, adam ondra, taylor swift, serena williams, simone biles, beyonce, chris sharma, tommy caldwell, lara croft, wonder woman, emma watson, princess diana, madonna, rapunzel, catwoman, amelia earhart, jessica ennis, magnus midtbo, toby roberts, dua lipa
 @705 Name a world-famous climb (a route, a boulder problem, a big wall or a mountain).
+Spots of Time = spots of time, Spots of Time
+Off the Wagon = off thw wagon sit, off the wagon sit, off the wagon low
+The Nose = nose, the nose
+! sky cliff, ronos, onos, sonos, bonos
 Everest = mt everest, mount everest, everest, everest north face, mount everst, everest base camp, everest mountain
 Mount Fuji = mount fuji, fuji, mt fuji, fuji mountain, mount fiji, mt fuji japan
 Kilimanjaro = kilimanjaro, mount kilimanjaro, killimanjaro, kili, kilamanjaro, mt killimanjaro
@@ -888,6 +892,7 @@ Special shoes = special shoes, light shoes
 Dynos all the way = leaping, big moves
 ! it uses a boat, wearing a tuxedo, underwater, its in the dark, horses, swimming, blindfolded, its on ice, played with a ball, takes three days, its on sunday mornings, no gravity, its done in water, its in space, uses horses, done on ice skates, blindfold, its a team of 11, uses a ball, upside down only, its silent disco, three days long, in the dark, with a bike, its a type of dance, uses a boat, its in water, you wear a cape, on a horse, uses skis, takes all day, uses a trampoline, played in teams of eleven, with a ball, in a car, it has penguins, you go down, wearing roller skates, in the sea, dogs, snow boots, a ball, wearing a dress, singing, bicycles, played on a board, eating cake, horse riding, playing cards, a net, sleeping, you use skis, in water, on horseback, teams of eleven, flying, with a paddle, on a boat, on ice, needs a car, dancing, wearing a wig, three days
 @714 Name a way a professional climber makes money.
+Tax refund = tax return, tax refund
 Sponsorship = sponsors, sponsorship, brand deals, sponsorship deals, sponsered, sponsor deals, brand sponsorship, endorsements, from brands, shoe deals, sponsor, get sponsored, sponsorship money, sponsored by brands, north face sponsorship, red bull, adidas deal, brand ambassador, endorsing products, sponsored posts, sponsorship from brands, shoe sponsors, promoting products
 Competitions = competitions, prize money, winning competitions, winning medals, competition, comps, winning comps, competition winnings, prizes, winning, gold medals, competition prize money, win competitions, winning tournaments, prize winnings, comp wins, winning world cups
 YouTube = youtube, youtube videos, youtube channel, making videos, vlogs, vlogging, youtube ads, youtuber, youtube money, streaming on twitch

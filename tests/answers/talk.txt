@@ -578,6 +578,7 @@ Dropping like a stone = drop like a stone
 Leader fall = lead fall
 ! send, top out, win, flash, succeed, sleep, cheese, summit, jug, chalk, stay on, victory, breakfast, climbing up, harness, sleeping, success, topping, climbing, jumper, hello, sandwich, holding on
 @808 Name a word climbers use for an easy climb.
+Jug haul = jung, jug
 Easy = easy, too easy, super easy, dead easy, really easy, very easy, easy peasy lemon squeezy, easy one, easy as anything, ez, eazy
 Simple = simple, simples, simple climb
 Jug haul = jug haul, jughaul, juggy, jugs, jug ladder, jug, jugs all the way, ladder of jugs, big jugs

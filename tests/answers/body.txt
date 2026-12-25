@@ -201,6 +201,7 @@ Wear washing up gloves = wear gloves when washing up
 Avoid swimming = avoid swimming
 ! climb with wet hands, burn it, eat chalk, drink vodka, dye your hair, buy a rope, swim in the sea, sunbathe for hours, punch a wall, gravel rub, get a haircut, wear a hat, eat crisps, rub with a brick, juggle knives, swim in chlorine all day, buy a dog, paint them blue, hot wax fight, bath in bleach, fight a cat, burn them, go to church, smoke, eat chocolate cake, buy a car, dye hair, learn french, fight someone, sit in the sun, watch tv, rub gravel on them, fall over, tickle them, sunbathe, set fire to them, use sandpaper on teeth, run a marathon, adopt a kitten, wet hands before climbing, stick them in custard, bite them off, buy a helmet, watch a film, kick a ball, grow a beard, get a tan, paint your nails, juggle, burn your fingers
 @504 Name something you'd eat or drink to climb better.
+Energy drink = tenzing, tenzig, a can of tenzing
 Water = water, lots of water, bottle of water, h2o, glass of water, water with electrolytes, cold water, sparkling water
 Protein = protein, protein powder, whey, protein milkshake, protein yoghurt, whey protein, beef jerky, jerky, high protein food
 Energy drink = energy drink, red bull, monster, energy drinks, monster energy, relentless
@@ -532,6 +533,10 @@ Laziness = being lazy
 Not climbing outside = not climbing outside
 ! eating bananas, great technique, resting well, sleeping eight hours, warming up properly, buying a dog, being kind, paying on time, good footwork, wearing a hat, tying shoelaces, parking badly, having a great plan, sleeping well, warm showers, buying milk, perfect technique, eating a balanced breakfast, drinking tea, smiling, being tall, resting enough, wearing socks to bed, good posture, brushing teeth, eating well, kindness, walking the dog, good technique, perfect form, singing, being on time, owning a car, doing it right, good rest, a nice lunch, waving, reading books, happy music, being polite, having good shoes, balanced meals, sleeping ten hours, wearing trousers, being nice, a cup of tea, knowing the way, a good plan
 @509 Name a muscle or muscle group climbing works.
+Biceps = guns, bis
+Triceps = tri, tris
+Erector spinae = spinal contractors
+Spine = spine
 Biceps = biceps, bicep, biceps brachii, bicep and tricep, biscep, bycep, bisceps
 Triceps = triceps, tricep, tricpes, tryceps
 Forearms = forearms, forearm, forearm muscles, forearem, fore arms

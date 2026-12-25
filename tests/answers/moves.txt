@@ -101,6 +101,9 @@ Inside flag = inside flag
 Outside flag = outside flag
 Dead hang = dead hangs
 @202 Name a type of dyno or jump move.
+Kick = karate kick
+Ninja kick = ninja kick
+! shadow step
 Dyno = dyno, dynamic, jump, big jump, sal dyno, hop, dynoo, dino, dyno's, jump and grab, dynamic reach, dynamic jump, 360 degree dyno, huge jump, small jump, jump up, momentum jump, jumping dyno, runny jump, jumps, skip, spinny dyno, short dyno, huge dyno, crazy dyno, jump to the top, split jump, pop, dynos, a dynamic move, jump for top
 Double dyno = double dyno, two handed dyno, double, two hand jump, double handed dyno, two-handed, two hands, both hands, two handed jump, two-hand dyno
 Deadpoint = deadpoint, deadpoints, dead point, deadpoint dyno
@@ -498,6 +501,8 @@ Pinky = pinky
 ! heel hook, foot jam, harness, rope, knee bar, chalk, belay, toe hook, dyno, flag, helmet, abseil, smear feet, granite, quickdraw, foot flag, knee drop, belay device, jumping, chalk ball, shoe, slab, clapping, salute, wrestling, heel, helmet strap, dance
 Wide pinch = wide pinch
 @208 Name something you need to climb a slab well.
+Stiff shoes = firm shoes, stiff shoes
+Good shoes = nice shoes
 Balance = balance, good balance, stability, balanced, sense of balance, good sense of balance, good balence
 Friction = friction, good friction
 Good shoes = good shoes, sticky shoes, climbing shoes, grippy shoes, good climbing shoes, sticky climbing shoes, sharp shoes, shoes, tight shoes
@@ -1344,12 +1349,26 @@ Tree frog = tree frog
 Coconut crab = coconut crab
 Tree kangaroo = tree kangaroo
 @220 Name something that makes a climb harder.
+Bad holds = bad holds, poor holds, bad hand holds, worse holds, proper manky holds mate, manky holds, holds are bad
+Loose rock = shaky holds, a shaky hold, loose holds
+Overhang = wall anglw, wall angle
+Weather = condiotjn, conditions
+Injury = pulley, pulleys, a2 pulley injury
+Dual texture = no tex, no tex holds
+Lack of friction = no texture
+Needing the toilet = bathroom, poop, needing the bathroom
+Birds = bird poo
+Coordination moves = coordo, coordination moves
+Bad technique = bad footwork
+Elvis leg = sewing machine leg wobbles, elvis leg, disco leg, shaky legs
+Being tall = tall
+! flumptious, someone sewing
 Rain = rain, wet, wet rock, wet holds, water, storm, dampness, damp rock, drizzle, thunderstorm
 Wind = wind, windy, strong winds, windy day, gale
 Heat = heat, hot weather, sun, humidity, boiling hot, too hot, hot day, humid, sunshine
 Cold = cold, cold hands, a cold, cold fingers, numb hands
 Snow = snow, ice, blizzard, frost, icy
-Smaller holds = small holds, tiny holds, crimps, bad holds, shaky holds, smaller holds, small crimps, tiny crimps, smaller hand holds, bad hand holds, poor holds, sharp holds
+Smaller holds = small holds, tiny holds, crimps, smaller holds, small crimps, tiny crimps, smaller hand holds, sharp holds
 Slippery holds = slippery holds, slippery rock, slippy holds, slippery, greasy
 Slopers = slopers, slopey holds
 Overhang = overhang, steep, angle, overhangs, steepness, steeper, steeper wall, steeper angle, overhanging, an overhang, vertical wall

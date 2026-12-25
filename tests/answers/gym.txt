@@ -635,6 +635,13 @@ Old school = trad
 Dual texture = slippery, polished
 ! sandwich, glacier, waterfall, sleeping, snow covered peak, underwater, bus route, maths problem, milk run, paper round, plumbing problem, marathon, ice, tarmac road, canoe slalom, trade route, relationship problem, glacier crossing, snow gully, marathon route, paper route, river crossing, cheese sandwich, silk road, underwater one, milk round, train line, algebra problem, drinking problem, ski run, motorway, ice waterfall, car trouble, plumbing, mountain pass, relationship, postal route, a29, train track, silk route, maths, bus, airline, hangover, snowy, river, escape route, sheep track
 @411 Name a snack or drink climbers bring.
+Granola = granola, homemade granola
+Energy bar = nature valley maple syrup, tribe bar, granola bars
+Honey = honey, maple syrup
+Energy drink = tenzing, tenzig
+Fruit = lemon, lemons
+Fizzy drink = lemonade
+Squash = lemon squash
 Water = water, bottle of water, bottled water, sparkling water, fizzy water
 Coffee = coffee, flask of coffee, iced coffee, iced latte, coffee in a flask, black coffee, espresso
 Tea = tea, green tea, herbal tea
@@ -655,7 +662,7 @@ Fruit = fruit, fruit salad
 Dried fruit = dried fruit, raisins, dried mango, dried apricots
 Dates = dates
 Nuts = nuts, trail mix, peanuts, almonds, cashews, mixed nuts, cashew nuts, gorp, seeds
-Energy bar = cereal bar, granola bar, granola, energy bar, nature valley, snack bar, mars bar, nutrigrain, nature valley bar, kind bar, trek bar, nakd bar, granola bars, muesli bar, snickers bar, fruit bar, oat bar
+Energy bar = cereal bar, granola bar, energy bar, nature valley, snack bar, mars bar, nutrigrain, nature valley bar, kind bar, trek bar, nakd bar, granola bars, muesli bar, snickers bar, fruit bar, oat bar
 Protein bar = protein bar, protein yoghurt
 Clif Bar = clif bar
 Flapjack = flapjack, flapjacks
@@ -773,6 +780,13 @@ Loners = loners
 Competitive = competitive
 ! love football, scared of dogs, hate rocks, sell insurance to penguins, bald eagles, live underwater, afraid of coffee, collect stamps on boats, royal family, own yachts, allergic to rope, made of cheese, play tuba, are all called steve, hate nature, love golf, hate chalk, scared of rocks, can't tie shoelaces, always wear suits, skinny, tuba players, stamp collectors, allergic to air, all called kevin, penguins, professional bowlers, hate being high, fat, bankers in bowler hats, love lawn bowls, allergic to chalk, pirates, all royalty, ballet dancers from mars, underweight, on a diet, deep sea divers, opera fans, very thin, wear armour
 @413 Name something you'd see in a climber's home.
+Massage gun = massage gun, theragun
+Foam roller = foam roller, massage ball
+Creatine = creatine, ceatine
+Boot Bananas = boot bananas, boot banana
+Food = bananas
+Gear = boots
+! machine gun
 Hangboard = hangboard, fingerboard, beastmaker, finger board, hang board
 Pull-up bar = pull up bar, a doorway pull up bar, a pull up bar in the doorway
 Climbing wall = home wall, climbing wall, climbing wall in the garage, woody, holds on the wall
@@ -1212,6 +1226,8 @@ Police = police
 Rescue = mountain rescue
 ! sunshine, a picnic, a perfect breeze, sending your project, ice cream van, free lunch, good friends, a lovely view, dry rock, new shoes, a rainbow, easy parking, tailwind, a flask of tea, great company, perfect conditions, good company, good friction, a lovely picnic, a nice breeze, blue skies, auto belay broken, vending machine empty, winning, your best mate turning up, beautiful view, good weather, new rope, a send, blue sky, cake, great friends, free parking, perfect grit, lovely view, a flash, vending machine, moonboard
 @419 Name an app, site or gadget climbers use.
+! climbon, climb on
+Climb Up = climb up
 27 Crags = 27 crags, 27crags
 TheCrag = the crag, thecrag
 Mountain Project = mountain project, mountainproject

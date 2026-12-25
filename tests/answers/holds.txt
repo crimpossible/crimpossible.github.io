@@ -49,6 +49,8 @@ Mini jug = mini jug
 Half crimp = half crimp
 Finger crack = finger crack
 @102 Name something you'd see on an indoor climbing wall.
+Holds = chossy looking jugs, big blue jugs
+Top jug = top jug, finish jug
 Holds = holds, hand holds, coloured holds, jugs, crimps, slopers, handholds, big holds, tiny holds, plastic holds, hand grips, colourful rocks, plastic rocks, coloured grips, blue holds, green holds, red holds, yellow holds, big jugs, crimpy holds, pinches, bumps, handles, colour coded holds, coloured plastic, orange holds, weird shapes, pockets, plastic jugs, different coloured holds, grips, big colourful blobs, coloured hand holds, plastic grips, geometric shapes, climbing holds, loads of holds, big plastic holds, wooden shapes
 Footholds = footholds, foot holds, small footholds, foot grips, foot chips
 Ropes = ropes, rope, top rope, top ropes, a rope, rope hanging
@@ -611,6 +613,13 @@ Metolius Simulator = metolius simulator
 Metolius Project Board = metolius project board
 Trango Rock Prodigy = trango rock prodigy
 @111 Name something a route setter uses.
+Stepladder = a wee stepladder thing, stepladder
+Ladder = stool, ladder
+Climbing shoes = slippers
+Eyes = eyes, eyesight
+Carabiner = karabeener, carabiner
+Pins = pin, pins
+! eye bolt remover, lasso, binoculars, contact lenses
 Drill = drill, impact driver, power tools, screw gun, driver, power drill, cordless drill, electric drill
 Ladder = ladder, stool, chair
 Holds = holds, jugs, crimps, footholds, foot chips, jibs
@@ -840,6 +849,8 @@ Lip = lip
 Stop = stop
 ! start, start hold, bottom, belayer, crux, middle, warm up, chalk, begin, first hold, foothold, rope, crash mat, sit start, foot of the wall, beginning, mat, footholds, beta, harness
 @115 Name something that makes rock good for climbing.
+Uniqueness = unique
+Shape = unique shape
 Friction = friction, grip, grippy, stickiness, non slip, not slippery, sticky, good friction
 Texture = texture, rough, coarse, roughness, texturised, bumps, uneven, abrasive, bumpy, uneven surface
 Dry = dry, dryness
@@ -954,6 +965,7 @@ Piton = piton
 Bolt hole = bolt hole
 Blood stain = blood stain
 @117 Name a climbing hold or volume company.
+Silly Goat = silly goat, silly goat holds, Silly Goat Climbing
 So iLL = so ill, soill
 Moon = moon, moon climbing
 Kilter = kilter, kilter grips
