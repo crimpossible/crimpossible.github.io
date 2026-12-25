@@ -258,7 +258,7 @@ function showGym() {
 let panelT = 0; function reach(t, on) {
   let at = 0; const sim = gym.sim, hit = () => { if (at < 1) { at = 1; on.hit(); } }, show = () => { if (at < 2) { hit(); at = 2; on.show(); } }, to = (n, more = 2) => { for (let i = 0; i < 300 && at < n && sim.busy; i++) sim.step(1 / 30); while (more-- && at <= n) sim.step(1 / 30); gym.still(.1); };
   sim.answer(t, hit, show); wear(); place(false); if (!stills()) { setTimeout(show, 5000); return wake(); }
-  to(1, 9); panelT = setTimeout(() => { if (!gym) return show(); to(2); show(); }, 450);
+  to(1, t === 5 ? 12 : 9); panelT = setTimeout(() => { if (!gym) return show(); to(2); show(); }, 450);
 }
 function wake() { if (!raf && moving()) { was = performance.now(); raf = requestAnimationFrame(frame); } }
 function frame(now) {

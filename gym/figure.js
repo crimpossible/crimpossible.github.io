@@ -2,7 +2,7 @@
 // Figures face -z (the wall), feet at y = 0, about 2.8 tall. Every shape is a loft: rings of points along a line.
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { add, sub, mix, norm, clamp, lerp, ease, orth, dot, cross as X, reach, ankle, shoulder, hipJoint, flatFoot, bones, GRIP, HAND, ARM as ARMS, LEG as LEGS } from './grip.mjs';
+import { add, sub, dist, mix, norm, clamp, lerp, ease, orth, dot, cross as X, reach, ankle, shoulder, hipJoint, flatFoot, bones, GRIP, HAND, ARM as ARMS, LEG as LEGS } from './grip.mjs';
 export const anyLook = (r = Math.random) => Object.fromEntries(Object.keys(LOOK).map(k => [k, Math.floor(r() * LOOK[k].length)]));
 const BUILD = [{ s: 1, c: 1, w: 1, h: 1, l: 1 }, { s: 1.13, c: 1.1, w: 1.09, h: 1, l: 1.13 }, { s: .93, c: .94, w: .92, h: 1.07, l: .94 }, { s: 1.07, c: 1.2, w: 1.32, h: 1.18, l: 1.17 }];
 const INK = '#1c1340', PI2 = Math.PI * 2;
@@ -177,7 +177,8 @@ export function makeFigure(kit, look, lo = false) {
     fig.hairRoot = v(V, h1 === 4 ? [0, .03, -.19] : [0, .088, -.215]).applyMatrix4(head.matrix).toArray();
     if (tail) { const long = h1 === 4, R = fig.hairRoot, back = v(V, [0, .25, -1]).applyQuaternion(head.quaternion).toArray();
       // with no swinging points (the locker, the crowd) a ponytail hangs forward over one shoulder, so it shows from the front
-      let h = J.hair ? J.hair.map((p, i) => add(p, sub(R, J.hair[0]), 1 - i * .2)) : long ? [0, 1, 2, 3, 4].map(i => add(R, [0, -i * .115, .02 + (i ? .05 : 0)])) : [[0, 0, 0], [.13, -.02, .02], [.225, -.17, -.12], [.235, -.36, -.3], [.21, -.55, -.45], [.2, -.68, -.52]].map(p => add(R, p));
+      const lag = J.hair && .2 * Math.min(1, .08 / (dist(R, J.hair[0]) || 1)); // the tail trails the head a little, however far it has moved since the last picture
+      let h = J.hair ? J.hair.map((p, i) => add(p, sub(R, J.hair[0]), 1 - i * lag)) : long ? [0, 1, 2, 3, 4].map(i => add(R, [0, -i * .115, .02 + (i ? .05 : 0)])) : [[0, 0, 0], [.13, -.02, .02], [.225, -.17, -.12], [.235, -.36, -.3], [.21, -.55, -.45], [.2, -.68, -.52]].map(p => add(R, p));
       if (J.hair && !long) { const bk = fr(sa(.8)).map(x => -x); h = h.map((p, i) => { if (!i) return p; if (i === 1) return add(R, norm(add(sub(p, R), back, .16)), .12); const d = dot(sub(p, C), bk); return d < .26 ? add(p, bk, .26 - d) : p; }); }
       const at2 = u => { const x = u * (h.length - 1), i = Math.min(h.length - 2, Math.floor(x)); return mix(h[i], h[i + 1], x - i); }; const P = long ? tab([[0, .15], [.2, .215], [.7, .19], [.92, .12], [1, .02]]) : tab([[0, .026], [.14, .05], [.4, .066], [.75, .05], [1, .008]]); for (let i = 0; i <= tail.n; i++) { const u = i / tail.n, t = norm(sub(at2(Math.min(1, u + .06)), at2(Math.max(0, u - .06)))), a = orth(J.ss, t), r = P(u)[0]; tail.ring(i, add(at2(u), [0, 0, long ? .02 : 0]), X(X(t, a), t), X(t, a), r, r * (long ? .36 : .9), r * (long ? .36 : .9), (y, w) => .06 * Math.sin(w * 4 + y * 5)); } tail.done(); }
     // long hair also falls in front of each shoulder, so it's long from the front too
