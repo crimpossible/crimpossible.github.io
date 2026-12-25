@@ -25,7 +25,7 @@ const dailyFor = (B, day) => { const n = dayNo(B.start, day); if (n < 1) return 
 
 // ---- matcher ----
 const NUM = { one: '1', two: '2', three: '3', four: '4', five: '5', six: '6', seven: '7', eight: '8', nine: '9', ten: '10', fifteen: '15', twenty: '20' };
-const SPELL = { colour: 'color', grey: 'gray', centre: 'center', fibre: 'fiber', fibreglass: 'fiberglass', mould: 'mold', tyre: 'tire', karabiner: 'carabiner', carabina: 'carabiner', biner: 'carabiner', krab: 'carabiner', aluminium: 'aluminum', moustache: 'mustache', doughnut: 'donut', metre: 'meter', practise: 'practice', pyjama: 'pajama', trainer: 'trainer', arete: 'arete', arrete: 'arete', fav: 'favourite', favorite: 'favourite', mum: 'mom', mums: 'moms', prussik: 'prusik', prussic: 'prusik', prusick: 'prusik', prussick: 'prusik', grigris: 'grigri', caribeener: 'carabiner', karabina: 'carabiner', ur: 'your', thier: 'their' };
+const SPELL = { colour: 'color', grey: 'gray', centre: 'center', fibre: 'fiber', fibreglass: 'fiberglass', mould: 'mold', tyre: 'tire', karabiner: 'carabiner', carabina: 'carabiner', biner: 'carabiner', krab: 'carabiner', aluminium: 'aluminum', moustache: 'mustache', doughnut: 'donut', metre: 'meter', practise: 'practice', pyjama: 'pajama', trainer: 'trainer', arete: 'arete', arrete: 'arete', fav: 'favourite', favorite: 'favourite', mum: 'mom', mums: 'moms', prussik: 'prusik', prussic: 'prusik', prusick: 'prusik', prussick: 'prusik', yogurt: 'yoghurt', grigris: 'grigri', carabeener: 'carabiner', caribeener: 'carabiner', karabina: 'carabiner', ur: 'your', thier: 'their' };
 const ARTICLE = new Set(['a', 'an', 'the', 'my', 'your', 'his', 'her', 'their', 'our', 'some', 'of']);
 // Words that change nothing about an answer. "no", "not", "without" and "never" are never dropped.
 const FILLER = new Set(('to in on at with for from by and is are was it its that this them they you i we me be being been get getting got have having has use using do doing go going make making put putting ' +
@@ -138,6 +138,20 @@ function judge(B, p, text) {
   }
   return whole === null ? {} : { hit: whole };
 }
+// Whether what was typed is plainly that answer's own name: the same words, whatever the capitals, plurals, word order, spelling or small words, or a small slip in typing the name (or a wording that only says the name again). If it isn't, the game asks "Did you mean ...?" before it counts.
+const SHORT = /\b(krab|biner)s?\b/i; // names words() reads as "carabiner"
+const letters = s => fold(s).replace(/[^a-z0-9]/g, '');
+const sameWords = (a, b) => { if (letters(a) === letters(b)) return true; const [x, y] = [a, b].map(s => words(s.replace(/mantle\b/i, 'mantel').replace(/\b(i['’]?m|am|(i|you|we|they)['’]?ve|(you|we|they)['’]?re)\b/gi, ' '))), k = bag(x); return SHORT.test(a) === SHORT.test(b) && (keyExact(x) === keyExact(y) || keyStem(x) === keyStem(y) || stem(keyExact(x)) === stem(keyExact(y)) || (k !== '' && k === bag(y))); };
+// Words spelled properly: the wordings also hold common misspellings, which are slips.
+function proper(B) { if (!B.N) { B.N = new Set(); const put = x => { for (const w of words(x)) B.N.add(w).add(stem(w)); }; put(B.w || ''); B.prompts.forEach(q => q.a.forEach(a => put(a[0]))); } return B.N; }
+function isName(B, p, i, text) {
+  const N = proper(B);
+  const name = p.a[i][0], gap = (x, y) => { const a = keyExact(words(x)), b = keyExact(words(y)), cap = Math.min(slack(a.length), slack(b.length)), d = edits(a, b, cap); return d > cap ? 99 : d; };
+  const slip = x => { const ws = words(x); return !/\d/.test(x) && !ws.every(w => N.has(w) || N.has(stem(w)) || w.length < 3); }, says = x => sameWords(x, name) || (slip(x) && gap(x, name) < 99);
+  if (sameWords(text, name)) return true; if (!slip(text)) return false;
+  const near = p.a.flatMap((a, k) => a.filter((x, j) => j !== 1 && x[0] !== '~').map(x => [gap(text, x), k === i && says(x)])), best = Math.min(...near.map(x => x[0]));
+  return best < 99 && near.every(x => x[0] > best || x[1]); // the wording they were typing only says the name again, and no other is as close
+}
 const maxFor = (B, ids) => ids.reduce((s, id) => s + TIERS[Math.max(...promptOf(B, id).a.map(a => a[1]))].p, 0);
 const promptOf = (B, id) => (B.byId || (B.byId = new Map(B.prompts.map(p => [p.id, p])))).get(id);
-if (typeof module !== 'undefined') module.exports = { TIERS, GRADES, gradeOf, dayKey, dayNo, addDays, toMidnight, dailyFor, words, stem, keyExact, keyStem, bag, edits, compile, find, byKey, judge, maxFor, promptOf };
+if (typeof module !== 'undefined') module.exports = { TIERS, GRADES, gradeOf, dayKey, dayNo, addDays, toMidnight, dailyFor, words, stem, keyExact, keyStem, bag, edits, compile, find, byKey, judge, isName, proper, maxFor, promptOf };

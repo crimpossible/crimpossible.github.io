@@ -32,6 +32,7 @@ It's a game, not a lesson: no Class mode, no study material. Look: a bright clim
 - Saves are only ever extended (`blank()` in `game.js` fills in new parts). Never reset them.
 - A check that couldn't happen (limit reached, no connection) is never shown as a wrong answer.
 - AI verdicts are kept by prompt and answer, not by list, so changing answers doesn't wipe them. Changing a prompt's wording does.
+- An answer credited under a different name is asked about first ("Did you mean Pocket?"): `isName()` in `engine.js` decides, `suggest()` in `game.js` asks. The question looks the same whatever the answer is worth and the clock keeps running. Time running out counts it without asking. Noah asked for this.
 - Animation stops with reduced motion, in hidden tabs and while a move's clock is running.
 - The climber's head never turns further than a real neck can, about 70 degrees from the chest. Noah asked for this.
 - The climber moves like a real one. Noah asked for this. A move goes: sag, push with the legs, high foot, hips in, reach, catch, settle, then the other foot. Each hold has its own grip. A hand or foot that's on something never slides off it or floats: the body gives way instead. Feet stand on real holds where there's one in reach, and smear on bare wall where there isn't. `tests/gym.test.cjs` measures all of this, so a new hold shape or pose has to pass it.

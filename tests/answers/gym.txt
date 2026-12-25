@@ -175,7 +175,7 @@ Cap = cap
 Headband = headband, sweatband
 Hair tie = hair tie, hair bobble, hair clip, ponytail, plaits, hair band
 Buff = bandana, buff, scarf
-Gloves = gloves, crack gloves, belay gloves, fingerless gloves
+Gloves = gloves, fingerless gloves
 Belay glasses = belay glasses
 Sunglasses = sunglasses
 Knee pads = knee pads, knee pad
@@ -203,6 +203,8 @@ Belt = belt
 Rucksack = backpack
 Sun cream = sun cream
 ! suit and tie, wedding dress, high heels, skis, ball gown, scuba tank, flippers, top hat, armour, tuxedo, wellies, clown shoes, kilt pin, oven gloves, a suit and tie, ski boots, football boots, wellington boots, snowshoes, a wedding dress, diving mask, a crown, roller skates, suit of armour, tie, blazer, tutu and tiara, stilettos, ski goggles and skis, cape made of lead, spacesuit, bow tie, snorkel, roller blades, clogs, deep sea helmet of brass
+Crack gloves = crack gloves
+Belay gloves = belay gloves
 @404 Name an excuse for not getting up a climb.
 Too tired = im tired, too tired, tired, im pumped, pumped, forearms are pumped, my arms hurt, arms are dead, i'm knackered, i'm shattered, i'm exhausted, my arms gave up, my arms are jelly, jelly arms, flash pumped, pumped out of my mind, tired arms, arms are pumped, sore arms
 No skin = my skin hurts, sore skin, no skin left, split tip, no skin, skin hurts
@@ -328,7 +330,7 @@ So close = so close, nearly, one more try, you're nearly there, almost there, on
 One more go = one more go, last go, last one
 Try hard = try hard, next try, try the heel, last try
 Gamba = gamba
-Screaming = grunting, screaming, shouting, power scream, argh, aargh, groaning, screams, shrieks, kids shouting
+Screaming = grunting, screaming, shouting, argh, aargh, groaning, screams, shrieks, kids shouting
 Swearing = swearing, damn
 Music = music, loud music, singing, rock music, indie music, radio
 Techno = techno, drum and bass
@@ -372,7 +374,7 @@ Reach = keep going, reach
 Yes = yes, woo
 Oh no = ooh
 Excuses = moaning
-Crying = babies crying, crying
+Crying = crying
 Whistling = whistling
 Birthday song = birthday songs
 Remix of a pop song = house music
@@ -388,6 +390,8 @@ Instructions = instructions
 Fire alarm = fire alarm
 Whats your project = project
 ! a cow mooing, the ocean, a lawnmower, fireworks, church bells, referee whistle, thunder, a train announcement, gunshots, checkmate, opera, seagulls, goal, fore, howdy partner, sheep, gunfire, waves crashing, ice cream van, tractor engine, lawnmower, opera singer, train horn, waves, birds singing, church organ, waterfall, tractor, a lion, cows, rockfall, foghorn, aeroplane, whistle for kick off at wembley
+Power scream = power scream
+Baby crying = babies crying
 @407 Name a reason people start climbing.
 Fitness = fitness, get fit, to get fit, exercise, keep fit, health, healthy, get fitter, being fit, staying active, good workout, full body workout, to be healthy, brain exercise, keep healthy, keep active
 Get strong = get strong, get stronger, strength, muscles, get muscles, body strength, build strength, big arms, six pack, get ripped, build muscle, core strength, strong
@@ -638,7 +642,7 @@ Energy drink = energy drink, red bull, monster, tenzing, monster energy, redbull
 Sports drink = lucozade, gatorade, powerade, electrolytes, isotonic drink, lucozade sport, electrolyte tablets
 Protein shake = protein shake
 Squash = squash
-Juice = juice, orange juice, apple juice, smoothies, vimto, ribena, smoothie
+Juice = juice, smoothies, vimto, ribena, smoothie
 Fizzy drink = coke, diet coke, coke zero, pepsi max, sprite, rubicon
 Beer = beer, a pint, cider, red wine, wine
 Hot chocolate = hot chocolate
@@ -665,13 +669,13 @@ Crisps = crisps, chips, pringles, doritos
 Popcorn = popcorn
 Crackers = pretzels, crackers, oatcakes, oat cakes
 Sandwich = sandwich, sandwiches, cheese sandwich, ham sandwich, cheese and pickle sandwich, tuna sandwich
-Peanut butter = peanut butter sandwich, peanut butter, pb and j, uncrustable, peanut butter and jam, pbj, pb and j sandwich
+Peanut butter = peanut butter, pb and j, uncrustable, peanut butter and jam, pbj, pb and j sandwich
 Wrap = wrap, burrito, tacos
 Bread = bagel, avocado toast
 Sausage roll = sausage roll, sausage rolls, sausage
 Boiled egg = scotch egg, boiled egg, boiled eggs
 Pork pie = pasty
-Pasta = pasta, pasta salad, leftover pasta
+Pasta = pasta, leftover pasta
 Leftovers = leftovers, leftover pizza, leftover lasagne, packed lunch
 Pizza = pizza, cold pizza
 Cheese = cheese, babybel, cheese strings
@@ -697,6 +701,10 @@ Burger = burger
 Ice cream = ice cream
 Kombucha = kombucha
 ! petrol, chalk, soap, raw potatoes in a sack, cement, paint, dog food, washing up liquid, shampoo, engine oil, gravel, rope, toothpaste, candles, cat litter, climbing chalk, washing powder, cat food, a live chicken farm, candle wax, motor oil, raw potato, rope soup of doom, glue, dog biscuits for lunch money, bleach, bricks, cardboard, a rope
+Orange juice = orange juice
+Apple juice = apple juice
+Peanut butter sandwich = peanut butter sandwich
+Pasta salad = pasta salad
 @412 Name a stereotype of climbers.
 Strong = strong, muscly, muscular, ripped, big shoulders, ripped trousers, strong arms, big arms, popeye arms, big biceps, buff, wiry
 Shirtless = topless, always shirtless, shirtless, no shirt, shirtless guys, always take their shirt off
@@ -808,7 +816,7 @@ Cat = cat
 TV = tv
 Sofa = sofa, bed, bunk bed
 Rocks = rocks, rock collection
-Skis = skis, surfboard
+Skis = skis
 Gear = gear everywhere, a gear cupboard, gear room, walking boots, trad gear, gear, equipment
 Campus board = campus board
 Camper van = van, a van outside, camper van
@@ -841,10 +849,11 @@ Ice bucket = ice pack
 Fan = fan
 Broken door frame = door frame
 ! a throne room, lift shaft, the summit, a river, operating theatre, submarine, jet engine, snowplough, court room, avalanche, a bus, swimming lanes, glacier, a farm, bowling alley, a throne, operating table, snow plough, summit cross, a glacier, a submarine, horse stable, cinema popcorn machine factory, waterfall, jet ski, swimming pool, gravestone, a tank, elephants, bowling lane, ski lift, judge, lion, church organ, swimming baths, a tractor, helipad, roundabout
+Surfboard = surfboard
 @414 Name something in a gym café.
 Coffee = coffee, flat white, latte, cappuccino, espresso, americano, chai latte, flat whites, oat milk latte, iced coffee, black coffee, coffee cups, coffee beans
 Tea = tea, cup of tea, herbal tea, chai
-Cake = cake, carrot cake, banana bread, scones, cakes
+Cake = cake, banana bread, scones, cakes
 Hot chocolate = hot chocolate
 Milk = oat milk, milk
 Coffee machine = coffee machine
@@ -925,6 +934,7 @@ Hummus = hummus
 Beanies = beanies
 Phones = phones
 ! a tractor, a horse, wine cellar with butler, swimming pool, chandelier maker, ice axe rack for sale by the sea, tent, river, boat, michelin inspector, lobster tank, gravestones, snow, a cliff, submarine, tractor, a river, chandelier, butler, ice axe rack, lobster, a tent, gravestone, sheep, casino, petrol pump, caviar, summit cairn, glacier, saddle, a lake, chandeliers, tuxedo, lawnmower, a boat, roulette table, sommelier, a barn, cement
+Carrot cake = carrot cake
 @415 Name something that would improve almost any climbing gym.
 More space = more space, bigger, more room, more climbing walls, bigger space, make it bigger, bigger bouldering area, more floors, bigger gym area, bigger walls, more walls
 More routes = more routes, more climbs, more boulders, new routes, better route setting, better routes, harder routes, more easy routes, more beginner routes, more variety, new routes every week
@@ -1241,7 +1251,7 @@ Camera = camera, gopro, go pro
 Drone = drone
 Tindeq = tindeq, force gauge
 Theraband = theraband
-Hangboard = hangboard, fingerboard, portable hangboard
+Hangboard = hangboard, fingerboard
 Beastmaker app = beastmaker app, beastmaker
 Grip trainer = grip trainer, grip strengthener, finger trainer, hand gripper, stress ball
 Massage gun = massage gun, tens machine, foam roller
@@ -1282,6 +1292,7 @@ Snapchat = snapchat
 Twitter = twitter
 Laptop = laptop, ipad
 ! uber eats lobster, toaster, washing machine, lawnmower, hair straighteners, dishwasher, crossword puzzle, minecraft, iron, microwave, sat nav for boats, candy crush, rightmove, xbox, tractor, hairdryer, fishing rod, printer, electric guitar, farmville, chainsaw, egg timer factory, fridge, tax return website, sewing machine, hoover, autotrader, just eat, farming simulator
+Portable hangboard = portable hangboard
 @420 Name something that makes a great climbing partner.
 Trustworthy = trust, trustworthy, trustworthiness, reliable, reliability, not flaky, loyal, dependable, trusting, someone you can trust, doesn't bail, never cancels, loyalty, responsible
 Good belayer = good belayer, belays well, can belay, good catch, safe belayer, good belaying, a good belayer, knows how to belay, can catch you, good catches, belaying

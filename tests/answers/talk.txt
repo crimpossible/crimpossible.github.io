@@ -58,7 +58,7 @@ Smear = smear, smearing
 Heel hook = heel hook, toe hook, toe hooks
 Bat hang = bat hang
 Kneebar = kneebar
-Spray = spray, beta spray, spraying, spraylord, beta spraying
+Spray = spray, spraying, spraylord
 Bail = bail, bailing, bailed
 Crater = deck, crater
 Ground fall = decked, decking, decking out
@@ -173,6 +173,7 @@ Alpine start = alpine start
 Bivvy = bivvy
 Piton = piton
 ! hello, offside, touchdown, rizz, home run, slam dunk, birdie, knockout, cheese, lol, bogey, strike, goal, wicket, scrum, howdy, checkmate, yolo, lmao, rope, helmet, hat trick, own goal, spaghetti, mountain, double fault, pineapple, hello there, harness, shoes, bruh, monkey bars game, bullseye, pizza, rebound, stick shift, banana
+Beta spray = beta spray, beta spraying
 @802 Name a climbing grade in any grading system.
 V1 = v1
 V0 = v0
@@ -779,7 +780,7 @@ King = king, queen, king of the wall
 Boss = boss, chief
 Monkey = monkey
 Spider-Man = spiderman, spider man, spider-man, spiderwoman
-Goat = mountain goat, goat, the goat
+Goat = goat, the goat
 Machine = machine
 Animal = animal
 Monster = monster
@@ -862,6 +863,7 @@ Record breaker = record breaker
 Whizz = whizz
 Top dog = top dog
 ! gumby, punter, newbie, noob, beginner, sausage, cheese, tortoise, rubbish, loser, helmet, slug, terrible, penguin, novice, bumbly, clumsy, terrible climber, learner, scared, potato, unfit, awful, weak, scaredy cat, worst
+Mountain goat = mountain goat
 @811 Name a word for a new or not very good climber.
 Gumby = gumby, gumbies
 Punter = punter
@@ -874,7 +876,7 @@ Learner = learner, learner driver, learning
 Bumbly = bumbly, bumblie
 Bumbler = bumbler
 Greenhorn = greenhorn
-Fresh = fresh meat, fresher, freshie
+Fresh = fresher, freshie
 First timer = first timer, first time climber
 Starter = starter, new starter
 Trainee = trainee
@@ -938,6 +940,7 @@ Chuffer = chuffer
 Padawan = padawan
 Grasshopper = grasshopper
 ! crusher, beast, legend, wad, expert, pro, champion, cheese, spiderman, goat, master, god, veteran, carabiner, ninja, elite climber, king, machine, world champion
+Fresh meat = fresh meat
 @812 Name a call climbers and belayers use.
 On belay = on belay, belay on, belaying, belay is on, belay ready, belayer ready, belay, am i on belay, on belay?, belay's on
 Off belay = off belay, belay off
@@ -1529,7 +1532,7 @@ Rock music = music, rock music
 Rock bottom = bottom, rock bottom
 Rock solid = solid, rock solid
 Rock band = band, rock band
-Hard rock = hard, hard rock, hard rock cafe
+Hard rock = hard, hard rock
 Soft rock = soft rock, soft
 Punk rock = punk rock, punk
 Bedrock = bed rock, bedrock, bed
@@ -1623,6 +1626,7 @@ Rocking chair = chair, rocking chair
 Rock hammer = hammer
 Rock collection = collection
 ! banana, telephone, umbrella, pillow, toaster, wifi, television, sofa, spoon, keyboard, email, sandwich, trousers, cheese, jumper, fridge, lamp, biscuit tin, sunday, homework, printer, cushion, yoghurt, teabag, broccoli
+Hard Rock Cafe = hard rock cafe
 @820 Name a video game or board game with climbing in it.
 Celeste = celeste
 Uncharted = uncharted, uncharted 4
@@ -1637,7 +1641,7 @@ Getting Over It = getting over it, getting over it with bennett foddy
 Jusant = jusant
 Cairn = cairn
 Peak = peak
-The Climb = the climb, the climb 2, the climb vr
+The Climb = the climb, the climb vr
 New Heights = new heights, new heights realistic climbing
 Only Up = only up
 A Difficult Game About Climbing = a difficult game about climbing
@@ -1713,3 +1717,4 @@ Apex Legends = apex legends
 Call of Duty = call of duty modern warfare 2
 Star Wars Jedi = star wars jedi fallen order
 ! tetris, pac man, fifa, scrabble, monopoly, chess, pong, candy crush, wordle, solitaire, poker, football manager, connect four, draughts, cluedo, pacman, mario kart, angry birds, connect 4, rocket league, battleships, trivial pursuit
+The Climb 2 = the climb 2

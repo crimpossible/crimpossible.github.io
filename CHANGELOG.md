@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.0 (not live yet)
+
+- "Did you mean Pocket?" When what you type matches an answer with a different name, the game asks before it counts. Press Enter again or "Yes, use it" for yes, or say no and try something else. It never asks for the same words, a plural, a UK or US spelling or a small typing slip, and it never hints at the size of the hold. The clock keeps running.
+- 316 more specific answers now stand on their own instead of counting as a common one: Full crimp, Mini jug, Abseil ring, Snow leopard, Scotch egg and so on.
+- On a small phone the game shrinks its top while the keyboard is open, so the answer box and messages stay in view.
+- Fixed: if the 3D picture was redrawn in the middle of a climb, a leftover timer could end a later climb that had its clock off.
+
 ## 1.5.0 (not live yet)
 
 - Finishing a Daily now also counts which listed answer was caught on each move, as a daily total with nothing about who. "Don't count this device" turns it off, and the privacy page says so.

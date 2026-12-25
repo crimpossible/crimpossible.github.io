@@ -684,7 +684,7 @@ Es Pontàs = es pontas
 Birds = birds, bird, birds of prey, sea birds, bird nests
 Seagulls = seagulls, gulls
 Peregrine falcon = peregrine falcon, peregrine, falcon, falcons, peregrines
-Eagles = eagle, golden eagle, eagles
+Eagles = eagle, eagles
 Hawk = hawk, hawks
 Kestrel = kestrel, kestrels
 Buzzard = buzzard, buzzards
@@ -771,6 +771,7 @@ Bears = bears
 Mountain lion = mountain lions
 Animals = animals
 ! sharks, penguins at home, goldfish, hamster, camel, whale, giraffe, polar bear, unicorn, elephant, tiger, dodo, whales, polar bears, hamsters, giraffes, elephants, unicorns, zebra, my nan, kangaroo, dolphins
+Golden eagle = golden eagle
 @610 Name something written in a climbing guidebook.
 Grades = grades, grade, difficulty, route grade, grades of climbs, difficulty of climb, level of difficulty, climbing grade, french grades, difficulty rating, how hard the climbs are
 Route names = route names, route name, names, climb names, names of climbs, name of the route
@@ -859,7 +860,7 @@ Head torch = head torch
 Toothbrush = toothbrush, toiletries, toothpaste
 Underwear = underwear, pants, bra
 Socks = socks
-Jacket = jacket, waterproof, rain jacket, down jacket
+Jacket = jacket, waterproof, rain jacket
 Warm clothes = warm clothes, gloves
 Swimwear = swimming trunks, swimming costume, swimsuit, bikini
 Flip flops = flip flops, sandals
@@ -914,6 +915,7 @@ Toilet roll = toilet paper
 Resistance bands = resistance bands
 Hangboard = portable hangboard
 ! sofa, fridge, piano, television, pet goldfish, lawnmower, christmas tree, wardrobe, fireworks, bathtub, car engine, dining table, goldfish, tv, washing machine, garden shed, car, bath
+Down jacket = down jacket
 @612 Name something people climb that isn't a mountain, crag or climbing wall.
 Trees = trees, tree
 Buildings = buildings, building, skyscrapers, burj khalifa, the shard, skyscraper
@@ -924,11 +926,11 @@ Stairs = stairs, steps, stairway
 Rope = rope, ropes
 Lamp post = lampposts, lamp post, poles, pole
 Fence = fences, fence
-Wall = walls, wall, bouldering wall outside, brick wall, garden wall
+Wall = walls, wall, bouldering wall outside
 Scaffolding = scaffolding
 Crane = cranes, crane
 Bridge = bridges, bridge, underpass, motorway bridge
-Tower = towers, tower, eiffel tower
+Tower = towers, tower
 Pylon = pylons, pylon
 Statue = monuments, statues, statue, monument
 Climbing frame = climbing frame, playground, monkey bars, jungle gym
@@ -997,12 +999,15 @@ Escalator = escalator
 Oil rig = oil rig
 Ferris wheel = big wheel
 ! water, soup, clouds, a book, a phone, cheese, milk, bees, sleep, music, air, pencil, spoon, swimming pool, carpet, sandwich, pencil case
+Brick wall = brick wall
+Garden wall = garden wall
+Eiffel Tower = eiffel tower
 @613 Name a kind of weather or condition climbers love or hate.
 Rain = rain, wet, rainy, raining, heavy rain
 Sun = sun, sunny, sunshine, sunny days
 Wind = wind, windy, light wind, high winds
 Snow = snow, snowy, snowing
-Ice = ice, icy, black ice, ice storms
+Ice = ice, icy, ice storms
 Fog = fog, foggy
 Mist = mist, misty
 Storm = storm, stormy, thunderstorm
@@ -1068,6 +1073,7 @@ Slippery = slippery, slippery rock
 Dust = dust
 Smoke = smog
 ! pizza, tax, monday, football, cheese, boredom, love, traffic jams, politics, volcanic ash cake, homework, tuesday, chocolate, exams, traffic, tax return, christmas shopping
+Black ice = black ice
 @614 Name a reason a crag might be closed or banned.
 Birds nesting = nesting birds, birds nesting, birds, bird ban, wasps nest, bird nesting season, peregrine falcons, falcons nesting, rare birds
 Peregrines = peregrines

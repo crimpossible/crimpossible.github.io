@@ -1,6 +1,6 @@
 // Crimpossible: screens, rounds and saved progress. The rules live in engine.js, the pictures in art.js.
 'use strict';
-const VERSION = '1.5.0', KEY = 'crimpossible.v1', B = typeof PROMPTS === 'undefined' ? BANK : PROMPTS, N = 7;
+const VERSION = '1.6.0', KEY = 'crimpossible.v1', B = typeof PROMPTS === 'undefined' ? BANK : PROMPTS, N = 7;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], app = $('#app');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const plural = (n, w, ws) => `${n.toLocaleString('en-GB')} ${n === 1 ? w : ws || w + 's'}`;
@@ -47,7 +47,7 @@ let coming = null, begin = null;
 const ready = () => !!B.prompts[0].a;
 const getAnswers = () => coming = coming || new Promise((ok, no) => { if (ready() || typeof BANK !== 'undefined') return ok(); const s = document.createElement('script'); s.src = 'bank.js'; s.onload = ok; s.onerror = no; document.head.append(s); }).then(() => {
   if (!ready()) Object.assign(B, BANK, { byId: null, V: null });
-  (window.requestIdleCallback || setTimeout)(() => vocab(B)); if (cur.s === 'result') render(); // the list of real words takes a moment to make, so it's done before the first guess
+  (window.requestIdleCallback || setTimeout)(() => { vocab(B); proper(B); }); if (cur.s === 'result') render(); // the list of real words takes a moment to make, so it's done before the first guess
 });
 const withAnswers = f => {
   if (begin) { begin = f; return; } begin = f; toast('Putting the holds up…');
@@ -86,13 +86,14 @@ const scoreOf = r => r.res.reduce((s, x) => s + x.p, 0);
 
 async function submit(text, final) {
   const r = run(); if (!r || !asking(r) || busy) return;
-  const p = prompt(r); text = String(text).slice(0, 120).trim(); let j = judge(B, p, text);
+  if (sug && (final || String(text).trim() === sug.text)) return final || Date.now() - sug.at >= 400 ? land(sug.a[1], sug.a[0], sug.text) : 0; // Enter again means yes, but a double press doesn't
+  const p = prompt(r), credit = i => (final || isName(B, p, i, text) ? land(p.a[i][1], p.a[i][0], text) : suggest(p.a[i], text)); text = String(text).slice(0, 120).trim(); let j = judge(B, p, text);
   if (final && j.multi) { text = text.split(/[,;\/\n]|\s(?:or|and|&)\s/i)[0].trim(); j = judge(B, p, text); }
-  if ('hit' in j) return land(p.a[j.hit][1], p.a[j.hit][0], text);
+  if ('hit' in j) return credit(j.hit);
   if (j.empty) return final ? land(0, null, '') : tell('Type an answer first.');
   if (j.multi) return final ? land(0, null, text) : tell('One hold at a time. Give a single answer.');
   const k = keyStem(words(text));
-  const had = r.rej.find(x => x[1] === k); if (had) return final ? land(0, null, text, 0, had[2]) : retry(had[2] ? had[2] + ' Try another.' : `You’ve already tried “${text}”.`);
+  const had = r.rej.find(x => x[1] === k), was = had && had[3] ? p.a.findIndex(a => a[0] === had[3]) : -1; if (was >= 0) return credit(was); if (had) return final ? land(0, null, text, 0, had[2]) : retry(had[2] ? had[2] + ' Try another.' : `You’ve already tried “${text}”.`);
   const no = (msg, why) => { r.rej.push(why ? [text, k, why] : [text, k]); save(); if (final) return land(0, null, text); sfx.no(); retry(msg); };
   if (j.out) return no(`“${text}” doesn’t count here. Try another hold.`);
   if (/!/.test(p.f)) return no(`“${text}” isn’t on this list, and the list is complete. Try another.`);
@@ -103,11 +104,21 @@ async function submit(text, final) {
   busy = false; if (S.open[slot] !== r || r.i !== me || !asking(r)) return;
   if (inp) inp.disabled = false;
   if (r.dl) r.dl = Date.now() + (final ? 0 : r.left); delete r.left; save();
-  if (v && v.v === 'match') { const a = p.a.find(a => a[0] === v.n); if (a) return land(a[1], a[0], text); }
+  if (v && v.v === 'match') { const i = p.a.findIndex(a => a[0] === v.n); if (i >= 0) return credit(i); }
   if (v && v.v === 'new') return land(3, text.charAt(0).toUpperCase() + text.slice(1), text, 1);
   if (v && v.v === 'wrong') return no(`“${text}” spins. It doesn’t fit the prompt, so try another.`);
   const why = v && v.v === 'limit' ? `The checker has reached its limit for ${r.m === 'daily' ? 'today' : 'practice today'}, so “${text}” couldn’t be tested.` : `“${text}” isn’t on our list, and we couldn’t reach the checker.`;
   if (final) return land(0, null, text, 0, why); no(why + ' Try another.', why);
+}
+// They said one thing and it matched an answer with another name, so ask before it counts. It looks the same whatever that answer is worth, and the clock keeps running.
+let sug = null;
+function suggest(a, text) {
+  sug = { a, text, at: Date.now() }; const i = $('#guess'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+  tell(`Did you mean ${a[0]}?`, 'dym', ` <span class="sr">Press Enter for yes, or change your answer.</span><span class="yn">${btn('Yes, use it', 'yes', 'small')}${btn('No, try another', 'no', 'small alt')}</span>`);
+}
+function answered(yes) {
+  if (!sug || Date.now() - sug.at < 400) return; const { a, text } = sug, r = run(); sug = null; if (yes) return land(a[1], a[0], text);
+  const k = keyStem(words(text)); r.rej = r.rej.filter(x => x[1] !== k); r.rej.push([text, k, '', a[0]]); save(); retry('OK. Try another answer.'); // kept for "Tell us": it may be a different thing
 }
 const retry = msg => { tell(msg); const i = $('#guess'); if (i) { i.value = ''; draftSet(''); i.focus(); } };
 function land(t, name, typed, ai, why) {
@@ -242,7 +253,7 @@ const btn = (t, act, c = '', extra = '') => `<button type="button" class="${c}" 
 const bar = (t, back = 'home') => `<header class="bar">${btn('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4L7 12l8 8"/></svg>', 'go:' + back, 'ico', 'aria-label="Back"')}<h1 tabindex="-1">${t}</h1></header>`;
 const icon = { gear: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>' };
 function go(s, a = null, stay) {
-  cancelAnimationFrame(anim); clearInterval(timer); clearTimeout(idleT);
+  cancelAnimationFrame(anim); clearInterval(timer); clearTimeout(idleT); sug = null;
   const push = !stay && (cur.s !== s || cur.a !== a); cur = { s, a };
   if (push) try { history.pushState({ s, a }, ''); } catch (e) {}
   render(); if (!stay || s === 'play') { scrollTo(0, 0); const h = $('h1', app); if (s !== 'play' && h) h.focus({ preventScroll: true }); }
@@ -291,7 +302,7 @@ const screens = {
         <form id="f" autocomplete="off"><label class="sr" for="guess">Your answer</label><input id="guess" maxlength="120" enterkeyhint="go" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="q" placeholder="Your answer"><button class="big">Grab</button></form>
         <p id="msg" role="status"></p>${btn(`Skip this ${what.toLowerCase()}`, 'skip', 'small alt skip')}${flat() ? `<div class="wallbit">${R.svg}</div>` : '<div class="gap" id="gap"></div>'}</div>`;
       const g = $('#guess'); g.value = draftGet(); g.focus({ preventScroll: true }); if (r.i === 0 || !r.spoke || r.spoke !== r.i + 1) { r.spoke = r.i + 1; say(p.q); }
-      if (r.secs) { lastSec = -1; tick(); timer = setInterval(tick, 200); }
+      if (sug) suggest(sug.a, sug.text); if (r.secs) { lastSec = -1; clearInterval(timer); tick(); timer = setInterval(tick, 200); }
     } else {
       const nm = x.t ? esc(x.n) : x.u ? 'Not checked' : 'Slipped!', mean = meaning(x.n), same = x.n && keyExact(words(x.g)) === keyExact(words(x.n)), best = p.a.filter(a => a[1] > 3 && a[0] !== x.n && meaning(a[0]))[(r.i + p.id) % 5];
       const said = x.t ? (x.ai ? '<p>That wasn’t on our list, so the AI checker tested it. It holds.</p>' : same ? '' : `<p>You said “${esc(x.g)}”.</p>`) : `<p>${x.u ? esc(x.u) : x.g ? `You ended on “${esc(x.g)}”.` : 'You let go of that one.'}</p>`, about = mean ? `<p class="mean">${mean}</p>` : '', head = `<header class="bar"><h1 tabindex="-1">${what} ${r.i + 1} of ${n}</h1><b class="secs">${scoreOf(r)} pts</b></header>`, name = `<h2>${nm}</h2><p class="tl" style="color:${TIERS[x.t].dark}">${tierLine(x)}</p>${said}`;
@@ -363,7 +374,7 @@ const screens = {
   guide() {
     app.innerHTML = `${bar('How to play')}<div class="card"><h2>Find the hold nobody else grabs</h2><p>Each day brings a new route: seven climbing prompts, 25 seconds each. Any right answer gets you a hold. The one everyone says is a big easy jug. The one hardly anyone thinks of is a one-finger mono, and it’s worth ten times as much.</p>${tierTable()}<p>Wrong answers cost nothing but time, so keep trying until the clock runs out. Miss a move and you score nothing for it.</p></div>
       <div class="card"><h2>Grades</h2><p>Your score, as a share of the most you could have scored, becomes a climbing grade. Routes run from 3 to 9c, like real sport climbs. Bouldering sessions run from VB to V17.</p><p class="hint">Hold sizes are our own estimate of how rare an answer is. They aren’t live player data.</p></div>
-      <div class="card"><h2>Answers that aren’t on our list</h2><p>${plural(Math.floor((B.size || 1e4) / 100) * 100, 'answer')} are built in, and spelling slips are fine. If yours isn’t there, an AI checker tests it while the clock is stopped. A right answer that’s new to us counts as a sloper.${API ? '' : ' The checker isn’t switched on yet.'}</p><p>Only the prompt and what you typed are sent. Don’t type anything personal. <a href="privacy.html">Privacy</a></p></div>
+      <div class="card"><h2>Answers that aren’t on our list</h2><p>${plural(Math.floor((B.size || 1e4) / 100) * 100, 'answer')} are built in, and spelling slips are fine. If yours isn’t there, an AI checker tests it while the clock is stopped. A right answer that’s new to us counts as a sloper.${API ? '' : ' The checker isn’t switched on yet.'}</p><p>If your answer is on our list under another name, we ask “Did you mean…?” before it counts. Press Enter again for yes, or say no and try something else. The clock keeps running.</p><p>Only the prompt and what you typed are sent. Don’t type anything personal. <a href="privacy.html">Privacy</a></p></div>
       <div class="card"><h2>Streaks and rest days</h2><p>Climb the Daily every day to build a streak. Climbers need rest, so one missed day in any seven won’t break it. A new route goes up at midnight, London time.</p></div>
       <div class="card"><h2>Get in touch</h2><p>Found a bug, think we’re missing an answer, or just have something to say? Email ${mail}.</p></div>${btn('Back to the wall', 'go:home', 'big')}`;
   },
@@ -479,7 +490,10 @@ function tick() {
   const g = $('#grip'); if (g) { const f = Math.max(0, Math.min(1, ms / (r.secs * 1000))); g.style.transform = `scaleX(${f})`; g.className = f < .22 ? 'low' : ''; }
   if (ms <= 0) { clearInterval(timer); submit($('#guess') ? $('#guess').value : draftGet(), true); }
 }
-const tell = (t, c = '') => { const m = $('#msg'); if (m) { m.textContent = ''; m.className = c; setTimeout(() => { m.textContent = t; }, 30); } };
+let tellT = 0;
+const tell = (t, c = '', more = '') => { const m = $('#msg'); clearTimeout(tellT); if (m) { m.textContent = ''; m.className = c; tellT = setTimeout(() => { m.textContent = t; m.insertAdjacentHTML('beforeend', more); const v = window.visualViewport, under = m.getBoundingClientRect().bottom + 6 - (v ? v.offsetTop + v.height : innerHeight); if (t && under > 0) scrollBy(0, under); }, 30); } };
+// A small phone's keyboard covers half the screen: squeeze the top so the answer box and the message under it still show.
+if (window.visualViewport) visualViewport.addEventListener('resize', () => { const h = visualViewport.height * visualViewport.scale, on = h < 400 && innerHeight - h > 120; if (on !== document.body.classList.contains('kb')) { document.body.classList.toggle('kb', on); place(); } });
 
 // ---- movement: the climber goes from move a to move b ----
 function animate(svg, R, tiers, s, w, h, a, b) {
@@ -551,7 +565,7 @@ const boulderIds = (topics, n) => { // unseen first, then the longest rested
 };
 let installEvt = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
 const acts = {
-  go: s => go(s), daily: startDaily, resume: () => resume('other'), next, skip: () => { if (!busy) land(0, null, ''); },
+  go: s => go(s), daily: startDaily, resume: () => resume('other'), next, yes: () => answered(true), no: () => answered(false), skip: () => { if (!busy) land(0, null, ''); },
   day: d => { last = { rec: { ...S.days[d] }, got: null }; go('result'); }, rec: at => { last = { rec: all().find(r => r.at === +at), got: null }; go('result'); },
   arch: d => { const D = daily(d); start('archive', { day: d, n: D.n, ids: D.ids }); }, older: n => { go('archive', +n, true); },
   proj: k => { const ids = (+k ? projIds(1).filter(id => S.best[id][1] === 1) : projIds(0)).slice(0, N); if (ids.length) start('project', { ids, secs: 0 }); },
@@ -578,13 +592,14 @@ document.addEventListener('submit', e => {
   if (f.id === 'pf') { const v = new FormData(f), t = v.getAll('t'), n = +v.get('n'), secs = +v.get('s'); S.seen.pr = { t, n, secs }; const ids = boulderIds(t, n); start('boulder', { ids, secs }); }
   if (f.id === 'jf') { const b = $('button', f); b.disabled = true; join(f.dataset.d, $('#nm').value.trim()).then(v => { b.disabled = false; if (v && v.name) { toast(`You’re on the board as ${v.name}.`); render(); } else $('#jm').textContent = v && v.e ? v.e : 'The leaderboard isn’t answering. Try again in a minute.'; }); }
 });
-document.addEventListener('input', e => { if (e.target.id === 'guess') draftSet(e.target.value); });
+document.addEventListener('input', e => { if (e.target.id !== 'guess') return; draftSet(e.target.value); if (sug) { sug = null; tell(''); } });
+document.addEventListener('mousedown', e => { if (e.target.closest('.yn')) e.preventDefault(); }); // the box keeps the cursor, so a phone's keyboard stays up
 document.addEventListener('change', e => {
   const t = e.target; if ('lb' in t.dataset) { S.auto = t.checked ? 1 : 0; save(); }
   if (t.dataset.set) { S.set[t.dataset.set] = t.checked ? 1 : 0; save(); document.body.classList.toggle('rm', calm()); if (t.dataset.set === 'snd') sfx.clack(4); if (t.dataset.set === 'flat') { dropGym(); if (!t.checked) loadGym(); } if (t.dataset.set === 'mute' && $('[data-lb]')) $('[data-lb]').checked = wants(); }
   if (t.id === 'restore' && t.files[0]) t.files[0].text().then(x => { let o; try { o = JSON.parse(x); } catch (_) {} if (!isSave(o)) return dialog('That isn’t a Crimpossible copy', '<p>Choose the file you saved from this page. It’s called crimpossible, then a date.</p>'); dialog('Load this copy?', `<p>It has ${plural(Object.keys(o.days).length, 'route')} in it. It replaces everything saved in this browser.</p>`, () => { for (const k in o.days) if (!/^\d{4}-\d\d-\d\d$/.test(k)) delete o.days[k]; try { store.setItem(KEY, JSON.stringify(o).replace(/[<>]/g, '')); } catch (_) {} S = read(); last = null; go('home'); toast('Progress loaded.'); }, 'Load it', 'Cancel'); t.value = ''; });
 });
-document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role=button]')) { e.preventDefault(); const [k, a] = e.target.dataset.act.split(':'); acts[k](a); } if (e.key === 'Escape' && !$('#dlg').open && !['home', 'play'].includes(cur.s)) go('home'); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.repeat && e.target.id === 'guess') return e.preventDefault(); if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role=button]')) { e.preventDefault(); const [k, a] = e.target.dataset.act.split(':'); acts[k](a); } if (e.key === 'Escape' && !$('#dlg').open && !['home', 'play'].includes(cur.s)) go('home'); });
 // Another tab saved: take its progress, unless a climb is on in this one.
 addEventListener('storage', e => { if (e.key !== KEY || !e.newValue) return; if (cur.s === 'play') { const mine = run(), o = read(), theirs = o.open[slot]; if (!mine || (theirs && theirs.res.length === mine.res.length && theirs.i === mine.i)) return; clearInterval(timer); S = o; go('home', null, true); toast('This climb carried on in another tab.'); } else { S = read(); render(); } });
 setInterval(() => { $$('.cd').forEach(e => { e.textContent = countdown(); }); if (cur.s === 'home' && render.day && render.day !== today()) render(); render.day = today(); }, 15000);
