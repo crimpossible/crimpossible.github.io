@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { gunzipSync } from 'three/examples/jsm/libs/fflate.module.js';
 import { add, sub, len, norm, mix, clamp, orth, dot, cross as X } from '../../gym/grip.mjs';
-import { RAD, on, into, turn, swing, about, frame, skeleton } from './body.mjs';
+import { RAD, on, into, neck, turn, swing, about, frame, skeleton } from './body.mjs';
 import { handOf, fingers, GRIPS } from './hands.mjs';
 // opens what tools/pack.py made: sorted bytes of the steps between numbers, back into one record a point
 export function open(z) {
@@ -38,7 +38,7 @@ export function makeRig(h) {
   function update(P) {
     const { T: K, leg, arm } = P.B, up = K.P; for (const n of ['root', 'pelvis.L', 'pelvis.R']) put(n, I, sk.H0, K.P, K.H); sk.SP.forEach((n, i) => put(n, I, J[n], K.sp[i].R, K.sp[i].p));
     // the head looks where the climber looks, as far as a neck goes, and the neck shares the turn
-    const l = into(K.R, norm(P.look)), yaw = clamp(Math.atan2(l[0], -l[2]), -66 * RAD, 66 * RAD), nod = clamp(Math.asin(clamp(l[1], -1, 1)), -46 * RAD, 56 * RAD), tip = P.tip || 0, hd = v => on(K.R, turn(turn(turn(v, [0, 0, 1], tip), [1, 0, 0], nod), [0, 1, 0], -yaw)), HR = I.map(hd), n1 = half(K.R, HR, .3), n2 = half(K.R, HR, .62), p1 = add(K.p, on(K.R, sub(J.neck01, J.spine01))), p2 = add(p1, on(n1, sub(J.neck02, J.neck01))); put('neck01', I, J.neck01, n1, p1); put('neck02', I, J.neck02, n2, p2); const hp = add(p2, on(n2, sub(J.head, J.neck02))); put('head', I, J.head, HR, hp); head = HR;
+    const [yaw, nod] = P.head || neck(K.R, P.look), tip = P.tip || 0, hd = v => on(K.R, turn(turn(turn(v, [0, 0, 1], tip), [1, 0, 0], nod), [0, 1, 0], -yaw)), HR = I.map(hd), n1 = half(K.R, HR, .3), n2 = half(K.R, HR, .62), p1 = add(K.p, on(K.R, sub(J.neck01, J.spine01))), p2 = add(p1, on(n1, sub(J.neck02, J.neck01))); put('neck01', I, J.neck01, n1, p1); put('neck02', I, J.neck02, n2, p2); const hp = add(p2, on(n2, sub(J.head, J.neck02))); put('head', I, J.head, HR, hp); head = HR;
     if (J.knot) hairRoot = go('head', J.knot); if (has('tail1')) { const h = P.hair, L = .47 / 3, R = [X([0, -1, 0], [0, 0, 1]), [0, -1, 0], [0, 0, 1]], bk = K.R[2], pts = [hairRoot]; for (let i = 1; i < 4; i++) { let q = h ? add(h[Math.min(i, h.length - 1)], sub(hairRoot, h[0])) : add(pts[i - 1], [0, -1, .1], L); if (i === 1) q = add(q, HR[2], .05); const d = dot(sub(q, K.C), bk), lim = .2; if (d < lim) q = add(q, bk, lim - d); pts.push(add(pts[i - 1], norm(sub(q, pts[i - 1])), L)); } for (let i = 0; i < 3; i++) put('tail' + (i + 1), R, [J.knot[0], J.knot[1] - i * L, J.knot[2] + .03], frame(norm(sub(pts[i + 1], pts[i])), HR[2]), pts[i]); }
     if (has('bag')) { const b = K.P, sw = (P.bag || 0) * 1.3; put('bag', I, J.bag, frame(norm(add(b[1], b[0], sw)), b[2]), add(K.H, on(b, sub(J.bag, sk.H0)))); }
     rest.forEach((r, i) => {

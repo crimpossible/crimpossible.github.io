@@ -25,7 +25,7 @@ export const turnOf = (p, sgn, t) => { const a = p[3]; if (t === 1 || t === 4) r
 // ---------- choosing. hands: which hold each hand is on ({k, off}), off when two share
 export const start = () => ({ hand: [null, null], last: '', lastMiss: '', used: {}, show: 0 });
 const WIDE = [0, 1, 0, 1, 1, 0], PULL = [0, 1, 1, 0, 1, 0]; // room for two hands. good enough to jump from
-export function pick(route, k, t, st, tiers, seed, force) {
+export function pick(route, k, t, st, tiers, seed, force, not = '') { // not: moves already tried here that a body can't quite do
   const { spots, low, high } = route, n = spots.length, p = spots[k], place = r => (r ? (tiers[r.k] ? spots[r.k] : high[r.k]) : null), [L, R] = st.hand, share = L && R && L.k === R.k, on = share ? 1 : L && (!R || L.k > R.k) ? 0 : 1, b = place(st.hand[on]), i = !b ? (k & 1) : share ? (p[0] >= b[0] ? 1 : 0) : 1 - on, sg = i ? 1 : -1, held = b ? tiers[st.hand[on].k] || 0 : 0, out = { k, t, i, held };
   if (k < 1 || !b) return { ...out, type: t ? 'static' : 'slap' };
   const F = low[k], D = low[k - 1] || [-.2 * (F[0] > 0 ? 1 : -1), 0], up = F[0] > D[0] ? 1 : 0, dn = 1 - up, dx = p[0] - b[0], dy = p[1] - b[1], gap = Math.hypot(dx, dy), past = !share && dx * -sg > .1, xb = (p[0] + b[0]) * .3, hip = b[1] - 1.75, then = p[1] - 1.72, steep = p[1] > 4.6, rr = rng(seed * 131 + k * 977 + t * 31), C = {}; Object.assign(out, { up });
@@ -45,7 +45,7 @@ export function pick(route, k, t, st, tiers, seed, force) {
     C.lock = C.lock || .04; C.static = C.static || .03; if (heel) C.heel = 4; if (toe) C.toe = toe.edge ? .5 : 1; if (p[3] === 'side' && (t === 1 || t === 2 || t === 4)) C.side = 1.5; if (p[3] === 'gaston' && (t === 1 || t === 2 || t === 4)) C.gaston = 1.4; if (p[3] === 'under' && (t === 1 || t === 4)) C.under = 1.8;
     if (st.show > 1) SHOW.forEach(s => { if (C[s]) C[s] *= .06; }); else if (!st.show && k >= n - 3) SHOW.forEach(s => { if (C[s]) C[s] *= 3; });
   }
-  let best = null, most = 0; for (const c of Object.keys(NAMES)) { if (!C[c]) continue; const w = C[c] * (c === st.last ? 0 : .22 ** (st.used[c] || 0)) * (.55 + rr() * .9); if (w > most) { most = w; best = c; } } out.can = Object.keys(C).filter(c => C[c]); if (force && C[force]) best = force; return { ...out, type: best || (past ? 'cross' : up === i ? 'flag' : 'outside') };
+  let best = null, most = 0; for (const c of Object.keys(NAMES)) { if (!C[c] || not.includes(' ' + c)) continue; const w = C[c] * (c === st.last ? 0 : .22 ** (st.used[c] || 0)) * (.55 + rr() * .9); if (w > most) { most = w; best = c; } } out.can = Object.keys(C).filter(c => C[c]); if (force && C[force]) best = force; return { ...out, type: best || (!t ? 'slap' : past ? 'cross' : up === i ? 'flag' : 'outside') };
 }
 // where the hands are after a move, and what's been used
 export function after(st, m, tiers, n) {
