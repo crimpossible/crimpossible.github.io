@@ -46,7 +46,7 @@ const stem = w => {
   else if (/s$/.test(w) && !/(ss|us|is)$/.test(w)) w = w.slice(0, -1);
   const m = /^(.*[aeiouy].*)(ing|ed)$/.exec(w);
   if (m && m[1].length > 2 && !/eed$/.test(w)) { w = m[1]; if (/([bdfgmnprt])\1$/.test(w)) w = w.slice(0, -1); }
-  return w.length > 3 ? w.replace(/e$/, '') : w;
+  return w.length > 3 ? w.replace(/[^aeiou]ie$/, x => x[0] + 'y').replace(/e$/, '') : w;
 };
 const plain = ws => ws.filter(w => !ARTICLE.has(w));
 const keyExact = ws => (plain(ws).join('') || ws.join(''));
