@@ -43,11 +43,11 @@ const ping = b => { if (!S.set.mute) return call('/ping', b); return Promise.res
 // ---------------- the answers ----------------
 // The page starts with prompts.js, which has no answers. bank.js, by far the biggest file, comes once the first screen is up. No climb starts or carries on without it, so a right answer is never turned away for want of the list.
 // Just after an update a phone can hold some old files and some new, so each works with the other's: bank.js is always the whole bank, and an old page that starts with it still works.
-let coming = null, begin = null;
+let coming = null, begin = null, asks = typeof isName !== 'undefined'; // a saved engine.js from before 1.6.0 can't tell whether to ask "Did you mean", so then the game doesn't
 const ready = () => !!B.prompts[0].a;
 const getAnswers = () => coming = coming || new Promise((ok, no) => { if (ready() || typeof BANK !== 'undefined') return ok(); const s = document.createElement('script'); s.src = 'bank.js'; s.onload = ok; s.onerror = no; document.head.append(s); }).then(() => {
   if (!ready()) Object.assign(B, BANK, { byId: null, V: null });
-  (window.requestIdleCallback || setTimeout)(() => { vocab(B); proper(B); }); if (cur.s === 'result') render(); // the list of real words takes a moment to make, so it's done before the first guess
+  (window.requestIdleCallback || setTimeout)(() => { vocab(B); if (asks) proper(B); }); if (cur.s === 'result') render(); // the list of real words takes a moment to make, so it's done before the first guess
 });
 const withAnswers = f => {
   if (begin) { begin = f; return; } begin = f; toast('Putting the holds up…');
@@ -87,7 +87,7 @@ const scoreOf = r => r.res.reduce((s, x) => s + x.p, 0);
 async function submit(text, final) {
   const r = run(); if (!r || !asking(r) || busy) return;
   if (sug && (final || String(text).trim() === sug.text)) return final || Date.now() - sug.at >= 400 ? land(sug.a[1], sug.a[0], sug.text) : 0; // Enter again means yes, but a double press doesn't
-  const p = prompt(r), credit = i => (final || isName(B, p, i, text) ? land(p.a[i][1], p.a[i][0], text) : suggest(p.a[i], text)); text = String(text).slice(0, 120).trim(); let j = judge(B, p, text);
+  const p = prompt(r), credit = i => (final || !asks || isName(B, p, i, text) ? land(p.a[i][1], p.a[i][0], text) : suggest(p.a[i], text)); text = String(text).slice(0, 120).trim(); let j = judge(B, p, text);
   if (final && j.multi) { text = text.split(/[,;\/\n]|\s(?:or|and|&)\s/i)[0].trim(); j = judge(B, p, text); }
   if ('hit' in j) return credit(j.hit);
   if (j.empty) return final ? land(0, null, '') : tell('Type an answer first.');
