@@ -214,7 +214,7 @@ const stills = () => soft || S.gear > 3 || !!S.set.still, moving = () => !!gym &
 function loadGym() {
   if (gym) return; if (!can3d()) { gym = false; toast('This browser can’t show the 3D gym.'); return; } gym = undefined;
   const no = () => { if (gym === undefined) { gym = false; render(); } }, open = () => (GYM.open ? GYM.open(S.look) : Promise.resolve({})).then(f => { kitbag = f; if (gym === undefined) showGym(); }).catch(no); // the climber and small pictures. The rest comes after
-  if (window.GYM) return open(); const s = document.createElement('script'); s.src = 'gym.js'; s.onload = open; s.onerror = no; document.head.append(s);
+  const load = go => { if (window.GYM) return open(); const s = document.createElement('script'); s.src = 'gym.js'; s.onload = open; s.onerror = () => { s.remove(); if (go > 2) no(); else setTimeout(load, 500 * 2 ** go, go + 1); }; document.head.append(s); }; load(0); // the same goes as get() in scene.js
 }
 function dropGym() { const g = gym, c = cv; gym = false; cv = null; worn = ''; if (c) { c.remove(); try { g ? g.dispose() : c.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext(); } catch (e) {} } }
 // the 3D picture broke or was taken away: draw it again, but don't fight over it. After that it's the flat drawings.

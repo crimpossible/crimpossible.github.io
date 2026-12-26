@@ -12,6 +12,7 @@ The new look: a gym painted like a graphic novel, and a climber who climbs like 
 - Slow devices step down a little at a time, and every visit tries a better picture again. Anyone stuck on still pictures gets a fresh try.
 - The first screen and the first question come up before the art. Bigger pictures arrive between moves.
 - Climbs started before the update carry on where they were.
+- On a patchy signal, a file the gym needs is asked for up to four times before the simple pictures take over.
 - The share picture, icons, climbing holds page and simple pictures match the new look.
 
 ## 1.8.2 (25 December 2026)
