@@ -5,7 +5,7 @@ const GROUPS = [['Feet', 'heel drop backstep flag inside outside high smear'], [
 let gym = null, mode = '', view = 'climb', slow = false, last = 0, wait = 0, todo = [], turn = 0, seed = 5, list = [], one = '', road = 'plain', loads = { n: 0, first: 0, all: 0, t0: performance.now(), bytes: 0 };
 const say = t => { $('#wait').textContent = t; };
 // ---------- how long each frame took, counted by the millisecond so there's nothing to sort
-let times, count, worst, script, pace, paceN; const reset = () => { times = new Uint32Array(1001); count = script = pace = paceN = 0; worst = { ms: 0 }; last = performance.now(); report(); };
+let due, times, count, worst, script, pace, paceN; const reset = () => { times = new Uint32Array(1001); due = count = script = pace = paceN = 0; worst = { ms: 0 }; last = performance.now(); report(); };
 function doing() { const s = gym.sim, h = s.lastHit; return (gym.left() ? 'while the last of the art was coming in, ' : '') + (h && s.t - h.at < .6 ? 'just after the hold landed' : s.busy ? 'in the middle of a move' : 'while hanging on'); }
 function timed(ms, js) { if (!loads.worst && loads.all && !gym.left()) { loads.worst = Math.max(worst.ms, ms); reset(); return; } // the timing starts again once everything is in
   times[Math.min(1000, Math.round(ms))]++; count++; script += js; if (ms > worst.ms) worst = { ms, js, what: doing(), end: last }; pace += ms; if (++paceN === 45) { if (pace / 45 > 21 && !gym.left() && !gym.sim.busy) gym.softer(); pace = paceN = 0; } }
@@ -38,7 +38,7 @@ function frame(t) {
   requestAnimationFrame(frame); if (t <= last) return; const ms = t - last; last = t; if (!gym || document.hidden || ms > 3000) return; // after setting up a route, the first frame can carry a time from before it. Counting from there made the wait look like one frozen frame
   const a = performance.now(), dt = Math.min(.05, ms / 1000) * (slow ? .25 : 1);
   if (!gym.sim.busy) { wait -= dt; if (wait <= 0 && act[mode]) { act[mode](); if (last > t) { gym.tick(dt); last = performance.now(); return; } } } // starting a route again isn't part of a climb, so that one frame isn't counted
-  if (told && !gym.sim.busy) { said(told); told = 0; } gym.tick(dt); timed(ms, performance.now() - a); if (count % 20 === 0 && !gym.sim.busy) report(); // never during a move: new words mean painting
+  if (told && !gym.sim.busy) { said(told); told = 0; } gym.tick(dt); timed(ms, performance.now() - a); if (count >= due && !gym.sim.busy) { due = count + 20; report(); } // never during a move: new words mean painting
 }
 // ---------- buttons
 $('#holds').innerHTML = [1, 2, 3, 4, 5].map(t => `<button type="button" data-t="${t}"><span class="tape e${t % 2 ? 1 : 3} t${t}">${HOLD[t]}</span></button>`).join('');

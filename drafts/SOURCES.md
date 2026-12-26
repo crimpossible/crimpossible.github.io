@@ -11,7 +11,7 @@ Noah chose this look out of three. This is the sample for Noah to check before t
   - `climb.mjs`: the moves in time, the catch, misses, rests, chalk and shaking out.
   - `think.js`: runs `plan.mjs` away from the picture, so working out the next move never holds a frame up. Bundled into `files/think.js`.
   - `places.mjs`: the routes and single moves the review page plays.
-  - `hands.mjs`: how each hand takes each hold. `shapes.js`: the holds. `rig.js`: from joints to the skin.
+  - `hands.mjs`: how each hand takes each hold, looked up in `grips.mjs`, which `tools/fit_grips.mjs` makes by closing the real skin on the real holds (measured with `tests/skin.mjs`). `vec.mjs`: small sums, written to be quick. `shapes.js`: the holds. `rig.js`: from joints to the skin.
   - `scene.js`, `look-b.js`, `hall.js`, `folk.js`: the wall, the style, the gym and the people watching.
 - `files/`: the models (`.bin`) and pictures (`.webp`), made in Blender and Python. `b_fig_n`, `s_fig` and `s_wall` are the light ones a climb can start with.
 - `tools/`: the scripts that made them. They still point at the temporary folder they ran in, so the paths need changing before the full version uses them.
