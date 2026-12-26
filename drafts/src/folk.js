@@ -1,7 +1,7 @@
 // The people behind: eight of them in one mesh, drawn in one go, with the climber's own joints and skin so an arm can go up without its sleeve tearing.
 // Their moves are worked out once, a few thousandths of a second at a time, and kept in a small picture the graphics chip reads. After that they cost script almost nothing.
 import * as T from 'three';
-import { norm, orth, clamp, cross } from '../../gym/grip.mjs';
+import { norm, orth, clamp, cross } from './vec.mjs';
 import { makeRig, SKIN } from './rig.js';
 import { NQ, solve } from './body.mjs';
 const LOOP = 16, CHEER = 7, ROWS = LOOP + 1 + CHEER, SECS = 8, C = Math.cos, S_ = Math.sin;

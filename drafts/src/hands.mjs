@@ -1,5 +1,5 @@
 // How a hand takes each hold, on the model's own finger bones. tools/fit_grips.mjs closed the real skin of each finger on each hold and wrote it down in grips.mjs. Here it's only looked up.
-import { add, sub, len, dot, norm, orth, cross } from '../../gym/grip.mjs';
+import { add, sub, len, dot, norm, orth, cross } from './vec.mjs';
 import { turn } from './body.mjs';
 import { TIP, SPREAD, JOBS, HOLDS, DATA } from './grips.mjs';
 // The hand's own space: the wrist is 0, fingers point up y, the back of the hand faces z, the thumb is on the -x side (a left hand is the mirror of this)
@@ -25,7 +25,9 @@ export function take(h, sg, off = 0) { const T = HOLDS[h.t], flip = v => [v[0] *
 const TB = Int8Array.from(atob(DATA), c => c.charCodeAt(0)), AT = JOBS.reduce((l, [t]) => [...l, l[l.length - 1] + TIP[t].x.length * TIP[t].y.length * TIP[t].z.length], [0]), slot = (l, v) => { let i = 0; while (i < l.length - 2 && v > l[i + 1]) i++; return i + Math.min(1, Math.max(0, (v - l[i]) / (l[i + 1] - l[i]))); }, JOB = (t, off) => JOBS.reduce((b, j, i) => (j[0] === t && (b < 0 || Math.abs(Math.abs(j[1]) - off) < Math.abs(Math.abs(JOBS[b][1]) - off)) ? i : b), -1); // the fit nearest to where on the hold the hand is
 // How the hand closes when it's tipped to R: looked up between the nearest fitted ways, so it costs next to nothing. Gives the finger angles, and where in the hand the held point is
 export function closed(c, R, sg) {
-  const Q = c.R, G = TIP[c.kind], m = (i, j) => dot(Q[i], R[j]), tr = m(0, 0) + m(1, 1) + m(2, 2), a = Math.acos(Math.max(-1, Math.min(1, (tr - 1) / 2))), k = (a > 1e-3 ? a / (2 * Math.sin(Math.min(a, 3.1))) : .5) * 57.2958, x = slot(G.x, (m(2, 1) - m(1, 2)) * k), y = slot(G.y, (m(0, 2) - m(2, 0)) * k * sg), z = slot(G.z, (m(1, 0) - m(0, 1)) * k * sg);
+  const Q = c.R, G = TIP[c.kind], m = (i, j) => dot(Q[i], R[j]), tr = m(0, 0) + m(1, 1) + m(2, 2), a = Math.acos(Math.max(-1, Math.min(1, (tr - 1) / 2))), k = (a > 1e-3 ? a / (2 * Math.sin(Math.min(a, 3.1))) : .5) * 57.2958, tip = [(m(2, 1) - m(1, 2)) * k, (m(0, 2) - m(2, 0)) * k * sg, (m(1, 0) - m(0, 1)) * k * sg], x = slot(G.x, tip[0]), y = slot(G.y, tip[1]), z = slot(G.z, tip[2]);
   const v = new Float64Array(21); for (let q = 0; q < 8; q++) { const i = q & 1, j = q >> 1 & 1, n = q >> 2, X = Math.floor(x) + i, Y = Math.floor(y) + j, Z = Math.floor(z) + n, w = (i ? x % 1 : 1 - x % 1) * (j ? y % 1 : 1 - y % 1) * (n ? z % 1 : 1 - z % 1); if (!w) continue; const at = (AT[c.job] + (X * G.y.length + Y) * G.z.length + Z) * 21; for (let e = 0; e < 21; e++) v[e] += TB[at + e] * w; }
-  const P = HOLDS[c.kind].part; return { g: Array.from(v.subarray(0, 18), e => e * .015), part: [(P[0] + v[18] * .0012) * sg, P[1] + v[19] * .0012, P[2] + v[20] * .0012] };
+  const P = HOLDS[c.kind].part, g = Array.from(v.subarray(0, 18), e => e * .015), part = [(P[0] + v[18] * .0012) * sg, P[1] + v[19] * .0012, P[2] + v[20] * .0012];
+  // tipped far past anything that was fitted, as when she has climbed past a hold and is about to let go of it: the fingers come open and only the palm stays by it, instead of closing through it
+  const past = len([G.x, G.y, G.z].map((l, i) => Math.max(0, l[0] - tip[i], tip[i] - l[l.length - 1]))), u = Math.min(1, Math.max(0, (past - 25) / 45)); return u ? { g: opened(c, g, u * SPREAD), part: part.map((v, i) => v - dot(R[i], c.from) * .05 * u) } : { g, part };
 }

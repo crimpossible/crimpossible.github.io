@@ -1,5 +1,5 @@
 // The positions a move passes through. choose.mjs says which way to climb it, this works out the real body for each part of it, and body.mjs keeps every one of them possible for a person. No drawing and no clock, so it can run beside the page instead of in it (worker.mjs).
-import { sub, dist, lerp, clamp, norm, orth, cross } from '../../gym/grip.mjs';
+import { sub, dist, lerp, clamp, norm, orth, cross } from './vec.mjs';
 import { NQ, RAD, solve, skeleton, sm } from './body.mjs';
 import { take, GRIPS } from './hands.mjs';
 import { turnOf, start, ROOM, TOP, WIDE, FIRM } from './route.mjs';
@@ -24,7 +24,7 @@ export function makePlanner(J, wallZ) {
   const sk = skeleton(J), at = { route: null, tiers: [], st: null, P: null, seed: 1, force: null }, tilt = y => Math.atan((wallZ(0, y + .05) - wallZ(0, y - .05)) * 10), ground = tiers => groundOf(wallZ, at.route.spots, tiers);
   // ---------- things to hold and stand on
   // r: which hold ({k, off}: off when two hands share it), or mid: the setter's small edge
-  const grab = (r, i, tiers) => { if (!r) return null; const { k, off } = r, t = r.mid ? 0 : tiers[k] || 0, p = r.mid || (t ? at.route.spots[k] : at.route.spare[k]), a = t ? turnOf(p, p[0] < 0 ? -1 : 1, t) : p[2], under = Math.abs(a) > 120, h = { p: [p[0], p[1], wallZ(p[0], p[1])], a: a * RAD, b: tilt(p[1]), t: t ? (under ? { 1: 7, 4: 8 }[t] || t : t) : 6 }, T = take(h, sign(i), t ? (under ? -off : off) : 0); return { ...T, a: undefined, turn: a * RAD, w: 1, give: [.3, .3, .15, .2, .15, .2][t], hang: REST[t].hang, load: [.35, .6, .4, .5, .4, .16][t], out: [.12, .6, .3, .06, .3, .25][t], k, t, off, mid: r.mid }; };
+  const grab = (r, i, tiers) => { if (!r) return null; const { k, off } = r, t = r.mid ? 0 : tiers[k] || 0, p = r.mid || (t ? at.route.spots[k] : at.route.spare[k]), a = t ? turnOf(p, p[0] < 0 ? -1 : 1, t) : p[2], under = Math.abs(a) > 120, h = { p: [p[0], p[1], wallZ(p[0], p[1])], a: a * RAD, b: tilt(p[1]), t: t ? (under ? { 1: 7, 4: 8 }[t] || t : t) : 6 }, T = take(h, sign(i), t ? (under ? -off : off) : 0); return { ...T, a: undefined, turn: a * RAD, w: 1, give: [.4, .4, .3, .35, .25, .3][t], hang: REST[t].hang, load: [.35, .6, .4, .5, .4, .16][t], out: [.12, .6, .3, .06, .3, .25][t], k, t, off, mid: r.mid }; };
   const C = makeChooser(wallZ, (r, i, tiers) => { const g = grab(r, i, tiers); return { p: g.p, a: g.turn, t: g.t }; });
   const slap = (k, i, miss = 0) => { const p = at.route.spots[k], sg = sign(i), l = tilt(p[1]), y = norm([sg * -.1, Math.cos(l), Math.sin(l)]), z = orth([0, -Math.sin(l), Math.cos(l)], y); return { p: [p[0], p[1] - miss, wallZ(p[0], p[1]) + .004 + miss * .6], R: [cross(y, z), y, z], part: [0, .12, -.036], w: miss ? 0 : 1, give: miss ? .8 : .1, hang: .5, load: .02, out: 0, g: miss ? GRIPS.open : GRIPS.flat, k: null, t: 0 }; };
   const mat = (x, z) => ({ p: [x, 0, z], w: 1, edge: 0, load: 1, on: 'mat' }), air = (x, y, z) => ({ p: [x, y, z], w: 0, edge: 0, load: 0, on: null }), free = (x, y, d = .34) => air(x, y, wallZ(x, y) + d);

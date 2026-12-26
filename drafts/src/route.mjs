@@ -1,6 +1,6 @@
 // A route as a setter would set it: where the holds go, and only the footholds that stretch of wall needs. Every route has one idea (balance, long reaches, going sideways, high feet, a jump, or nothing special). Only the route's own number decides, so everyone gets the same one.
 // How it's climbed isn't decided here: see choose.mjs.
-import { clamp } from '../../gym/grip.mjs';
+import { clamp } from './vec.mjs';
 export const rng = r => { r = Math.floor(r) % 2147483646 + 1; const f = () => (r = r * 16807 % 2147483647) / 2147483647; f(); f(); return f; };
 export const FIRST = 3.05, EDGE = 1.32; // how high the first hold is, where the wall's right-hand edge is
 // the room each kind of hold takes up: half its width, half its height, how far it sticks out. TOP: where toes or a heel sit on it, up from its middle and out from the wall

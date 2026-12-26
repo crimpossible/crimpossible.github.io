@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { makeClimb } from './climb.mjs';
 import { wallZ } from './route.mjs';
-import { add, sub, mix, lerp, clamp, norm } from '../../gym/grip.mjs';
+import { add, sub, mix, lerp, clamp, norm } from './vec.mjs';
 import { makeRig, loadBin, SKIN } from './rig.js';
 import { RAD } from './body.mjs';
 import { hallShape } from './hall.js';

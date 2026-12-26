@@ -2,7 +2,7 @@
 // The skin is bent with dual quaternions: a joint keeps its thickness when it bends or twists, where the usual way pinches it.
 import * as T from 'three';
 import { gunzipSync } from 'three/examples/jsm/libs/fflate.module.js';
-import { add, sub, len, norm, mix, clamp, orth, dot, cross as X } from '../../gym/grip.mjs';
+import { add, sub, len, norm, mix, clamp, orth, dot, cross as X } from './vec.mjs';
 import { RAD, on, into, neck, turn, swing, about, frame, skeleton } from './body.mjs';
 import { handOf, fingers, GRIPS } from './hands.mjs';
 // opens what tools/pack.py made: sorted bytes of the steps between numbers, back into one record a point

@@ -1,6 +1,6 @@
 // How a good climber would do the next move. It lists what's really possible with the holds and footholds that are there, works out what each way asks of the body, and takes the easiest. No chance is involved: the route's own number only settles near-ties.
 // The body here is a simple one (hips, a leaning trunk, straight-line arms and legs), quick enough to try dozens of positions. climb.mjs then finds the real body for the way that's chosen, and turns it down if it doesn't fit.
-import { clamp } from '../../gym/grip.mjs';
+import { clamp } from './vec.mjs';
 import { ROOM, TOP, WIDE, FIRM, EDGE, NAMES, turnOf, chipsOn, rng } from './route.mjs';
 const ARM = 1.03, SHO = .92, HALF = .265, HIPJ = .177, LEG = 1.66, RAD = Math.PI / 180;
 // ---------- what things can take, in body weights: [pulled down on, pushed up on, sideways, pulled out from the wall, pushed in]. For a hold that's turned, "down" is towards its good side
