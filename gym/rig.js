@@ -8,12 +8,12 @@ import { handOf, fingers, GRIPS } from './hands.mjs';
 // opens what tools/pack.py made: sorted bytes of the steps between numbers, back into one record a point
 export function open(z) {
   const u = gunzipSync(new Uint8Array(z)), n = new DataView(u.buffer, u.byteOffset).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(u.subarray(4, 4 + n))), K = h.S / 2, v = h.v, b = new ArrayBuffer(v * h.S + h.i * 2 + 2), i16 = new Int16Array(b); let o = 4 + n;
-  const col = (n, to, by) => { let a = 0; for (let i = 0; i < n; i++) { a = a + (u[o + i] | u[o + n + i] << 8) & 65535; i16[to + i * by] = a; } o += n * 2; }; for (let k = 0; k < K; k++) col(v, k, K); col(h.i, v * K, 1); return { b, h };
+  const col = (n, to, by) => { let a = 0; for (let i = 0; i < n; i++) { a = a + (u[o + i] | u[o + n + i] << 8) & 65535; i16[to + i * by] = a; } o += n * 2; }; for (let k = 0; k < K; k++) col(v, k, K); col(h.i, v * K, 1); if (h.ds) { h.D = new Int8Array(h.nd * 9); for (let k = 0; k < 9; k++) for (let i = 0, a = 0; i < h.nd; i++) h.D[i * 9 + k] = a = a + u[o++] & 255; } return { b, h };
 }
 export function loadBin(z) {
   const { b, h } = open(z), v = h.v, o = 0, S = 24;
   const P = new Float32Array(v * 3), N = new Int8Array(v * 4), U = new Uint16Array(v * 2), A = new Uint8Array(v * 4), J = new Uint8Array(v * 4), W = new Uint8Array(v * 4), i16 = new Int16Array(b, o, v * S / 2), i8 = new Int8Array(b, o, v * S), u8 = new Uint8Array(b, o, v * S), u16 = new Uint16Array(b, o, v * S / 2);
-  for (let i = 0; i < v; i++) { const q = i * S, w = q >> 1; for (let k = 0; k < 3; k++) { P[i * 3 + k] = i16[w + k] / h.s; N[i * 4 + k] = i8[q + 8 + k]; } A[i * 4] = u8[q + 6]; A[i * 4 + 1] = u8[q + 7]; U[i * 2] = u16[w + 6]; U[i * 2 + 1] = u16[w + 7]; for (let k = 0; k < 4; k++) { J[i * 4 + k] = u8[q + 16 + k]; W[i * 4 + k] = u8[q + 20 + k]; } }
+  for (let i = 0; i < v; i++) { const q = i * S, w = q >> 1; for (let k = 0; k < 3; k++) { P[i * 3 + k] = i16[w + k] / h.s; N[i * 4 + k] = i8[q + 8 + k]; } A[i * 4] = u8[q + 6]; A[i * 4 + 1] = u8[q + 7]; A[i * 4 + 2] = i8[q + 11] + 128; U[i * 2] = u16[w + 6]; U[i * 2 + 1] = u16[w + 7]; for (let k = 0; k < 4; k++) { J[i * 4 + k] = u8[q + 16 + k]; W[i * 4 + k] = u8[q + 20 + k]; } }
   const g = new T.BufferGeometry(), at = (k, a, n, z) => g.setAttribute(k, new T.BufferAttribute(a, n, z)); at('position', P, 3); at('normal', N, 4, true); at('uv', U, 2, true); at('ao', A, 4, false); at('bi', J, 4); at('bw', W, 4, true); g.setIndex(new T.BufferAttribute(new Uint16Array(b, v * S, h.i), 1)); return { g, h };
 }
 // GLSL: the two halves of a bone come from pair(); the result turns and moves a point

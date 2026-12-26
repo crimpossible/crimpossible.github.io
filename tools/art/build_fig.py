@@ -36,7 +36,7 @@ def sub(p, t, u, keep): # keep faces
 def normals(p, t):
     n = np.zeros_like(p); f = np.cross(p[t[:, 1]] - p[t[:, 0]], p[t[:, 2]] - p[t[:, 0]]); [np.add.at(n, t[:, c], f) for c in range(3)]; return n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
 # atlas cells: x, y, w, h in 0..1 with y down
-CELL = {'skin': (0, 0, .5, .5), 'outfit': (.5, 0, .5, .5), 'hair': (0, .5, .5, .5), 'shoe': (.5, .5, .25, .25), 'bag': (.75, .5, .25, .25), 'eye': (.5, .75, .125, .125), 'brow': (.625, .75, .125, .125)}
+CELL = {'skin': (0, 0, .5, .5), 'outfit': (.5, 0, .5, .5), 'hair': (0, .5, .5, .5), 'shoe': (.5, .5, .25, .25), 'bag': (.75, .5, .25, .25), 'eye': (.5, .75, .125, .125), 'brow': (.625, .75, .125, .125), 'hat': (.75, .75, .25, .25), 'plain': (.5, .875, .25, .125)}
 def cell(uv, c): x, y, w, h = CELL[c]; return np.stack([x + np.clip(uv[..., 0], 0, 1) * w, y + (1 - np.clip(uv[..., 1], 0, 1)) * h], -1)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 P0 = morph({'macrodetails/african-female-young': 1, 'macrodetails/universal-female-young-maxmuscle-averageweight': .75, 'macrodetails/universal-female-young-averagemuscle-averageweight': .25, 'torso/torso-muscle-dorsi-incr': .5, **{f'armslegs/{s}-{n}': .5 for s in 'lr' for n in ['upperarm-muscle-incr', 'lowerarm-muscle-incr', 'upperarm-shoulder-muscle-incr']}})
@@ -46,10 +46,11 @@ parts = []
 def part(name, p, t, uvt, w, mat):
     vi, uv, tt = weld(p, t, uvt, w); N = normals(p, t); parts.append(dict(name=name, p=p[vi], n=N[vi], uv=uv, w=w[vi], t=tt, mat=mat)); print(name, len(vi), 'verts', len(tt), 'tris', flush=True)
 P = place(P0, foot); reg = b['reg'][b['t'][:, 0]]; vis = ~hide[b['t']].all(1)
+HB = BVHTree.FromPolygons(P.tolist(), b['t'][reg <= 1].tolist()); NB = normals(P, b['t']); covered = lambda i: (lambda q: HB.ray_cast(q, Vector((0, -1, 0)))[0] is not None and HB.ray_cast(q, Vector((0, 0, -1)))[0] is not None)(Vector(P[b['t'][i]].mean(0) + NB[b['t'][i]].mean(0) * .004))
 for name, regs, r in [('head', (0, 1), .3), ('torso', (2,), .5), ('arms', (4, 5), .62), ('hands', (6,), .42)]:
     k = vis & np.isin(reg, regs) 
     if name == 'head': # nothing behind the lips or eyelids is ever seen
-        c = P0[b['t']].mean(1); k &= ~((c[:, 2] < 1.02) & (c[:, 2] > .5) & (abs(c[:, 0]) < .42) & (c[:, 1] > 6.35) & (c[:, 1] < 7.2))
+        c = P0[b['t']].mean(1); box = (c[:, 2] < 1.02) & (c[:, 2] > .5) & (abs(c[:, 0]) < .42) & (c[:, 1] > 6.35) & (c[:, 1] < 7.2); k &= ~(box & np.array([box[i] and covered(i) for i in range(len(box))]))
     if not k.any(): continue
     v, t, u = sub(P, b['t'], b['u'], k); ob = decimate(to_blender(name, P[v], t, W[v], b['uv'], u), r); p, t, w, uvt = from_blender(ob, W.shape[1]); part(name, p, t, cell(uvt, 'skin'), ext(w), 0)
 # ankles above the shoe, and only as far up as the hem hides

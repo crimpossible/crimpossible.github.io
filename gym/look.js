@@ -3,12 +3,12 @@ import * as T from 'three';
 import { hallShape, addHall, shafts, motes } from './hall.js';
 export default {
   key: 'b', fov: 30, back: '#8d93b8', light: [1.05, .62, .80], drift: 1.3,
-  pics: [['uWall', 'wall.webp', 1, 1, 'wall_s.webp'], ['uFig', 'fig.webp', 0, 2, 'fig_s.webp'], ['uRel', 'fig_n.webp', 0, 1]], hallPic: ['hall.webp', 0, 2], folkPic: ['folk.webp', 0, 1], chip: '#aebfcb',
+  pics: [['uWall', 'wall.webp', 1, 1, 'wall_s.webp'], ['uFig', 'fig.webp', 0, 2, 'fig_s.webp'], ['uRel', 'fig_n.webp', 0, 1], ['uMop', 'mop.webp', 0, 2, 'mop_s.webp', 1]], hallPic: ['hall.webp', 0, 2], folkPic: ['folk.webp', 0, 1], chip: '#aebfcb',
   look: [-.03, .05], // which side a climb is seen from
   // what each view looks at, how much of it must fit, and which side it's seen from
   view: { home: (s, wide) => ({ at: [s.cam.p[0] + (wide ? .2 : 0), s.cam.p[1] - .5, .2], h: wide ? 4.4 : 4.2, w: 2.6, dir: [-.03, .08] }), climb: (s, wide) => ({ at: [s.cam.p[0] + (wide ? .18 : .02), s.cam.p[1] - .64, .2], h: 4.2, w: 2.6, dir: [-.03, .05] }), route: s => { const n = s.spots.length, lo = 1.4, hi = Math.max(s.spots[n - 1][1] + 1.2, 6); return { at: [.1, (lo + hi) / 2, .2], h: hi - lo, w: 3, dir: [-.05, .02] }; }, dress: () => ({ at: [-1.4, 1.47, 1.75], h: 3.25, w: 1.18, dir: [-.05, .02] }), icon: s => ({ at: [s.cam.p[0] - .2, s.cam.p[1] + .3, .2], h: 2.3, w: 2.1, dir: [-.05, .02] }), right: s => ({ at: [s.cam.p[0], s.cam.p[1] - .64, .35], h: 4.15, w: 2.6, dir: [.94, .04, .34] }), left: s => ({ at: [s.cam.p[0], s.cam.p[1] - .64, .35], h: 4.15, w: 2.6, dir: [-.94, .04, .34] }) },
   quiet: ['#86b3cc', '#e8d3b4', '#6d9dbd'], grow: u => .55 + u * 2.3, life: 1.8, puffs: 1.1, puffSize: 1.7, shards: 1, starFor: 1.3, starSize: 1.45,
-  ink: 'void main(){ vec2 p=vW.xy*vec2(9.,7.); float n=texture2D(uWall,p*.13).r; if(n<.27) discard; gl_FragColor=vec4(.20,.11,.16,1.); }', holdInk: 1.25, figInk: 1.35,
+  ink: '\n#ifdef FIG\n#define CUT if(uKit.x>.5&&vR.z>5.&&vR.y>2.800-.30*(vR.z-9.)) discard;\n#else\n#define CUT\n#endif\nvoid main(){ CUT vec2 p=vW.xy*vec2(9.,7.); float n=texture2D(uWall,p*.13).r; if(n<.27) discard; gl_FragColor=vec4(.20,.11,.16,1.); }', holdInk: 1.25, figInk: 1.35,
   inkClip: `{ vec3 e=mat3(viewMatrix)*vN; vec2 d=normalize(e.xy+1e-5); float k=.35+1.1*vn(vW.xy*vec2(5.,4.)); gl_Position.xy+=d*uW*k*(uRes.y/uRes.x>1.2?uRes.x/460.:uRes.y/569.)*2./uRes*gl_Position.w; gl_Position.z+=.0006*gl_Position.w; }`,
   glsl: `
 const vec3 GOLD=vec3(1.,.80,.52), COOL=vec3(.47,.55,.80);
@@ -49,12 +49,23 @@ void main(){ vec3 V=normalize(uCam-vW), N=normalize(vN), L=normalize(uL), c=uC; 
   float sh=smoothstep(.2,.7,shadow(3.)+b*.3), l=smoothstep(.02,.42,dot(N,L)+b*.12)*sh; vec3 o=lay(c,l,vec3(1.18,1.05,.88),mix(vec3(.52,.48,.72),vec3(.62,.64,.86),N.y*.5+.5)); o*=mix(.60,1.,ao); o+=GOLD*.55*smoothstep(.90,.985,dot(N,normalize(L+V)))*sh*(1.-me*.3); o+=vec3(.55,.62,.90)*.16*pow(1.-max(dot(N,V),0.),2.5)*(1.-l)*ao;
   gl_FragColor=vec4(paper(o),1.); }`,
   fig: `
-void main(){ vec4 t=texture2D(uFig,vUv); float m=floor(vA.y*255.+.5);
+void main(){ float m=floor(vA.y*255.+.5); vec4 t=m>7.5?texture2D(uMop,vUv):texture2D(uFig,vUv); vec3 k=t.rgb;
 #ifdef HAIR
   if(t.a<.42) discard;
 #endif
-  vec3 V=normalize(uCam-vW), N=normalize(vN), L=normalize(uL), c=t.rgb; if(!gl_FrontFacing) N=-N; float ao=vA.x, b=texture2D(uWall,vUv*3.1).r-.5;
-  vec2 r=(texture2D(uRel,vUv).rg*2.-1.); vec3 dx=dFdx(vW), dy=dFdy(vW); vec2 ux=dFdx(vUv), uy=dFdy(vUv); vec3 a=cross(dy,N), b2=cross(N,dx), Tn=a*ux.x+b2*uy.x, Bn=a*ux.y+b2*uy.y; float iv=inversesqrt(max(max(dot(Tn,Tn),dot(Bn,Bn)),1e-12)); if(m<2.5) N=normalize(N+(Tn*r.x-Bn*r.y)*iv*(m<.5?.25:1.1)); N=normalize(N+vec3(b,-b,b)*.16);
+  if((m==3.||m==6.||m>7.5)&&under(vR)) discard;
+  // the picture's own colours turned into the ones chosen in the locker
+  float g=dot(k,vec3(.3,.59,.11)), v=vA.z*255.-128.;
+  if(m<.5){ float bare=mix(1.,smoothstep(.16,.40,g/.232),smoothstep(2.60,2.66,vR.y)); k=mix(uHair.rgb*(uHair.a>.5?.42:.62)*(.6+g*3.),uSkin.rgb*pow(max(k,.004)/vec3(.376,.18,.125),vec3(uSkin.a)),bare); if(uKit.y>.5){ vec2 q=vR.xy*78., i=floor(q), f=fract(q)-.5-(vec2(h21(i),h21(i+7.))-.5)*.6; float on=smoothstep(.30,.16,length(f))*step(.45,h21(i+3.))*step(vR.z,-.175)*smoothstep(.110,.075,abs(vR.x))*smoothstep(2.700,2.722,vR.y)*smoothstep(2.782,2.762,vR.y); k=mix(k,k*vec3(.60,.46,.42),on*.85); } }
+  else if(m<1.5){ float tp=step(.42,k.g)*step(k.r,1.1); float w=clamp(mix(k.r,.99,tp)/.99,.6,1.1); if(uTop.a<2.5&&vUv.x>.60&&vUv.x<.69&&vUv.y>.055&&vUv.y<.165) w=max(w,.93); vec3 c=uTop.rgb*w; if(uTop.a>.5&&uTop.a<1.5) c=mix(c,vec3(1.,.953,.839)*w,smoothstep(.46,.52,abs(fract((v+3.)/18.5)-.5)*2.)); if(uTop.a>1.5&&uTop.a<2.5) c=mix(c,vec3(1.,.953,.839)*w,smoothstep(-37.,-35.5,v)); k=uTop.a>2.5&&tp>.5?k:c; }
+  else if(m<2.5){ float y=smoothstep(.35,.6,k.r-k.b)*step(vUv.x,.75); if(uShoe.a<.5) k=mix(k,uShoe.rgb*clamp(g/.75,.5,1.15),y); }
+  else if(m==4.){ if(uLeg.a<.5) k=uLeg.rgb*clamp(.42+.58*g/.35,.4,1.7); if(vUv.y>.875) k=uLeg.rgb*(uLeg.a>.5?1.:.85)*(.45+g*.9); }
+  else if(m==3.){ if(uHair.a<.5) k=uHair.rgb*clamp(g/.165,.35,1.9)*.80; }
+  else if(m==6.){ k=uHair.rgb*(uHair.a>.5&&uKit.z<.5?.55:1.)*(uKit.z>.5?1.05:mix(.80,1.25,clamp((g-.45)*2.6,0.,1.))); }
+  else if(m==7.){ k=uHair.rgb*.55; }
+  else if(m>7.5) k=uHair.rgb*(uHair.a>.5?.6:1.)*(.45+g*1.15);
+  vec3 V=normalize(uCam-vW), N=normalize(vN), L=normalize(uL), c=k; if(!gl_FrontFacing) N=-N; if(m==4.) m=1.; else if(m==5.) m=2.; else if(m==6.&&uKit.z>.5) m=1.; float ao=vA.x, b=texture2D(uWall,vUv*3.1).r-.5;
+  vec2 r=(texture2D(uRel,vUv).rg*2.-1.); vec3 dx=dFdx(vW), dy=dFdy(vW); vec2 ux=dFdx(vUv), uy=dFdy(vUv); vec3 a=cross(dy,N), b2=cross(N,dx), Tn=a*ux.x+b2*uy.x, Bn=a*ux.y+b2*uy.y; float iv=inversesqrt(max(max(dot(Tn,Tn),dot(Bn,Bn)),1e-12)); if(m<2.5&&vUv.y<.75) N=normalize(N+(Tn*r.x-Bn*r.y)*iv*(m<.5?.25:1.1)); N=normalize(N+vec3(b,-b,b)*.16);
   float sh=smoothstep(.15,.75,shadow(2.2)+b*.25), nl=dot(N,L), l=smoothstep(-.02,.50,nl+b*.10)*sh, fr=1.-max(dot(N,V),0.); vec3 o;
   if(m<.5){ c=c*1.34; o=lay(c,l,vec3(1.28,1.08,.86),vec3(.58,.50,.66)); o+=GOLD*.28*smoothstep(.80,.97,dot(N,normalize(L+V)))*sh; }
   else if(m<1.5){ c*=1.04; o=lay(c,l,vec3(1.18,1.05,.88),vec3(.56,.52,.76)); }

@@ -213,7 +213,7 @@ const VIEW = { home: 'home', play: 'climb', result: 'route', locker: 'dress' }, 
 const stills = () => soft || S.gear > 3 || !!S.set.still, moving = () => !!gym && !!VIEW[cur.s] && !calm() && !stills() && !document.hidden && !inMove();
 function loadGym() {
   if (gym) return; if (!can3d()) { gym = false; toast('This browser can’t show the 3D gym.'); return; } gym = undefined;
-  const no = () => { if (gym === undefined) { gym = false; render(); } }, open = () => (GYM.open ? GYM.open() : Promise.resolve({})).then(f => { kitbag = f; if (gym === undefined) showGym(); }).catch(no); // the climber and small pictures. The rest comes after
+  const no = () => { if (gym === undefined) { gym = false; render(); } }, open = () => (GYM.open ? GYM.open(S.look) : Promise.resolve({})).then(f => { kitbag = f; if (gym === undefined) showGym(); }).catch(no); // the climber and small pictures. The rest comes after
   if (window.GYM) return open(); const s = document.createElement('script'); s.src = 'gym.js'; s.onload = open; s.onerror = no; document.head.append(s);
 }
 function dropGym() { const g = gym, c = cv; gym = false; cv = null; worn = ''; if (c) { c.remove(); try { g ? g.dispose() : c.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext(); } catch (e) {} } }
