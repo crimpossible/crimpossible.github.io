@@ -3,8 +3,10 @@ import * as T from 'three';
 import { hallShape, addHall, shafts, motes } from './hall.js';
 export default {
   key: 'b', fov: 30, back: '#8d93b8', light: [1.05, .62, .80], drift: 1.3,
-  pics: [['uWall', 'b_wall.webp', 1, 1, 's_wall.webp'], ['uFig', 'b_fig.webp', 0, 2, 's_fig.webp'], ['uRel', 'b_fig_n.webp', 0, 1]], hallPic: ['b_hall.webp', 0, 2], folkPic: ['b_folk.webp', 0, 1], chip: '#aebfcb',
-  view: { home: (s, wide) => ({ at: [wide ? .55 : .1, 2.62, .2], h: wide ? 4.6 : 4.4, w: 2.7, dir: [-.02, .10] }), climb: (s, wide) => ({ at: [s.cam.p[0] + (wide ? .18 : .02), s.cam.p[1] - .64, .2], h: 4.2, w: 2.6, dir: [-.03, .05] }), right: s => ({ at: [s.cam.p[0], s.cam.p[1] - .64, .35], h: 4.15, w: 2.6, dir: [.94, .04, .34] }), left: s => ({ at: [s.cam.p[0], s.cam.p[1] - .64, .35], h: 4.15, w: 2.6, dir: [-.94, .04, .34] }) },
+  pics: [['uWall', 'wall.webp', 1, 1, 'wall_s.webp'], ['uFig', 'fig.webp', 0, 2, 'fig_s.webp'], ['uRel', 'fig_n.webp', 0, 1]], hallPic: ['hall.webp', 0, 2], folkPic: ['folk.webp', 0, 1], chip: '#aebfcb',
+  look: [-.03, .05], // which side a climb is seen from
+  // what each view looks at, how much of it must fit, and which side it's seen from
+  view: { home: (s, wide) => ({ at: [s.cam.p[0] + (wide ? .2 : 0), s.cam.p[1] - .5, .2], h: wide ? 4.4 : 4.2, w: 2.6, dir: [-.03, .08] }), climb: (s, wide) => ({ at: [s.cam.p[0] + (wide ? .18 : .02), s.cam.p[1] - .64, .2], h: 4.2, w: 2.6, dir: [-.03, .05] }), route: s => { const n = s.spots.length, lo = 1.4, hi = Math.max(s.spots[n - 1][1] + 1.2, 6); return { at: [.1, (lo + hi) / 2, .2], h: hi - lo, w: 3, dir: [-.05, .02] }; }, dress: () => ({ at: [-1.4, 1.47, 1.75], h: 3.25, w: 1.18, dir: [-.05, .02] }), icon: s => ({ at: [s.cam.p[0] - .2, s.cam.p[1] + .3, .2], h: 2.3, w: 2.1, dir: [-.05, .02] }), right: s => ({ at: [s.cam.p[0], s.cam.p[1] - .64, .35], h: 4.15, w: 2.6, dir: [.94, .04, .34] }), left: s => ({ at: [s.cam.p[0], s.cam.p[1] - .64, .35], h: 4.15, w: 2.6, dir: [-.94, .04, .34] }) },
   quiet: ['#86b3cc', '#e8d3b4', '#6d9dbd'], grow: u => .55 + u * 2.3, life: 1.8, puffs: 1.1, puffSize: 1.7, shards: 1, starFor: 1.3, starSize: 1.45,
   ink: 'void main(){ vec2 p=vW.xy*vec2(9.,7.); float n=texture2D(uWall,p*.13).r; if(n<.27) discard; gl_FragColor=vec4(.20,.11,.16,1.); }', holdInk: 1.25, figInk: 1.35,
   inkClip: `{ vec3 e=mat3(viewMatrix)*vN; vec2 d=normalize(e.xy+1e-5); float k=.35+1.1*vn(vW.xy*vec2(5.,4.)); gl_Position.xy+=d*uW*k*(uRes.y/uRes.x>1.2?uRes.x/460.:uRes.y/569.)*2./uRes*gl_Position.w; gl_Position.z+=.0006*gl_Position.w; }`,

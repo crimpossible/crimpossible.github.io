@@ -10,7 +10,7 @@ export const about = (a, b, k) => Math.atan2(dot(cross(a, b), k), dot(a, b)), fr
 const mixed = (a, c, b, s) => [a[0] * c + b[0] * s, a[1] * c + b[1] * s, a[2] * c + b[2] * s];
 const Rx = (R, a) => { const c = Math.cos(a), s = Math.sin(a), [X, Y, Z] = R; return [X, mixed(Y, c, Z, s), mixed(Z, c, Y, -s)]; }, Ry = (R, a) => { const c = Math.cos(a), s = Math.sin(a), [X, Y, Z] = R; return [mixed(X, c, Z, -s), Y, mixed(Z, c, X, s)]; }, Rz = (R, a) => { const c = Math.cos(a), s = Math.sin(a), [X, Y, Z] = R; return [mixed(X, c, Y, s), mixed(Y, c, X, -s), Z]; };
 
-// ---------- how far each joint goes, in degrees. Where the numbers come from: drafts/SOURCES.md
+// ---------- how far each joint goes, in degrees. Where the numbers come from: gym/SOURCES.md
 export const RANGE = {
   hipFlex: [-18, 134], hipOut: [-28, 45], hipOutBent: 68, hipTurn: [-42, 50], // out: away from the other leg (further when the hip is bent, as in a butterfly stretch). turn: minus is the knee turned in
   knee: [0, 142], shinTurn: 35, ankle: [-62, 35], ankleRoll: [-20, 30], // ankle: plus is the foot up towards the shin with weight on it. roll: plus is the sole turned in

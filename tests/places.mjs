@@ -1,4 +1,4 @@
-// What the review page plays, found by climbing 800 routes. tests/climb.worker.mjs checks each one still comes out the same.
+// Routes and moves worth testing, found by climbing 800 routes. climb.worker.mjs checks each one still comes out the same.
 // Whole routes: the route's number, what's caught, what the setter had in mind.
 export const ROUTES = {
   plain: [397, [4,2,4,4,4,2,2], 'Plain', 'Nothing special asked for, so it should look plain.'],

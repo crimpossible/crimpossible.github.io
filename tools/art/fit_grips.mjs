@@ -1,10 +1,10 @@
 // Closes the climber's real hand on each hold: skin on the hold, nothing inside it, for every way a hand gets tipped round it as the body moves. Writes src/grips.mjs, which the game only looks things up in.
-// node drafts/tools/fit_grips.mjs            all of them, about two minutes (one process a hold)
-// node drafts/tools/fit_grips.mjs --only 4,8 those holds again, and the rest as they were last time
-// node drafts/tools/fit_grips.mjs 3          one hold, and says how it went. Writes nothing
+// node tools/art/fit_grips.mjs            all of them, about two minutes (one process a hold)
+// node tools/art/fit_grips.mjs --only 4,8 those holds again, and the rest as they were last time
+// node tools/art/fit_grips.mjs 3          one hold, and says how it went. Writes nothing
 import { createRequire } from 'module'; import fs from 'fs'; import { fileURLToPath } from 'url'; import { execFile } from 'child_process';
-import { makeSkin, MM } from '../../tests/skin.mjs'; import { trunk, turn, frame, NQ } from '../src/body.mjs'; import { sub, dot, norm, orth, cross, clamp } from '../src/vec.mjs';
-const require = createRequire(import.meta.url), KIT = require('os').tmpdir() + '/crimpossible-kit', es = require(KIT + '/node_modules/esbuild'), S = fileURLToPath(new URL('../src', import.meta.url)), me = fileURLToPath(import.meta.url);
+import { makeSkin, MM } from '../../tests/skin.mjs'; import { trunk, turn, frame, NQ } from '../../gym/body.mjs'; import { sub, dot, norm, orth, cross, clamp } from '../../gym/vec.mjs';
+const require = createRequire(import.meta.url), KIT = require('os').tmpdir() + '/crimpossible-kit', es = require(KIT + '/node_modules/esbuild'), S = fileURLToPath(new URL('../../gym', import.meta.url)), me = fileURLToPath(import.meta.url);
 const js = (await es.build({ stdin: { contents: `export * from './shapes.js'; export { makeRig, loadBin } from './rig.js';`, resolveDir: S, loader: 'js' }, bundle: true, write: false, format: 'cjs', nodePaths: [KIT + '/node_modules'], logLevel: 'error', plugins: [{ name: 'blank', setup: b => b.onLoad({ filter: /grips\.mjs$/ }, () => ({ contents: `export const TIP = { x: [], y: [], z: [] }, SPREAD = 1, JOBS = [], HOLDS = [], DATA = '';` })) }] /* this makes that file, so it can't need it */ })).outputFiles[0].text, m = { exports: {} }; new Function('module', 'exports', 'require', js)(m, m.exports, require);
 // how far the hand can be tipped from its usual way round: a turn about its own x (fingers up or down), y (rolled) and z (sideways), in degrees
 // Each hold has the angles hands really get to on it, measured over 60 routes. Past those it stays as at the last one

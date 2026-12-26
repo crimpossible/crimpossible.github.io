@@ -206,21 +206,24 @@ const last0 = () => { const r = all().sort((a, b) => b.at - a.at)[0]; return r ?
 // Where it's too slow to move, it's still the same gym, drawn one still picture at a time like the panels of a comic. A computer with no graphics chip starts that way (soft). (Tests set CRIMP_ANY to skip that.)
 const webgl = any => { try { const c = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: !any }), x = c && c.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return !!c; } catch (e) { return false; } };
 let soft = false; const can3d = () => webgl(window.CRIMP_ANY) || (soft = webgl(true));
-let gym = S.set.flat || !can3d() ? false : undefined, cv = null, raf = 0, was = 0, worn = '', landing = null, topped = false, lost = 0, pace = [];
+let gym = S.set.flat || !can3d() ? false : undefined, kitbag = null, cv = null, raf = 0, was = 0, worn = '', landing = null, topped = false, lost = 0, pace = [];
+const STILL_CLOCK = false; // true stops all movement while a move's clock is running
 const wide = matchMedia('(min-width: 900px), (min-width: 560px) and (max-height: 520px)'); // words on the left, gym on the right: the same line as in styles.css
-const VIEW = { home: 'home', play: 'climb', result: 'route', locker: 'dress' }, viewNow = () => VIEW[cur.s] || (wide.matches ? 'home' : ''), flat = () => gym === false, inMove = () => cur.s === 'play' && !!run() && asking(run()); // the clock is running
+const VIEW = { home: 'home', play: 'climb', result: 'route', locker: 'dress' }, viewNow = () => VIEW[cur.s] || (wide.matches ? 'home' : ''), flat = () => gym === false, inMove = () => STILL_CLOCK && cur.s === 'play' && !!run() && asking(run()); // the clock is running
 const stills = () => soft || !!S.set.still, moving = () => !!gym && !!VIEW[cur.s] && !calm() && !stills() && !document.hidden && !inMove();
 function loadGym() {
   if (gym) return; if (!can3d()) { gym = false; toast('This browser can’t show the 3D gym.'); return; } gym = undefined;
-  if (window.GYM) return showGym(); const s = document.createElement('script'); s.src = 'gym.js'; s.onload = showGym; s.onerror = () => { gym = false; render(); }; document.head.append(s);
+  const no = () => { if (gym === undefined) { gym = false; render(); } }, open = () => (GYM.open ? GYM.open() : Promise.resolve({})).then(f => { kitbag = f; if (gym === undefined) showGym(); }).catch(no); // the climber and small pictures. The rest comes after
+  if (window.GYM) return open(); const s = document.createElement('script'); s.src = 'gym.js'; s.onload = open; s.onerror = no; document.head.append(s);
 }
 function dropGym() { const g = gym, c = cv; gym = false; cv = null; worn = ''; if (c) { c.remove(); try { g ? g.dispose() : c.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext(); } catch (e) {} } }
 // the 3D picture broke or was taken away: draw it again, but don't fight over it. After that it's the flat drawings.
 function lostGym() { dropGym(); if (++lost < 4) { gym = undefined; setTimeout(showGym, 300); } else render(); }
 function makeGym() {
-  cv = document.createElement('canvas'); cv.id = 'gym'; cv.setAttribute('aria-hidden', 'true'); document.body.prepend(cv); const mine = cv;
-  try { gym = GYM.makeScene(cv, S.look, { chalk: () => sfx.chalk() }); worn = JSON.stringify(S.look); if (soft) while (gym.softer()); else if (S.set.still) gym.softer(); if (cur.s === 'locker') gym.load(N, [1, 3, 2], 3); crowd(); } // the locker never loads a route itself, and drawing without one fails
-  catch (e) { dropGym(); render(); return; }
+  cv = document.createElement('canvas'); cv.id = 'gym'; cv.setAttribute('aria-hidden', 'true'); cv.style.opacity = 0; document.body.prepend(cv); document.body.classList.add('g3'); const mine = cv, no = () => { if (cv === mine) { dropGym(); render(); } };
+  try { const g = GYM.makeScene(cv, S.look, { chalk: () => sfx.chalk() }, kitbag); // everything a climb can show is drawn once, unseen, before the picture goes up
+    g.ready().then(() => { if (cv !== mine) return; gym = g; worn = JSON.stringify(S.look); cv.style.opacity = ''; if (soft) while (gym.softer()); else if (S.set.still) gym.softer(); if (cur.s === 'locker') gym.load(N, [1, 3, 2], 3); /* the locker never loads a route itself, and drawing without one fails */ showGym(); crowd(); }).catch(no); }
+  catch (e) { no(); return; }
   mine.addEventListener('webglcontextlost', () => { if (cv === mine) lostGym(); }); // a phone can do this while the game is in the background, or when it runs short of memory
 }
 // the people watching are slow to make, so they're made one at a time: between frames, or here when there aren't any frames
@@ -241,26 +244,28 @@ function place(draw = true) {
     const n = l.length, low = c ? gym.where([0, 0, 0])[1] + c.top - a.top : a.height, h = Math.max(l[0].offsetHeight, Math.min(l[0].offsetHeight + 4, low / n)), y = RACK[rack].map(x => (c ? gym.where([0, 2.9 * (1 - x[2]), 1.75])[1] + c.top - a.top : a.height * (.08 + .86 * x[2])));
     for (let i = 0; i < n; i++) y[i] = Math.max(y[i], i ? y[i - 1] + h : h / 2); for (let i = n - 1; i >= 0; i--) y[i] = Math.min(y[i], i < n - 1 ? y[i + 1] - h : low - h / 2); l.forEach((e, i) => { e.style.top = Math.round(y[i]) + 'px'; });
   }
-  if (c && cur.s === 'home') for (const [id, p] of [['#at-jug', 0], ['#at-climber', 'climber']]) { const e = $(id); if (e) { const q = gym.where(p), o = e.offsetParent.getBoundingClientRect(); e.style.left = q[0] + c.left - o.left + 'px'; e.style.top = q[1] + c.top - o.top + 'px'; } }
+  if (c && cur.s === 'home') for (const [id, p] of [['#at-jug', 0], ['#at-climber', 'climber']]) { const e = $(id); if (e) { const q = gym.where(p), o = e.offsetParent.getBoundingClientRect(); e.style.left = Math.min(q[0] + c.left, innerWidth - e.offsetWidth / 2) - o.left + 'px'; e.style.top = q[1] + c.top - o.top + 'px'; } }
 }
 // On a wide screen the gym shows beside every screen, even the ones that don't use it.
 const aside = () => { const g = $('.aside'); if (!wide.matches) { if (g) g.remove(); } else if (!$('#gap')) app.insertAdjacentHTML('beforeend', `<div class="gap aside" id="gap" aria-hidden="true">${flat() ? hero() : ''}</div>`); };
 wide.addEventListener('change', () => { aside(); showGym(); });
 function showGym() {
-  clearTimeout(panelT); const hit = landing; landing = null; if (gym === undefined && window.GYM && viewNow() && !inMove()) makeGym();
-  const v = viewNow(), D = daily(), rec = S.days[today()]; document.body.classList.toggle('g3', !!gym && !!v);
+  clearTimeout(panelT); const hit = landing; landing = null; if (gym === undefined && kitbag && !cv && viewNow() && !inMove()) makeGym();
+  const v = viewNow(), D = daily(), rec = S.days[today()]; document.body.classList.toggle('g3', !!cv && !!v); const load = (r, t = r.res.map(x => x.t), n = r.res.length) => { gym.load(n, t, r.n || 3, r.res.map(x => x.f), moving()); if (!gym.sim.busy) feet(r, t.length); };
   if (gym && v) try {
-    if (cur.s === 'result') { const r = last.rec; gym.load(r.res.length, r.res.map(x => x.t), r.n || 3); if (topped && !calm() && !stills()) gym.sim.top(); topped = false; }
-    else if (cur.s === 'play') { const r = run(), t = r.res.map(x => x.t), go = hit && !calm(); gym.load(r.ids.length, go ? t.slice(0, -1) : t, r.n || 3); if (go) return reach(t[t.length - 1], hit); }
-    else if (v === 'home') rec ? gym.load(rec.res.length, rec.res.map(x => x.t), rec.n) : gym.load(N, [1, 3, 2], D ? D.n : 3);
+    if (cur.s === 'result') { const r = last.rec; load(r); if (topped && !calm() && !stills()) gym.sim.top(); topped = false; }
+    else if (cur.s === 'play') { const r = run(), t = r.res.map(x => x.t), go = hit && !calm(); load(r, go ? t.slice(0, -1) : t, r.ids.length); if (go) return reach(t[t.length - 1], hit, r); }
+    else if (v === 'home') rec ? load(rec) : gym.load(N, [1, 3, 2], D ? D.n : 3);
     wear(); place(); wake();
   } catch (e) { lostGym(); } else place();
   if (hit) { hit.hit(); hit.show(); }
 }
 // The climber goes for a hold. A slow phone gets two still pictures of it: the reach, then the catch.
-let panelT = 0; function reach(t, on) {
-  let at = 0; const sim = gym.sim, hit = () => { if (at < 1) { at = 1; on.hit(); } }, show = () => { if (at < 2) { hit(); at = 2; on.show(); } }, to = (n, more = 2) => { for (let i = 0; i < 300 && at < n && sim.busy; i++) sim.step(1 / 30); while (more-- && at <= n) sim.step(1 / 30); gym.still(.1); };
-  sim.answer(t, hit, show); wear(); place(false); if (!stills()) { setTimeout(show, 5000); return wake(); }
+// Where the climber's hands and feet are goes in the save with the latest catch, so a climb picked up later carries on exactly as it was.
+function feet(r, n) { const x = r.res[n - 1], s = gym && gym.sim; if (!x || x.f || !s || !s.feet || s.i !== n - 1) return; for (const y of r.res) delete y.f; x.f = s.feet(); save(); }
+let panelT = 0; function reach(t, on, r) {
+  let at = 0; const n = r.res.length, sim = gym.sim, hit = () => { if (at < 1) { at = 1; on.hit(); } }, show = () => { if (at < 2) { hit(); at = 2; on.show(); feet(r, n); } }, to = (n, more = 2) => { for (let i = 0; i < 300 && at < n && sim.busy; i++) sim.step(1 / 30); while (more-- && at <= n) sim.step(1 / 30); gym.still(.1); };
+  if (stills() && sim.ready) sim.ready(t); sim.answer(t, hit, show); wear(); place(false); if (!stills()) { setTimeout(show, 5000); return wake(); }
   to(1, t === 5 ? 12 : 9); panelT = setTimeout(() => { if (!gym) return show(); to(2); show(); }, 450);
 }
 function wake() { if (!raf && moving()) { was = performance.now(); raf = requestAnimationFrame(frame); } }
@@ -548,7 +553,7 @@ const pic = (svg, w, h) => new Promise((ok, no) => { const i = new Image(); i.on
 async function picture(lines, res, seed, name) {
   try {
     await document.fonts.load('900 80px Londrina'); const c = document.createElement('canvas'), W = 1080, H = 1350, x = c.getContext('2d'), tiers = res.map(r => r.t); c.width = W; c.height = H;
-    if (gym) { gym.wear(S.look); gym.load(tiers.length, tiers, seed); gym.snap(x, W, H, 'route', { x: 430, y: 50, w: 560, h: 1130 }, [{ x: 0, y: 0, w: 480, h: H }]); worn = ''; showGym(); }
+    if (gym) { gym.wear(S.look); if (gym.finish) await gym.finish(); gym.load(tiers.length, tiers, seed); gym.snap(x, W, H, 'route', { x: 430, y: 50, w: 560, h: 1130 }, [{ x: 0, y: 0, w: 480, h: H }]); worn = ''; showGym(); }
     else { x.fillStyle = '#a9dcf0'; x.fillRect(0, 0, W, H); x.drawImage(await pic(routeSvg({ w: 390, h: 620, tiers, seed, hs: 1.1, top: 90, bottom: 60 }).replace(/viewBox="[^"]*"/, 'viewBox="-274 -91 658 823"'), W, H), 0, 0, W, H); }
     const strip = (t, col, size, X, Y) => { x.font = `900 ${size}px Londrina`; if (!col) { x.fillStyle = '#1b1440'; x.fillText(t, X, Y + size * .8); return size * .92; } const w = x.measureText(t).width + size * .95, h = size * 1.2, k = size / 30, a = TORN[tornEnd(t)], b = TORN[(tornEnd(t) + 1) % 4]; x.beginPath(); a.forEach((d, i) => x[i ? 'lineTo' : 'moveTo'](X + d * k, Y + h * i / 6)); b.forEach((d, i) => x.lineTo(X + w - d * k, Y + h * (6 - i) / 6)); x.closePath(); x.fillStyle = col === 'w' ? '#fff' : col === 'k' ? '#1b1440' : TIERS[col].hex; x.fill(); x.fillStyle = col === 'k' || col === 5 ? '#fff' : '#1b1440'; x.fillText(t, X + size * .47, Y + size * .95); return h; };
     let y = 56; for (const [t, col, size = 60] of lines) y += strip(t, col, size, 48, y) + 12; strip('Find the hold nobody else grabs.', 'k', 62, 48, H - 130);

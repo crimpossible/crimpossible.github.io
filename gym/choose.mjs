@@ -5,7 +5,7 @@ import { ROOM, TOP, WIDE, FIRM, EDGE, NAMES, turnOf, chipsOn, rng } from './rout
 const ARM = 1.03, SHO = .92, HALF = .265, HIPJ = .177, LEG = 1.66, RAD = Math.PI / 180;
 // ---------- what things can take, in body weights: [pulled down on, pushed up on, sideways, pulled out from the wall, pushed in]. For a hold that's turned, "down" is towards its good side
 const HAND = [[.52, .1, .28, .30, .3], [1.35, .5, .8, 1.0, .5], [.66, .2, .5, .45, .3], [.62, .1, .30, .20, .3], [.64, .15, .35, .38, .3], [.44, .2, .25, .36, .3]];
-const FOOT = { chip: [3, .01, 1, .10, 1.6], hold: [3, .01, 1, .22, 1.6], mat: [4, .01, 1.6, .01, .01], smear: [1.1, .01, .6, .001, 1.6], press: [.10, .10, .10, .001, .35], heel: [1.5, .1, .6, .55, .4], toe: [.12, .2, .4, .35, .05] }, RUB = { smear: .8, press: .6 };
+export const FOOT = { chip: [3, .01, 1, .10, 1.6], hold: [3, .01, 1, .22, 1.6], mat: [4, .01, 1.6, .01, .01], smear: [1.1, .01, .6, .001, 1.6], press: [.10, .10, .10, .001, .35], heel: [1.5, .1, .6, .55, .4], toe: [.12, .2, .4, .35, .05] }, RUB = { smear: .8, press: .6 };
 // The gentlest set of pushes and pulls that holds the body still, given what each hand and foot is on. u: how near each hand is to its limit (1 is all it can do). swing: the turning that nothing stops
 const M = new Float64Array(42), Y = new Float64Array(6);
 export function balance(c, P) {

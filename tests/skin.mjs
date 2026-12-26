@@ -1,6 +1,6 @@
 // How deep the climber's real skin goes into the real holds. For the tests and for tools/fit_grips.mjs, never for the game.
 // Every point of the skin is bent as the graphics chip bends it, then looked up in a map of how far inside each hold it is.
-import { wallZ } from '../drafts/src/route.mjs';
+import { wallZ } from '../gym/route.mjs';
 const STEP = .0125, BAND = .11; export const MM = 570; // 1 unit is about 57 cm
 export const PARTS = ['hands', 'forearms', 'arms', 'feet', 'shins', 'thighs', 'head', 'body'];
 const PART = n => (/^(wrist|finger)/.test(n) ? 0 : /^lowerarm/.test(n) ? 1 : /^upperarm/.test(n) ? 2 : /^(foot|toe)/.test(n) ? 3 : /^lowerleg/.test(n) ? 4 : /^upperleg/.test(n) ? 5 : /^(head|neck)/.test(n) ? 6 : /^(spine|root|pelvis|clavicle|shoulder)/.test(n) ? 7 : -1);
