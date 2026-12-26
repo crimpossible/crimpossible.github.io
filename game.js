@@ -11,13 +11,13 @@ const say = t => { const l = $('#live'); l.textContent = ''; setTimeout(() => { 
 let toastT; const toast = t => { const e = $('#toast'); e.textContent = t; e.className = 'on'; clearTimeout(toastT); toastT = setTimeout(() => { e.className = ''; }, 3800); };
 
 // ---------------- saved progress ----------------
-const blank = () => ({ v: 1, days: {}, open: {}, runs: [], best: {}, c: { moves: 0, tiers: [0, 0, 0, 0, 0, 0], ai: 0, boulders: 0, projects: 0, clean: 0, shares: 0 }, tp: {}, chalk: 0, tg: { d: '', done: [] }, tr: {}, eggs: [], look: { ...LOOK0 }, set: { snd: 0, rm: 0, mute: 0, flat: 0, still: 0 }, lb: null, auto: null, seen: {}, first: '' });
+const blank = () => ({ v: 1, days: {}, open: {}, runs: [], best: {}, c: { moves: 0, tiers: [0, 0, 0, 0, 0, 0], ai: 0, boulders: 0, projects: 0, clean: 0, shares: 0 }, tp: {}, chalk: 0, tg: { d: '', done: [] }, tr: {}, eggs: [], look: { ...LOOK0 }, set: { snd: 0, rm: 0, mute: 0, flat: 0, still: 0 }, gear: 0, lb: null, auto: null, seen: {}, first: '' });
 let store = null; try { store = window.localStorage; store.getItem(KEY); } catch (e) { store = null; }
 let warned = false;
 const isSave = o => o && typeof o === 'object' && o.v === 1 && o.days && typeof o.days === 'object' && !Array.isArray(o.days);
 function read() {
   const base = blank(); let raw = null;
-  try { raw = store && store.getItem(KEY); if (!raw) return base; const o = JSON.parse(raw); if (!isSave(o)) throw 0; for (const k in base) if (o[k] == null) o[k] = base[k]; else if (base[k] && base[k].constructor === Object) o[k] = { ...base[k], ...o[k] }; for (const k in LOOK0) if (!Number.isInteger(o.look[k]) || !LOOK[k][o.look[k]]) o.look[k] = LOOK0[k]; return o; }
+  try { raw = store && store.getItem(KEY); if (!raw) return base; const o = JSON.parse(raw); if (!isSave(o)) throw 0; if (o.gear == null && o.set) o.set.still = 0; /* before 1.9 a slow phone turned this on for good. Everybody gets a fresh try */ for (const k in base) if (o[k] == null) o[k] = base[k]; else if (base[k] && base[k].constructor === Object) o[k] = { ...base[k], ...o[k] }; for (const k in LOOK0) if (!Number.isInteger(o.look[k]) || !LOOK[k][o.look[k]]) o.look[k] = LOOK0[k]; return o; }
   catch (e) { try { if (raw) store.setItem(KEY + '.broken', raw); } catch (_) {} return base; }
 }
 let S = read();
@@ -203,14 +203,14 @@ const last0 = () => { const r = all().sort((a, b) => b.at - a.at)[0]; return r ?
 
 // ---------------- the 3D gym ----------------
 // gym.js draws it on one canvas behind the page, and each screen leaves a #gap to see it through. gym is undefined while it loads, and false where there's no 3D at all or the player chose simple pictures: then the flat drawings in art.js are used.
-// Where it's too slow to move, it's still the same gym, drawn one still picture at a time like the panels of a comic. A computer with no graphics chip starts that way (soft). (Tests set CRIMP_ANY to skip that.)
+// Where it's too slow to move, it's still the same gym, drawn one still picture at a time like the panels of a comic. A computer with no graphics chip starts that way (soft). Any other gets there a step at a time (gear), between moves: 1 is a slower crowd, 2 and 3 a softer picture, 4 stills. Each visit starts a step higher than the last one ended, so nothing is for good, and it never touches the player's own switch for stills in Settings. (Tests set CRIMP_ANY to skip that.)
 const webgl = any => { try { const c = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: !any }), x = c && c.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return !!c; } catch (e) { return false; } };
 let soft = false; const can3d = () => webgl(window.CRIMP_ANY) || (soft = webgl(true));
-let gym = S.set.flat || !can3d() ? false : undefined, kitbag = null, cv = null, raf = 0, was = 0, worn = '', landing = null, topped = false, lost = 0, pace = [];
-const STILL_CLOCK = false; // true stops all movement while a move's clock is running
+let gym = S.set.flat || !can3d() ? false : undefined, kitbag = null, cv = null, raf = 0, was = 0, worn = '', landing = null, topped = false, lost = 0, pace = [], late = 0, typed = 0;
+S.gear = Math.max(0, S.gear - 1); const STILL_CLOCK = false; // true stops all movement while a move's clock is running
 const wide = matchMedia('(min-width: 900px), (min-width: 560px) and (max-height: 520px)'); // words on the left, gym on the right: the same line as in styles.css
-const VIEW = { home: 'home', play: 'climb', result: 'route', locker: 'dress' }, viewNow = () => VIEW[cur.s] || (wide.matches ? 'home' : ''), flat = () => gym === false, inMove = () => STILL_CLOCK && cur.s === 'play' && !!run() && asking(run()); // the clock is running
-const stills = () => soft || !!S.set.still, moving = () => !!gym && !!VIEW[cur.s] && !calm() && !stills() && !document.hidden && !inMove();
+const VIEW = { home: 'home', play: 'climb', result: 'route', locker: 'dress' }, viewNow = () => VIEW[cur.s] || (wide.matches ? 'home' : ''), flat = () => gym === false, onClock = () => cur.s === 'play' && !!run() && asking(run()), inMove = () => STILL_CLOCK && onClock();
+const stills = () => soft || S.gear > 3 || !!S.set.still, moving = () => !!gym && !!VIEW[cur.s] && !calm() && !stills() && !document.hidden && !inMove();
 function loadGym() {
   if (gym) return; if (!can3d()) { gym = false; toast('This browser can’t show the 3D gym.'); return; } gym = undefined;
   const no = () => { if (gym === undefined) { gym = false; render(); } }, open = () => (GYM.open ? GYM.open() : Promise.resolve({})).then(f => { kitbag = f; if (gym === undefined) showGym(); }).catch(no); // the climber and small pictures. The rest comes after
@@ -222,7 +222,7 @@ function lostGym() { dropGym(); if (++lost < 4) { gym = undefined; setTimeout(sh
 function makeGym() {
   cv = document.createElement('canvas'); cv.id = 'gym'; cv.setAttribute('aria-hidden', 'true'); cv.style.opacity = 0; document.body.prepend(cv); document.body.classList.add('g3'); const mine = cv, no = () => { if (cv === mine) { dropGym(); render(); } };
   try { const g = GYM.makeScene(cv, S.look, { chalk: () => sfx.chalk() }, kitbag); // everything a climb can show is drawn once, unseen, before the picture goes up
-    g.ready().then(() => { if (cv !== mine) return; gym = g; worn = JSON.stringify(S.look); cv.style.opacity = ''; if (soft) while (gym.softer()); else if (S.set.still) gym.softer(); if (cur.s === 'locker') gym.load(N, [1, 3, 2], 3); /* the locker never loads a route itself, and drawing without one fails */ showGym(); crowd(); }).catch(no); }
+    g.ready(S.gear).then(() => { if (cv !== mine) return; gym = g; worn = JSON.stringify(S.look); cv.style.opacity = ''; if (cur.s === 'locker') gym.load(N, [1, 3, 2], 3); /* the locker never loads a route itself, and drawing without one fails */ showGym(); crowd(); }).catch(no); }
   catch (e) { no(); return; }
   mine.addEventListener('webglcontextlost', () => { if (cv === mine) lostGym(); }); // a phone can do this while the game is in the background, or when it runs short of memory
 }
@@ -250,7 +250,7 @@ function place(draw = true) {
 const aside = () => { const g = $('.aside'); if (!wide.matches) { if (g) g.remove(); } else if (!$('#gap')) app.insertAdjacentHTML('beforeend', `<div class="gap aside" id="gap" aria-hidden="true">${flat() ? hero() : ''}</div>`); };
 wide.addEventListener('change', () => { aside(); showGym(); });
 function showGym() {
-  clearTimeout(panelT); const hit = landing; landing = null; if (gym === undefined && kitbag && !cv && viewNow() && !inMove()) makeGym();
+  clearTimeout(panelT); const hit = landing; landing = null; if (gym === undefined && kitbag && !cv && viewNow() && !onClock()) makeGym();
   const v = viewNow(), D = daily(), rec = S.days[today()]; document.body.classList.toggle('g3', !!cv && !!v); const load = (r, t = r.res.map(x => x.t), n = r.res.length) => { gym.load(n, t, r.n || 3, r.res.map(x => x.f), moving()); if (!gym.sim.busy) feet(r, t.length); };
   if (gym && v) try {
     if (cur.s === 'result') { const r = last.rec; load(r); if (topped && !calm() && !stills()) gym.sim.top(); topped = false; }
@@ -264,17 +264,18 @@ function showGym() {
 // Where the climber's hands and feet are goes in the save with the latest catch, so a climb picked up later carries on exactly as it was.
 function feet(r, n) { const x = r.res[n - 1], s = gym && gym.sim; if (!x || x.f || !s || !s.feet || s.i !== n - 1) return; for (const y of r.res) delete y.f; x.f = s.feet(); save(); }
 let panelT = 0; function reach(t, on, r) {
-  let at = 0; const n = r.res.length, sim = gym.sim, hit = () => { if (at < 1) { at = 1; on.hit(); } }, show = () => { if (at < 2) { hit(); at = 2; on.show(); feet(r, n); } }, to = (n, more = 2) => { for (let i = 0; i < 300 && at < n && sim.busy; i++) sim.step(1 / 30); while (more-- && at <= n) sim.step(1 / 30); gym.still(.1); };
+  let at = 0; const n = r.res.length, sim = gym.sim, hit = () => { if (at < 1) { at = 1; on.hit(); } }, show = () => { if (at < 2) { hit(); at = 2; on.show(); feet(r, n); } }, to = (n, more = 2) => { for (let i = 0; i < 300 && at < n && sim.busy; i++) sim.step(1 / 30); while (more-- && at <= n) sim.step(1 / 30); gym.still(.1); if (n > 1) for (let i = 0; i < 300 && sim.busy; i++) sim.step(1 / 30); /* and she settles, ready for the next picture */ };
   if (stills() && sim.ready) sim.ready(t); sim.answer(t, hit, show); wear(); place(false); if (!stills()) { setTimeout(show, 5000); return wake(); }
   to(1, t === 5 ? 12 : 9); panelT = setTimeout(() => { if (!gym) return show(); to(2); show(); }, 450);
 }
 function wake() { if (!raf && moving()) { was = performance.now(); raf = requestAnimationFrame(frame); } }
 function frame(now) {
   raf = 0; if (!moving()) return; raf = requestAnimationFrame(frame); const ms = now - was, act = gym.sim.busy; if (ms < (act ? 4 : 30)) return; was = now; // calm moments run at half speed, to save the battery
-  if (cv.getBoundingClientRect().bottom < 40) return; if (!act) gym.more(); gym.tick(Math.min(.05, ms / 1000));
-  if (act && ms < 400) { pace.push(ms); if (pace.length > 26) { const m = pace.sort((a, b) => a - b)[13]; pace = []; if (m > 27 && !gym.softer() && m > 60) tooSlow(); } } // a softer picture first, then stills
+  if (cv.getBoundingClientRect().bottom < 40) return; if (!act) { if (late) slower(); else if (now - typed > 600) gym.more(); if (!moving()) return; } gym.tick(Math.min(.05, ms / 1000));
+  if (act && ms < 400) { pace.push(ms); if (pace.length > 26) { const m = pace.sort((a, b) => a - b)[13]; pace = []; late = m > [27, 36, 36, 60][S.gear] ? 1 : 0; } } // 33 is a computer saving its battery, not a slow one
 }
-function tooSlow() { S.set.still = 1; save(); for (let i = 0; i < 300 && gym.sim.busy; i++) gym.sim.step(1 / 30); gym.still(); crowd(); }
+function slower() { late = 0; S.gear++; save(); if (!gym.softer()) { gym.still(); crowd(); } }
+addEventListener('input', () => { typed = performance.now(); });
 let sizeT; addEventListener('resize', () => { clearTimeout(sizeT); sizeT = setTimeout(() => place(), 120); });
 { let px = null; addEventListener('pointerdown', e => { px = e.target.closest('#mirror') && !e.target.closest('button') ? e.clientX : null; }); addEventListener('pointermove', e => { if (px === null || !gym || cur.s !== 'locker') return; gym.turn((e.clientX - px) * .012); px = e.clientX; if (!moving()) gym.still(); }); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { px = null; }); }
 
@@ -400,7 +401,7 @@ const screens = {
   },
   settings() {
     const tog = (k, t, h) => `<label class="tick"><input type="checkbox" data-set="${k}" ${S.set[k] ? 'checked' : ''}><span><b>${t}</b><small>${h}</small></span></label>`;
-    app.innerHTML = `${bar('Settings')}<div class="sheet"><section>${tog('snd', 'Sound', 'Clacks, falls and a tune at the top')}${tog('rm', 'Less movement', 'Turns off every animation')}${tog('still', 'Still pictures', 'Draws the gym one picture at a time. It comes on by itself if your phone is slow')}${tog('flat', 'Simple pictures', 'Swaps the 3D gym for plain drawings of the holds')}${API ? tog('mute', 'Don’t count this device', 'Leaves your climbs out of the player totals') : ''}</section>
+    app.innerHTML = `${bar('Settings')}<div class="sheet"><section>${tog('snd', 'Sound', 'Clacks, falls and a tune at the top')}${tog('rm', 'Less movement', 'Turns off every animation')}${tog('still', 'Still pictures', 'Draws the gym one picture at a time. A slow phone may do this by itself for a while')}${tog('flat', 'Simple pictures', 'Swaps the 3D gym for plain drawings of the holds')}${API ? tog('mute', 'Don’t count this device', 'Leaves your climbs out of the player totals') : ''}</section>
       ${API ? `<section><h2>Leaderboard</h2>${listBox()}${named() ? `<p class="hint">Unticking stops new scores going up. Leaving also takes down your name and every score you’ve listed.</p><div class="links">${link('Change name', 'rename')}${link('Leave the leaderboard', 'unjoin')}</div>` : ''}</section>` : ''}
       <section><h2>Your progress</h2><p>Everything is saved in this browser only. Save a copy if you’re changing phone or clearing your browser.</p><div class="links">${link('Save a copy', 'backup')}<label class="link">Load a copy<input type="file" id="restore" accept="application/json,.json" class="sr"></label></div></section>
       <section><h2>Keep it handy</h2><p>${installEvt ? 'Put Crimpossible on your home screen. It works without a signal too.' : 'Use your browser’s “Add to Home Screen” to keep Crimpossible as an app. It works without a signal too.'}</p>${installEvt ? link('Install', 'install') : ''}</section>
