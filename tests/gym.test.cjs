@@ -110,6 +110,9 @@ async function skin() {
     await back(); ok(await feet() === was && await p.evaluate(() => gym.sim.tiers.join()) === tiers, 'a climb carries on with hands and feet where they were: ' + was);
     await p.evaluate(() => { for (const x of S.open.daily.res) delete x.f; save(); }); await back(); ok(await p.evaluate(() => gym.sim.tiers.join()) === tiers && await p.evaluate(() => gym.sim.hand.filter(h => h.w > .5).length + gym.sim.foot.filter(f => f.w > .5).length) >= 3, 'and so does one saved by the version before'); await p.evaluate(() => { S.open.daily.res[3].f = [[1, 'x'], [null]]; save(); }); await back(); ok(await p.evaluate(() => gym.sim.i) === 3, 'a broken one does no harm'); await p.context().close();
   });
+  part(async () => { // an answer that comes while the climber is shaking out an arm
+    const p = await open(), r = await p.evaluate(async () => { startDaily(); const s = gym.sim, out = []; for (const rest of [0, 1]) { gym.load(7, [1, 2], 5); s.ready(1); if (rest) { s.chalk(); for (let i = 0; i < 60; i++) s.step(1 / 60); } const busy = s.busy; let n = 0, on = 0; s.answer(1, () => {}, () => { on = 1; }); while (!on && n++ < 600) s.step(1 / 60); out.push(n / 60, busy); } return out; }); ok(!r[1] && r[3] && r[2] - r[0] < .6, 'she goes for the hold at once, or nearly: ' + r); await p.context().close();
+  });
   part(async () => { // reduced motion
     const p = await open({ calm: true }); ok(await p.evaluate(() => QUEUED()) === 0, 'nothing moves with reduced motion'); await climb(p, [3]); await p.evaluate(() => { const q = prompt(run()), a = q.a[0]; submit(a[0], false); }); ok(await p.locator('.got.wait').count() === 0 && await p.evaluate(() => gym.sim.i === 1 && !gym.sim.busy && QUEUED() === 0), 'the answer shows at once, already on the hold'); await p.context().close();
   });

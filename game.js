@@ -221,7 +221,7 @@ function dropGym() { const g = gym, c = cv; gym = false; cv = null; worn = ''; i
 function lostGym() { dropGym(); if (++lost < 4) { gym = undefined; setTimeout(showGym, 300); } else render(); }
 function makeGym() {
   cv = document.createElement('canvas'); cv.id = 'gym'; cv.setAttribute('aria-hidden', 'true'); cv.style.opacity = 0; document.body.prepend(cv); document.body.classList.add('g3'); const mine = cv, no = () => { if (cv === mine) { dropGym(); render(); } };
-  try { const g = GYM.makeScene(cv, S.look, { chalk: () => sfx.chalk() }, kitbag); // everything a climb can show is drawn once, unseen, before the picture goes up
+  try { const g = GYM.makeScene(cv, S.look, { chalk: () => onClock() || sfx.chalk() }, kitbag); // everything a climb can show is drawn once, unseen, before the picture goes up
     g.ready(S.gear).then(() => { if (cv !== mine) return; gym = g; worn = JSON.stringify(S.look); cv.style.opacity = ''; if (cur.s === 'locker') gym.load(N, [1, 3, 2], 3); /* the locker never loads a route itself, and drawing without one fails */ showGym(); crowd(); }).catch(no); }
   catch (e) { no(); return; }
   mine.addEventListener('webglcontextlost', () => { if (cv === mine) lostGym(); }); // a phone can do this while the game is in the background, or when it runs short of memory
