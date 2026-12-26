@@ -1,6 +1,6 @@
 # Reads the CC0 MakeHuman data (ara3d-data) and builds dressed, posed-ready people. numpy only.
 import json, struct, gzip, numpy as np, os
-A = '/tmp/claude-0/s/264281742879/scratchpad/dl/ara/ara3d-data-1.4.0/package/assets/'
+A = '/tmp/crimpossible-art/data/'
 CAT = json.load(open(A + 'catalog.json'))
 def pack(f):
     b = gzip.open(A + f, 'rb').read(); n = struct.unpack('<I', b[4:8])[0]; h = json.loads(b[8:8 + n]); D = 8 + n; D += -D % 4 if (8 + n) % 4 else 0

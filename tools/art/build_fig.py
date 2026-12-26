@@ -1,10 +1,10 @@
 # blender -b -P build_fig.py : the climber as one skinned mesh. Everything from the CC0 MakeHuman data, plus shoes and a chalk bag made here.
-import sys, os; sys.path[:0] = ['/tmp/claude-0/s/264281742879/scratchpad/work']
+import sys, os; sys.path[:0] = [os.path.dirname(os.path.abspath(__file__))]
 import bpy, bmesh, numpy as np, json
 from mathutils.bvhtree import BVHTree
 from mathutils import Vector
 from mh import *
-OUT = '/tmp/claude-0/s/264281742879/scratchpad/work/out/'; os.makedirs(OUT, exist_ok=True)
+OUT = '/tmp/crimpossible-art/out/'; os.makedirs(OUT, exist_ok=True)
 S = .178; XB = KEEP + ['bag', 'tail1', 'tail2', 'tail3']; B0 = {n: i for i, n in enumerate(XB)}
 def place(p, foot): q = p * S; q = q * [-1, 1, -1]; q[:, 1] -= foot; return q
 def to_blender(name, p, t, w, uvc=None, u=None):

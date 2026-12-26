@@ -1,9 +1,9 @@
 # blender's python: tail weights, chalk bag, built-in shade, then one compact file
-import sys; sys.path[:0] = ['/tmp/claude-0/s/264281742879/scratchpad/work']
+import sys, os; sys.path[:0] = [os.path.dirname(os.path.abspath(__file__))]
 import numpy as np, pickle, json, struct
 from mathutils.bvhtree import BVHTree
 from mathutils import Vector
-OUT = '/tmp/claude-0/s/264281742879/scratchpad/work/out/'; D = pickle.load(open(OUT + 'kit.pkl', 'rb')); KIT = [q for q in D['parts'] if q.get('kit')]; D['parts'] = [q for q in D['parts'] if not q.get('kit')]; XB, J, parts, CELL = D['XB'], D['J'], D['parts'], D['CELL']; B = {n: i for i, n in enumerate(XB)}
+OUT = '/tmp/crimpossible-art/out/'; D = pickle.load(open(OUT + 'kit.pkl', 'rb')); KIT = [q for q in D['parts'] if q.get('kit')]; D['parts'] = [q for q in D['parts'] if not q.get('kit')]; XB, J, parts, CELL = D['XB'], D['J'], D['parts'], D['CELL']; B = {n: i for i, n in enumerate(XB)}
 def normals(p, t):
     n = np.zeros_like(p); f = np.cross(p[t[:, 1]] - p[t[:, 0]], p[t[:, 2]] - p[t[:, 0]]); [np.add.at(n, t[:, c], f) for c in range(3)]; return n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
 def weld(name, p, t, uvt, w, mat, N=None, d=None):

@@ -1,9 +1,9 @@
 # blender -b -P build_folk.py : six gym-goers, light enough to draw all together
-import sys; sys.path[:0] = ['/tmp/claude-0/s/264281742879/scratchpad/work']
+import sys, os; sys.path[:0] = [os.path.dirname(os.path.abspath(__file__))]
 import bpy, numpy as np, json
 from mh import *
-import mh; exec(open('/tmp/claude-0/s/264281742879/scratchpad/work/build_fig.py').read().split("bpy.ops.wm.read_factory")[0].split("OUT = ")[1].join(['OUT = ', '']))
-src = open('/tmp/claude-0/s/264281742879/scratchpad/work/export_fig.py').read(); exec('import struct\n' + src[src.index('def write('):src.index("if __name__")]); exec(src[src.index('def weld('):src.index("h = D['hair']")])
+import mh; exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'build_fig.py')).read().split("bpy.ops.wm.read_factory")[0].split("OUT = ")[1].join(['OUT = ', '']))
+src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'export_fig.py')).read(); exec('import struct\n' + src[src.index('def write('):src.index("if __name__")]); exec(src[src.index('def weld('):src.index("h = D['hair']")])
 from mathutils.bvhtree import BVHTree
 from mathutils import Vector
 bpy.ops.wm.read_factory_settings(use_empty=True)

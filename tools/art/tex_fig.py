@@ -1,6 +1,6 @@
 # The climber's one picture (colour) and its relief, in three treatments. Photo sources are CC0 (MakeHuman). Logos are painted out.
 import cv2, numpy as np, sys
-A = '/tmp/claude-0/s/264281742879/scratchpad/dl/ara/ara3d-data-1.4.0/package/assets/textures/'; OUT = 'out/'
+A = '/tmp/crimpossible-art/data/textures/'; OUT = 'out/'
 rs = np.random.RandomState(4)
 def rd(f, n, fl=cv2.IMREAD_COLOR): return cv2.resize(cv2.imread(A + f, fl), (n, n), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
 def col(h): return np.array([int(h[i:i + 2], 16) / 255 for i in (5, 3, 1)], np.float32)

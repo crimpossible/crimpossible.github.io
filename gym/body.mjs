@@ -148,9 +148,10 @@ function legCost(L, c, k, wall, P, s, r, o) {
   const over2 = (a, b, u, m) => { const x = a[0] + (b[0] - a[0]) * u, y = a[1] + (b[1] - a[1]) * u; return Math.max(0, (wall.over || wall)(x, y) + m - a[2] - (b[2] - a[2]) * u); }; r[o + 7] = (wall.over ? over2(L.hj, L.kn, .4, .17) + over2(L.hj, L.kn, .72, .16) + over2(L.hj, L.kn, 1, .135) + over2(L.kn, L.an, .3, .11) + over2(L.kn, L.an, .62, .09) : Math.max(0, z(L.kn) + .115 - L.kn[2]) + over2(L.hj, L.kn, .6, .115) + over2(L.kn, L.an, .5, .075)) * 26; r[o + 8] = Math.max(0, z(L.an) + .07 - L.an[2]) * 20; r[o + 9] = c.hook === 'heel' ? Math.max(0, wall(L.an[0], L.an[1]) + .05 - (L.an[2] - .06 * L.F[1][2] - .33 * L.F[2][2])) * 20 : Math.max(0, .13 - L.kn[1]) * 20;
   r[o + 10] = s && s.knee ? (L.bend - s.knee[k]) * s.kneeW : 0; r[o + 11] = a * .10 + Math.max(0, a - .55) * (s ? 1.1 : .2); r[o + 12] = s ? Math.max(0, Math.abs(t) - .45) * .9 + Math.max(0, d - .3) * .9 : 0;
 }
+export const armIn = (A, wall) => [0, .3, .6].reduce((n, e) => { const p = mix(A.sh, A.el, e); return n + Math.max(0, wall.over(p[0], p[1]) + .15 - p[2]); }, 0); // how far an upper arm is into a hold
 function armCost(A, c, k, wall, T, s, r, o) {
   const sg = k ? 1 : -1, w = c.w ?? 1, [u, b, x, t] = shoulderAngles(T.R, A, sg), [wb, ws, p] = wristAngles(A, sg); r[o] = A.gap * 60 * w; r[o + 1] = A.under * 40; r[o + 2] = Math.max(0, Math.sin(b) - armBackMost(u) + .06) * 14; r[o + 3] = Math.max(0, x - (RANGE.armAcross * RAD - NEAR)) * 14; r[o + 4] = over(t, LH.t) * 10; r[o + 5] = over(wb, LH.w) * 10; r[o + 6] = over(ws, LH.s) * 10; r[o + 7] = over(p, LH.p) * 10;
-  r[o + 8] = Math.max(0, wall(A.el[0], A.el[1]) + .10 - A.el[2]) * 26; r[o + 9] = s && s.elbow ? (A.bend - s.elbow[k]) * s.elbowW[k] : 0; r[o + 10] = ws * .3; r[o + 11] = (A.fwd > .3 ? A.fwd - .3 : 0) * 3;
+  r[o + 8] = Math.max(0, wall(A.el[0], A.el[1]) + .10 - A.el[2]) * 26; if (s && s.arms) r[o + 8] += armIn(A, wall) * 14; r[o + 9] = s && s.elbow ? (A.bend - s.elbow[k]) * s.elbowW[k] : 0; r[o + 10] = ws * .3; r[o + 11] = (A.fwd > .3 ? A.fwd - .3 : 0) * 3;
 }
 const NB = 40, NR = NQ + 2 * RL + 2 * RA + NB;
 function bodyCost(sk, B, q, c, wall, W, r, o) { // what depends on the whole of the body

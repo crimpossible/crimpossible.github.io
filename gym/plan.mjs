@@ -1,6 +1,6 @@
 // The positions a move passes through. choose.mjs says which way to climb it, this works out the real body for each part of it, and body.mjs keeps every one of them possible for a person. No drawing and no clock, so it can run beside the page instead of in it (worker.mjs).
 import { sub, dist, lerp, clamp, norm, orth, cross } from './vec.mjs';
-import { NQ, RAD, solve, skeleton, sm } from './body.mjs';
+import { armIn, NQ, RAD, solve, skeleton, sm } from './body.mjs';
 import { take, GRIPS } from './hands.mjs';
 import { turnOf, start, ROOM, TOP, WIDE, FIRM } from './route.mjs';
 import { makeChooser } from './choose.mjs';
@@ -44,7 +44,7 @@ export function makePlanner(J, wallZ) {
   // ---------- a position: two hands, two feet and a manner, turned into a body by the solver a little at a time. G: the wall and what's on it
   function* find(c, st, G, n = 16) {
     const H = [st.x, st.y, 0], w = Z(), q0 = Z(); H[2] = wallZ(st.x, st.y) + st.off; q0.set([...H, st.yaw || 0, st.pitch ?? .04, st.roll || 0, st.bend || 0, 0, st.twist ?? -(st.yaw || 0) * .45, st.ph[0], st.th[0], st.ph[1], st.th[1], st.wing?.[0] || 0, st.wing?.[1] || 0]); w.set([.15, st.yW ?? .12, .1, 1.6, .9, .5, .8, .45, .8, .30, .45, .30, .45, .22, .22]); if (st.wing) w[13] = w[14] = .7; if (st.yawW) w[3] = st.yawW; if (st.hook !== undefined) w[9 + st.hook * 2] = w[10 + st.hook * 2] = 1.5;
-    const W = { q: q0, w, style: { elbow: st.elbow, elbowW: st.elbowW, knee: st.knee, kneeW: st.kneeW ?? .35, off: st.off, offW: 5, span: st.span, wall: wallZ, mid: [st.x, 0], midW: [st.xW ?? 2.4, 0], load: st.load ?? .5, shoulders: .3 } }; let best = null;
+    const W = { q: q0, w, style: { arms: st.arms, elbow: st.elbow, elbowW: st.elbowW, knee: st.knee, kneeW: st.kneeW ?? .35, off: st.off, offW: 5, span: st.span, wall: wallZ, mid: [st.x, 0], midW: [st.xW ?? 2.4, 0], load: st.load ?? .5, shoulders: .3 } }; let best = null;
     if (st.from) { let r = { q: st.from, cost: 1e9 }; for (let i = 0; i < n; i++) { const was = r.cost; r = solve(sk, r.q, c, G, W, 1, 1e-3); yield; if (was - r.cost < 2e-4 * was && i > 5) break; } if (r.cost < 3) return { q: r.q, B: r.B, cost: r.cost, c }; best = r; } // on from the last position, so nothing has to unwind on the way
     // a knot it can't get out of from here is tried again from further off the wall, then lower, then higher
     for (const [dz, dy, dx] of [[0, 0, 0], [.26, 0, 0], [.18, -.26, 0], [.14, .22, 0], [.2, 0, .2], [.2, 0, -.2]]) {
@@ -54,14 +54,14 @@ export function makePlanner(J, wallZ) {
     return { q: best.q, B: best.B, cost: best.cost, c };
   }
   // hanging on after move k, hands and feet where st says
-  function* rest(k, tiers, st, from) { const r = yield* rest1(k, tiers, st, from); if (r.cost < 5 || k < 0) return r; const p = yield* rest1(k, tiers, st, r.q, 1); return p.cost < r.cost ? p : r; } // where a hold's own way doesn't fit the gap, an ordinary one
-  function* rest1(k, tiers, st, from, plain) {
+  function* rest(k, tiers, st, from) { const r = yield* rest1(k, tiers, st, from); if (k < 0) return r; if (r.cost >= 5) { const p = yield* rest1(k, tiers, st, r.q, 1); return p.cost < r.cost ? p : r; } const G = ground(tiers), deep = b => armIn(b.B.arm[0], G) + armIn(b.B.arm[1], G), was = deep(r); if (was < .03) return r; const p = yield* rest1(k, tiers, st, r.q, 0, 1); return p.cost < 5 && deep(p) < was * .6 ? p : r; } // an arm resting in a hold or a foot chip gets one more try, minding it // where a hold's own way doesn't fit the gap, an ordinary one
+  function* rest1(k, tiers, st, from, plain, arms) {
     const G = ground(tiers); if (k < 0) { const c = { hand: [{ ...none }, { ...none }], foot: [mat(-.2, .92), mat(.21, .84)] }, q0 = Z(); q0.set([0, 1.5, 1.32, 0, .02, 0, .02, 0, 0, .2, 0, .24, 0, 0, 0]); c.hand.forEach((h, i) => { h.p = [sign(i) * .4, 1.36, 1.26]; h.R = [[0, 0, sign(i)], [0, -1, 0], [sign(i), 0, 0]]; h.give = .6; }); let r; for (let i = 0; i < 6; i++) { r = solve(sk, r ? r.q : q0, c, G, { q: q0, w: Z().fill(1.2) }, 1); yield; } return { ...r, c }; }
     const hand = [0, 1].map(i => grab(st.hand[i], i, tiers)), foot_ = st.foot.map(f => foot(f, tiers)), up = foot_[1].p[1] > foot_[0].p[1] ? 1 : 0, a = foot_[1 - up], b = foot_[up];
     const T = !hand[1] || (hand[0] && hand[0].p[1] > hand[1].p[1]) ? 0 : 1, top = hand[T], oth = hand[1 - T], u = sign(T), S = REST[plain ? 0 : top.t], L = REST[oth ? oth.t : 0], m = (p, f = .3) => S[p] * (1 - f) + L[p] * f; if (!oth) hand[1 - T] = { ...none, p: [-u * .5, top.p[1] - 1.3, .75] };
     const ph = [S.out ?? .5, S.out ?? .5], knee = [.42, .42]; knee[up] = b.p[1] - a.p[1] > .25 ? 1.3 : .7; if (S.in && b.on === 'hold') { foot_[up] = { ...b, edge: -1 }; ph[up] = -.45; ph[1 - up] = .8; knee[up] = .9; } // turned side on, standing on the outside edge of the higher foot
     const mid = (foot_[0].p[0] + foot_[1].p[0]) / 2, hx = top.p[0], x = lerp(mid * .55 + (hx + (oth ? oth.p[0] : 0)) * .2, hx, S.under * .5) - u * S.lean, oe = S.other || Math.max(.12, L.elbow), elbow = [oe, oe], eW = [.5, .5]; elbow[T] = S.elbow; eW[T] = 1.1; const h = -m('heel'), xs = [top, oth || top, ...foot_].map(f => f.p[0]); // the weight stays between what holds it
-    return yield* find({ hand, foot: foot_ }, { from, span: [Math.min(...xs) + .07, Math.max(...xs) - .07], off: m('off'), x, y: Math.max(a.p[1] + .74, b.p[1] + .30, top.p[1] - 1.66 - S.low), yW: .7, xW: 2.6, yaw: (S.in ? sign(up) : u) * m('open', .15), yawW: S.in ? 3 : 2, roll: u * (S.roll || 0), pitch: S.pitch, bend: m('bend'), elbow, elbowW: eW, knee, kneeW: .3, ph, th: [a, b].some(f => f.on === 'mat') ? foot_.map(f => (f.on === 'mat' ? 0 : h)) : [h, h] }, G);
+    return yield* find({ hand, foot: foot_ }, { from, span: [Math.min(...xs) + .07, Math.max(...xs) - .07], off: m('off'), x, y: Math.max(a.p[1] + .74, b.p[1] + .30, top.p[1] - 1.66 - S.low), yW: .7, xW: 2.6, yaw: (S.in ? sign(up) : u) * m('open', .15), yawW: S.in ? 3 : 2, roll: u * (S.roll || 0), pitch: S.pitch, bend: m('bend'), elbow, elbowW: eW, arms, knee, kneeW: .3, ph, th: [a, b].some(f => f.on === 'mat') ? foot_.map(f => (f.on === 'mat' ? 0 : h)) : [h, h] }, G);
   }
   // where the hands are after a move, and where the feet go to rest
   function* after(st, m, tiers) {

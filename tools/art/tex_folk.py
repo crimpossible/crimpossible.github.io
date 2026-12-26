@@ -1,6 +1,6 @@
 # The crowd's one picture, 8 cells of 512. Photo sources are CC0 (MakeHuman); its logos and web address are painted out here.
 import json; from sty import *
-A = '/tmp/claude-0/s/264281742879/scratchpad/dl/ara/ara3d-data-1.4.0/package/assets/textures/'; W = json.load(open('out/who.json')); at = np.zeros((1024, 2048, 4), np.float32); at[..., 3] = 1
+A = '/tmp/crimpossible-art/data/textures/'; W = json.load(open('out/who.json')); at = np.zeros((1024, 2048, 4), np.float32); at[..., 3] = 1
 hx = lambda h: np.array([int(h[i:i + 2], 16) / 255 for i in (5, 3, 1)], np.float32)
 def rd(f, w, h, fl=cv2.IMREAD_UNCHANGED):
     for e in ('.jpg', '.png'):

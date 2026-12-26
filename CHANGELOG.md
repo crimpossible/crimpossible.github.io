@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.9.0
+
+The new look: a gym painted like a graphic novel, and a climber who climbs like a real one. Nothing about the questions, answers, scoring or leaderboard changed, and the Worker doesn't need pasting in.
+
+- A new climber with a real body. For every catch they pick the easiest way up: flags, drop knees, heel hooks, high steps, lock-offs, crosses, deadpoints and jumps, with footholds set for the route. The same day and the same catches always give the same moves.
+- Hands close round each hold and stay on it. Misses slip, swing or pop off in four different ways.
+- A new gym: painted light and shade, people watching, and a camera that leans over to show the hold just caught.
+- Everything in the locker is redrawn on the new climber: four shapes, seven kinds of hair, all the clothes, colours and hats. Saved climbers keep the same choices.
+- The climber breathes, shifts and shakes out while the clock runs. Reduced motion and Less movement stop it as before.
+- Slow devices step down a little at a time, and every visit tries a better picture again. Anyone stuck on still pictures gets a fresh try.
+- The first screen and the first question come up before the art. Bigger pictures arrive between moves.
+- Climbs started before the update carry on where they were.
+- The share picture, icons, climbing holds page and simple pictures match the new look.
+
 ## 1.8.2 (25 December 2026)
 
 Crimpossible opens on older iPhones, back to iOS 15 (an iPhone 7). **The Worker needs pasting in** (step 3, number 2 of `SETUP.md`): this one has everything from 1.8.1 too.

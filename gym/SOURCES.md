@@ -1,32 +1,26 @@
-# Draft B, the graphic novel: what's here and where it came from
+# The gym and the climber: how they're made and where everything came from
 
-Noah chose this look out of three. This is the sample for Noah to check before the full version. Nothing in the live game uses this folder.
+`CLAUDE.md` says what each file in this folder does. `files/` holds the models (`.bin`) and pictures (`.webp`). The ones ending in `_s` are small, for a climb to start with.
 
-- `index.html`, `page.css`, `page.js`, `text.js`: the review page. It also needs the game's own `fonts/`, added when the page is published.
-- `src/`: how the climber moves and is drawn, bundled into `files/stage.js`.
-  - `body.mjs`: bones, joints and how far each goes, weight, and the sums that find a position a person could really be in.
-  - `route.mjs`: the setter. Where the holds and footholds go, and what each gap asks for.
-  - `choose.mjs`: the climber's head. Every sensible way of making each catch, what it costs her, and the easiest one, with the next hold in mind. The same day and the same catches always give the same moves.
-  - `plan.mjs`: works the chosen move out with her real body. If her arms or legs turn out too short for it, she takes the next easiest.
-  - `climb.mjs`: the moves in time, the catch, misses, rests, chalk and shaking out.
-  - `think.js`: runs `plan.mjs` away from the picture, so working out the next move never holds a frame up. Bundled into `files/think.js`.
-  - `places.mjs`: the routes and single moves the review page plays.
-  - `hands.mjs`: how each hand takes each hold, looked up in `grips.mjs`, which `tools/fit_grips.mjs` makes by closing the real skin on the real holds (measured with `tests/skin.mjs`). `vec.mjs`: small sums, written to be quick. `shapes.js`: the holds. `rig.js`: from joints to the skin.
-  - `scene.js`, `look-b.js`, `hall.js`, `folk.js`: the wall, the style, the gym and the people watching.
-- `files/`: the models (`.bin`) and pictures (`.webp`), made in Blender and Python. `b_fig_n`, `s_fig` and `s_wall` are the light ones a climb can start with.
-- `tools/`: the scripts that made them. They still point at the temporary folder they ran in, so the paths need changing before the full version uses them.
-- Test: `node tests/gym.test.cjs climber` (add a number for how many whole routes to climb and measure).
+## Making the art again
+
+The models and pictures are made in Blender and Python by `tools/art/`, never by hand. They work in `/tmp/crimpossible-art`, and need the MakeHuman data there as `data/`: `npm pack ara3d-data@1.4.0`, unpack it, and copy its `assets` folder. Run everything from `/tmp/crimpossible-art`.
+
+1. The climber: `blender -b -P build_fig.py`, then `build_kit.py` (the locker: clothes, hair, hats and the four shapes), then `export_fig.py`. `pack.py out/climber.bin gym/files/climber.bin`, and the same for `kit.bin`.
+2. Their colours: `tex_fig.py`, `tex_paint.py`, then `tex_kit.py`.
+3. The people watching, the hall and the wall: `build_folk.py`, `build_gym.py`, `tex_folk.py`, `tex_hall.py`, `tex_wall.py`, then `packtex.py`.
+4. If a hold, a hand or a finger changed: `node tools/art/fit_grips.mjs`, which closes the real skin on the real holds and writes `grips.mjs`.
 
 ## Outside material
 
 | What | From | Licence |
 | --- | --- | --- |
-| Body shapes, skeleton, skin, eyes, eyebrows, hair, casual clothes and trainers of the climber and the people watching | MakeHuman data (makehumancommunity.org), read from the npm package `ara3d-data` 1.4.0. Released September 2020 by Data Collection AB, Joel Palmius and Jonas Hauquier, with some clothes and hair from the community's CC0 packs | CC0 1.0 |
+| The climber: body shapes, skeleton, skin, eyes (`eyes_low-poly`), eyebrows (`eyebrow003`), hair (`ponytail01`, `short02`, `rehmanpolanski_hair_bun_brown`, `culturalibre_hair_01`), T-shirt and jeans (`casualsuit01`). The people watching: bodies, hair, clothes and trainers | MakeHuman data (makehumancommunity.org), read from the npm package `ara3d-data` 1.4.0. Released in September 2020 by Data Collection AB, Joel Palmius and Jonas Hauquier. Some hair and clothes are from the MakeHuman community's CC0 packs, by Margaret Toigo, Elvaerwyn, rehmanpolanski, culturalibre and others | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/): free for any use, no credit needed |
 | Drawing library, and fflate inside it for unpacking | three.js 0.188 (threejs.org), fflate | MIT |
 
 The MakeHuman logos are painted out, and the unclothed parts of the skin pictures are blanked. The movement data in that package was not used.
 
-Made for Crimpossible: the hall and its light, the wall, the holds, the climbing shoes, the chalk bag, all movement and the style. Nothing was copied from Skedaddle. The site couldn't be opened from the build machine, so the brief's description was the only reference.
+Made for Crimpossible: the hall and its light, the wall, the holds, the climbing shoes, the chalk bag, the hoodie, shorts, leggings, joggers, hats, glasses, headscarf, curls and beard, all movement and the style. Nothing was copied from another game.
 
 ## How far joints go (`RANGE` in `body.mjs`)
 

@@ -6,7 +6,7 @@ A free daily climbing game and quiz. You get seven climbing prompts a day and 25
 
 - A new route every day, with streaks, an archive and an optional leaderboard
 - Bouldering practice by topic, with or without a clock
-- A climber you can dress, on a 3D gym wall drawn like a printed comic
+- A climber you can dress, on a 3D gym wall painted like a graphic novel
 - Free, with no sign-up and no adverts, on phones and computers
 
 [How to play](https://crimpossible.github.io/how-to-play.html) · [Privacy](https://crimpossible.github.io/privacy.html) · [What’s new](CHANGELOG.md)

@@ -1,6 +1,6 @@
-# The locker's colours, added to the climber's picture (out/b_fig.webp, from tex_ab.py), and mop.webp, the hair she can change to. Run after export_fig.py. Photo sources are CC0 (MakeHuman).
+# The locker's colours, added to the climber's picture (out/b_fig.webp, from tex_paint.py), and mop.webp, the hair she can change to. Run after export_fig.py. Photo sources are CC0 (MakeHuman).
 import cv2, numpy as np, os, struct, json; from sty import *
-A = '/tmp/claude-0/s/264281742879/scratchpad/dl/ara/ara3d-data-1.4.0/package/assets/textures/'; H_ = '/home/user/crimpossible.github.io/gym/files/'; rd = lambda f, n: cv2.resize(cv2.imread(A + f, -1), (n, n), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
+A = '/tmp/crimpossible-art/data/textures/'; H_ = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../gym/files/'); rd = lambda f, n: cv2.resize(cv2.imread(A + f, -1), (n, n), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
 col = lambda h: np.array([int(h[i:i + 2], 16) / 255 for i in (5, 3, 1)], np.float32)
 def load(f):
     b = open(f, 'rb').read(); n = struct.unpack_from('<I', b, 4)[0]; H = json.loads(b[8:8 + n]); o = 8 + n; v = np.frombuffer(b, np.uint8, H['v'] * 24, o).reshape(-1, 24); UV = v[:, 12:16].copy().view('<u2').astype(np.float32) / 65535; I = np.frombuffer(b, '<u2', H['i'], o + H['v'] * 24); return UV, I, {q[0]: q[1:] for q in H['groups']}
@@ -33,6 +33,6 @@ for f, x, y in [('short02', 0, 0), ('rehmanpolanski_hair_bun_brown', 512, 0), ('
     a = cv2.imread(A + f'hair_{f}.png', -1).astype(np.float32) / 255; g = gray(a[..., :3]); al = a[..., 3]; g = np.where(al > .1, g, g[al > .5].mean()); g = cv2.resize(g, (512, 512), interpolation=cv2.INTER_AREA); al = cv2.resize(al, (512, 512), interpolation=cv2.INTER_AREA); g = paint(np.repeat(g[..., None], 3, 2), 3, 1, .8)[..., 0]; s = al > .5; g = np.clip(.5 + (g - g[s].mean()) / max(.05, g[s].std()) * .15, .1, 1); mop[y:y + 512, x:x + 512, :3] = g[..., None]; mop[y:y + 512, x:x + 512, 3] = al
 from PIL import Image
 for f, a, q in [('mop.webp', mop, 55), ('mop_s.webp', small(mop, 256), 50)]: Image.fromarray(np.clip(np.round(a[..., [2, 1, 0, 3]] * 255), 0, 255).astype(np.uint8)).save(H_ + f, quality=q, alpha_quality=50, method=6); print(f, os.path.getsize(H_ + f))
-cv2.imwrite('../tmp/f4/fig2.png', cv2.resize(at[..., :3] * 255, (900, 900))); a = at[..., :3]
+a = at[..., :3]
 for k, q in [('skin', ['arms', 'head']), ('tee', ['shirt']), ('jean', ['jeans']), ('hair', ['hair'])]: m = mask(q, 2048, 0) & (at[..., 3] > .5); print(k, np.median(a[m], 0)[::-1].round(3), a[m].mean(0)[::-1].round(3))
 q = a[1024:1536, 1024:1536].reshape(-1, 3); print('shoe', q[(q[:, 2] - q[:, 0]) > .5].mean(0)[::-1].round(3))

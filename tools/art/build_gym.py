@@ -1,8 +1,8 @@
 # blender -b -P build_gym.py -- <a|b|c> <size> <samples> : models the hall, unwraps it into one picture, and bakes the light into it.
-import sys; sys.path[:0] = ['/tmp/claude-0/s/264281742879/scratchpad/work']
+import sys, os; sys.path[:0] = [os.path.dirname(os.path.abspath(__file__))]
 import bpy, bmesh, math, random, numpy as np, json, struct, time
 from mathutils import Vector, Matrix
-STY, SIZE, SPP = sys.argv[sys.argv.index('--') + 1], int(sys.argv[-2]), int(sys.argv[-1]); OUT = '/tmp/claude-0/s/264281742879/scratchpad/work/out/'; random.seed(5); R = random.uniform
+STY, SIZE, SPP = sys.argv[sys.argv.index('--') + 1], int(sys.argv[-2]), int(sys.argv[-1]); OUT = '/tmp/crimpossible-art/out/'; random.seed(5); R = random.uniform
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene
 hx = lambda h: tuple(((int(h[i:i + 2], 16) / 255 + .055) / 1.055) ** 2.4 for i in (1, 3, 5))
 PAL = dict(navy='#2c4a7c', navy2='#263f6b', coral='#f58d6c', coral2='#e77a5a', cream='#ffe9c9', cream2='#f3d9b4', sky='#a9dcf0', sky2='#8ccbe4', brick='#c98a72', concrete='#b9b4ae', steel='#55607a', dark='#2a2d45', white='#f4efe6', wood='#d9ab74', plaster='#efe3d0', rope='#e9e2d2', green='#5f8a63', holdN='#30508a', holdC='#fff1da', holdS='#7fbfdb', holdK='#d8684a')

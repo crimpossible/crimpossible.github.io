@@ -14,7 +14,7 @@ import S from './look.js';
 export { HOLD, CHIP, makeRig, loadBin, makeWardrobe }; // for tests/skin.mjs
 export const COL = [0, '#f6c21c', '#ff7a2b', '#1fb898', '#f0428f', '#5c2bdf'].map(c => new T.Color().setStyle(c || '#000', T.LinearSRGBColorSpace)); const POW = [.5, .55, .65, .75, .95, 1.4], XL = -2.3, XR = 1.32, TOP = 15.5;
 const get = f => (window.GYM_FILES ? Promise.resolve(Uint8Array.from(atob(GYM_FILES[f]), c => c.charCodeAt(0)).buffer) : fetch('gym/files/' + f).then(r => { if (!r.ok) throw Error(f); return r.arrayBuffer(); })); // a preview carries its files inside it
-const image = b => createImageBitmap(new Blob([b]), { premultiplyAlpha: 'none' }).catch(async () => { const i = new Image(); i.src = URL.createObjectURL(new Blob([b], { type: 'image/webp' })); await i.decode(); return i; });
+const image = b => (async () => createImageBitmap(new Blob([b], { type: 'image/webp' }), { premultiplyAlpha: 'none' }))().catch(async () => { const i = new Image(); i.src = URL.createObjectURL(new Blob([b], { type: 'image/webp' })); await i.decode(); return i; });
 // everything makeScene() can't start without
 let light = null; export const open = look => (light ||= Promise.all([get('climber.bin'), get('think.js'), look && needsKit(look) ? get('kit.bin') : null, ...S.pics.map(async p => p[4] && image(await get(p[4])))]).then(([body, think, kit, ...small]) => ({ body, think, kit, small })).catch(e => { light = null; throw e; }));
 let sd = 11; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647, R = (a, b) => a + rnd() * (b - a);

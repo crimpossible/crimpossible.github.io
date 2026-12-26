@@ -408,7 +408,7 @@ export default {
     const site = (() => { try { return new URL(env.SITE).origin; } catch (e) { return ''; } })(), from = req.headers.get('origin') || '', H = { 'access-control-allow-origin': site, vary: 'origin', 'cache-control': 'no-store', 'content-type': 'application/json' };
     const send = (v, s = 200) => new Response(JSON.stringify(v), { status: s, headers: H }), path = new URL(req.url).pathname;
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...H, 'access-control-allow-methods': 'POST', 'access-control-allow-headers': 'content-type' } });
-    if (req.method === 'GET') return send({ ok: 1, game: 'Crimpossible', version: '1.8.2', set: { SITE: !!site, DB: !!env.DB, ANTHROPIC_API_KEY: !!env.ANTHROPIC_API_KEY, ADMIN_KEY: String(env.ADMIN_KEY || '').trim().length > 11 } });
+    if (req.method === 'GET') return send({ ok: 1, game: 'Crimpossible', version: '1.9.0', set: { SITE: !!site, DB: !!env.DB, ANTHROPIC_API_KEY: !!env.ANTHROPIC_API_KEY, ADMIN_KEY: String(env.ADMIN_KEY || '').trim().length > 11 } });
     if (req.method !== 'POST') return send({ e: 'method' }, 405);
     if (!site || from !== site) return send({ e: 'origin' }, 403);
     if (!env.DB) return send({ e: 'no database' }, 503);
