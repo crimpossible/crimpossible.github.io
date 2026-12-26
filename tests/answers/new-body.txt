@@ -805,7 +805,7 @@ Cold weather = cold weather, cold, the cold, exposure to cold
 Hot baths = hot baths, hot shower, long baths
 Rough rock = sharp rock, rough holds, sharp granite, sharp crimps
 Rope burn = rope burn, rope burns
-Chalk = chalk, too much chalk, forgetting chalk
+Chalk = chalk, too much chalk
 Cuts = cuts, paper cuts, cutting them
 Blisters = blisters, blister
 Sun = sun, sunburn
@@ -887,7 +887,7 @@ Dirty hands = dirty hands
 Dry stone walling = bricks
 Metal = metal
 Warts = warts
-! gloves
+! forgetting chalk, gloves
 @529 Name something at home you could lift instead of gym weights.
 Water bottles = water bottles, water bottle, milk bottles, dumbbell made of bottles, litre bottles, 2l bottle of water
 Tins = tins of beans, tin cans, soup cans, baked beans, tins, soup tins, tin of tomatoes

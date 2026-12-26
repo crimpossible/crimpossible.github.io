@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.11.0
+
+Fixes from the retest of 1.10.0. The Worker doesn't need pasting in.
+
+- Playing in two tabs can't lose a finished Daily, chalk or the choice to climb privately. Each tab takes in what the other has saved before it saves anything. If both are on the same move, the older one stops and offers to carry on.
+- "More points would have been" only names a grade the holds can reach: a 670 says 30 more for 9c, not 5 for 9b. Grades themselves haven't changed.
+- With no clock, time away from the prompt no longer counts towards "under 10 seconds".
+- An unfinished climb in a damaged copy is mended when it's loaded, so a wrong answer can't break it.
+- Starting another climb asks first if an answer has been typed on the first problem.
+- "Larry Honnold" isn't Alex, and "forget my harness" isn't a harness.
+- While the 3D gym loads there's a picture of the wall instead of plain blue.
+- After an update, new game files are never mixed with an old saved answer list.
+- Home has a link to today's targets, once you've started your first Daily.
+
 ## 1.10.0
 
 Fixes from a full audit of the game. **The Worker needs pasting in** (step 3, number 2 of `SETUP.md`). The game works with the old one until then.

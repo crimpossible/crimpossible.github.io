@@ -98,6 +98,7 @@ dialog { border: var(--edge); border-width: 3px 0 0; padding: 20px var(--in) 0; 
 
 /* the 3D gym sits behind the page, and .gap is the part of it the page leaves clear */
 #gym { display: none; position: absolute; left: 0; top: 0; width: 100%; height: 100vh; } .g3 #gym { display: block; } body[data-screen=locker] #gym { position: fixed; }
+.hang::before { content: ""; position: absolute; inset: 0 0 auto; height: 100vh; z-index: -1; background: url(gym/files/wait.webp) 50% 50% / cover; } /* a photo of the gym, until the gym itself is up */
 .hang #gap::after { content: "Putting the wall up…"; position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); font: var(--name); background: #fff; padding: 3px 15px 5px; white-space: nowrap; clip-path: polygon(3px 0, 0 17%, 4px 34%, 2px 50%, 5px 64%, 1px 83%, 3px 100%, calc(100% - 4px) 100%, calc(100% - 1px) 86%, calc(100% - 5px) 69%, calc(100% - 2px) 53%, calc(100% - 4px) 36%, 100% 18%, calc(100% - 3px) 0); } :where(.hang .gap) { position: relative; }
 
 /* movement: only as an answer to something the player did, and none with reduced motion */

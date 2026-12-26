@@ -41,7 +41,7 @@ It's a game, not a lesson: no Class mode, no study material. Look: a climbing gy
 
 1. `node tools/build-gym.cjs` if `gym/` changed; `node tools/build.cjs` if the bank changed; `node tools/build-worker.cjs` if `engine.js` or `worker/` changed; always `node tools/build-pages.cjs` (pages, icons, sitemap, previews).
 2. `node tests/engine.test.cjs`, `node tests/answers.test.cjs`, `node --no-warnings tests/worker.test.mjs`, `node tests/game.test.cjs` (flat drawings) and `node tests/gym.test.cjs` (3D gym) (both need the previews built). The last one is long: `climber`, `skin 12` and `game 1/6` to `game 6/6` run its parts on their own.
-3. For a release: the same new version in `VERSION` (`game.js`) and `CACHE` (`sw.js`), and a `CHANGELOG.md` entry.
+3. For a release: the same new version in `VERSION` (`game.js`), `CACHE` (`sw.js`) and every `?v=` in `index.html` (a test checks), and a `CHANGELOG.md` entry.
 
 ## Rules that must hold
 
@@ -65,8 +65,9 @@ It's a game, not a lesson: no Class mode, no study material. Look: a climbing gy
 - The leaderboard is on by default, and Noah chose that. The box beside "Climb today's route" is the only thing that turns it on: never list a Daily that was started without it on screen, and an untick or a leave lasts until the player ticks it again. Archive and Bouldering never go on it.
 - The Worker keeps a tally of each day's scores in `counts` (kind `board`), so the board never reads every score. Anything that adds or removes a score must change the tally in the same batch.
 - `counts` also holds which listed answers were caught (kind `said` + the prompt's number), names on that prompt's list only and nothing about who. It's for Noah to read on the Rarity tab of `stats.html`: never change a tier from it automatically.
-- `sw.js` has two lists. `CORE` is what the game can't open without: saved all together or not at all, and never one file at a time, so a page never mixes two versions. `ART` is saved file by file.
+- `sw.js` has two lists. `CORE` is what the game can't open without: saved all together or not at all, and never one file at a time, so a page never mixes two versions. `ART` is saved file by file. The page asks for its files with `?v=` and its version: `sw.js` gives this version's from the saved set, and never gives saved files to a newer page. So any change to a file the game loads needs a new version, or people who have played before won't get it.
 - A climb is finished and saved when the seventh move is settled (`complete()` in `game.js`), not when the button is pressed. A Daily started before midnight has an hour after it (`shut()`), and its targets go by the route's own day.
+- Two tabs share one save. `sync()` in `game.js` takes in what another tab saved, and `save()` never writes over a save this tab hasn't read. Anything new that changes `S` after a wait (a timer, a reply) has to call `sync()` first, and stop if it says false. `call()` and every press do it already.
 - Unfinished climbs are kept one per kind (`draftGet`, `draftSet`). Anything that wipes or loads a save has to clear them all.
 - A move that couldn't be checked is marked `u` in the saved result. It scores nothing, but it's never counted as a fall, in the averages, the trophies or the Worker's counts.
 - `targets()` changed how it picks on 1 January 2027. Weeks before that keep the old way, so finished targets stay finished.

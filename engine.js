@@ -95,21 +95,26 @@ function compile(p) {
   const X = new Set((p.x || []).filter(s => !/^[~=]/.test(s)).map(s => keyStem(words(s)))), O = new Set((p.x || []).filter(s => s[0] === '=').map(s => keyExact(words(s)))), K = [], key = (s, i) => { if (s[0] !== '~') return; const w = plain(words(s)); const h = [...new Set(w.filter(x => !NEG.test(x)).map(stem))]; if (h.length) K.push({ i, neg: h.length < w.length, w: h }); };
   p.a.forEach((a, i) => a.forEach((x, j) => { if (j > 1) key(x, i); })); (p.x || []).forEach(x => key(x, -1));
   const F = /p/.test(p.f || '') ? new Set(p.a.filter(a => words(a[0]).length > 1).map(a => stem(words(a[0])[0]))) : null; // first names
-  return (p.ix = { E, S, L, G, X, O, K, F, drop });
+  const U = !p.a.some(a => a.some((x, j) => j !== 1 && words(x).some(w => UNDO.test(w))));
+  return (p.ix = { E, S, L, G, X, O, K, F, U, drop });
 }
 // Every word in the bank: a real word is never read as a typo of another real word.
 const vocab = B => B.V || (B.V = wordSet([B.w || '', ...B.prompts.flatMap(p => [...p.a.flatMap(a => a.filter((x, j) => j !== 1)), ...(p.x || [])])]));
 // All the words in a list, and their stems. Read in one go: one at a time takes a slow phone more than a second.
 const wordSet = list => { const s = new Set(); for (const x of new Set(split(list.join(' | ')))) { const w = spell(x); s.add(w).add(stem(w)); } return s; };
+const UNDO = /^(forg[eo]t|skip|ignor|neglect)/; // "forget my harness" isn't a harness, except on a prompt about mistakes, where some answer is about forgetting too
+const TITLE = /^(mr|mrs|ms|miss|sir|dame|dr|saint|legend|climber|boulderer|alpinist|mountaineer|soloist|setter|athlete|champion|guy|man|woman|girl|boy|person|dude|king|queen|god|goat|star|hero|called|named|famou|great|amazing|brilliant|incredible|pro|british|english|scottish|welsh|irish|american|french|german|austrian|italian|spanish|swis|czech|japanese|slovenian|korean|canadian|australian)$/; // stems of what people put before a surname that isn't another first name
 const NEG = /^(no|not|non|never|without|dont|cant|didnt|isnt|wont|doesnt|stop|avoid)$/;
 
 // The answer whose key words are all there: the one with most key words, then ruled out (-1), then the commoner answer. null is none.
 function byKey(p, ws, B) {
-  const { K, F } = compile(p); if (!B || !K.length || ws.length > 9) return null;
-  const V = vocab(B), neg = ws.some(w => NEG.test(w)), t = plain(ws).map(stem), tier = k => (k.i < 0 ? 0 : p.a[k.i][1]); let b = null;
+  const { K, F, U } = compile(p); if (!B || !K.length || ws.length > 9) return null;
+  const V = vocab(B), neg = ws.some(w => NEG.test(w)), t = plain(ws).map(stem), undo = U && t.some(x => UNDO.test(x)), tier = k => (k.i < 0 ? 0 : p.a[k.i][1]); let b = null;
   const has = w => t.some(x => x === w || (w.length > 4 && x[0] === w[0] && !V.has(x) && edits(x, w, 1) < 2));
   const other = i => F && i >= 0 && t.some(x => F.has(x) && !p.a[i].some((a, j) => j !== 1 && words(a).map(stem).includes(x))); // "Tom Honnold" isn't Alex Honnold, if there's a Tom on the list
-  for (const k of K) if (k.neg === neg && (!b || k.w.length > b.w.length || (k.w.length === b.w.length && tier(k) < tier(b))) && k.w.every(has) && !other(k.i)) b = k;
+  // "Larry Honnold" isn't either: the word before a surname has to be that person's own, or say nothing about who it is
+  const wrong = k => { if (!F || k.i < 0) return false; const l = words(p.a[k.i][0]).map(stem), at = l.length > 1 && k.w.includes(l[l.length - 1]) ? t.indexOf(l[l.length - 1]) : 0, x = t[at - 1]; return at > 0 && !FILLER.has(x) && !SOFT.has(x) && !TITLE.test(x) && !p.a[k.i].some((a, j) => j !== 1 && words(a).map(stem).some(w => w === x || (w.length > 2 && x.length > 2 && (x.startsWith(w) || w.startsWith(x) || (w[0] === x[0] && edits(x, w, 1) < 2))))); };
+  for (const k of K) if (k.neg === neg && !(undo && k.i >= 0) && !wrong(k) && (!b || k.w.length > b.w.length || (k.w.length === b.w.length && tier(k) < tier(b))) && k.w.every(has) && !other(k.i)) b = k;
   return b && b.i;
 }
 const ruled = (p, ws) => compile(p).X.has(keyStem(ws)) || compile(p).O.has(keyExact(ws));
