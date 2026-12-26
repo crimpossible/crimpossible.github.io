@@ -1,15 +1,15 @@
 @301 Name a piece of climbing equipment.
 Rope = rope, ropes, a rope, climbing rope, long rope, climbing ropes, safety rope, a big rope, lead rope, top rope, static rope, big rope, belay rope
-Harness = harness, safety harness, waist harness, a harness, sit harness, chest harness
+Harness = harness, safety harness, waist harness, a harness, sit harness, chest harness, belay loop
 Climbing shoes = shoes, climbing shoes, climbing boots, rock boots, special shoes, grippy shoes, rubber shoes, tight shoes, rock climbing shoes, approach shoes, hiking boots, ice boots, spiky boots, shoes with grip
 Chalk = chalk, chalk powder, white powder, powdered chalk, chalk brush, some chalk, chalk ball
 Chalk bag = chalk bag, chalkbag, bag of chalk, little chalk bag, chalk bucket
 Helmet = helmet, hard hat, safety helmet, bike helmet, a helmet, climbing helmet
-Carabiner = carabiner, caribiner, karabiner, krab, crab, biner, clips, clip, metal clips, d ring, snap gate, crabs, caribeener, carabiner clip, karabena, clippy things, metal clip
+Carabiner = carabiner, caribiner, karabiner, krab, crab, biner, clips, clip, metal clips, d ring, snap gate, crabs, caribeener, carabiner clip, karabena, clippy things, metal clip, wiregate
 Quickdraw = quickdraws, draws, extender, quick draw, extenders, quickdraw set, quick draws, quickdraw
 Belay device = belay device, belay, belaying device, belay thing, belay gear, belay goggles
 Grigri = grigri, gri gri, petzl grigri
-ATC = atc, reverso, belay plate
+ATC = atc, belay plate
 Auto belay = auto belay, auto belay machine
 Crash pad = crash mat, crash pad, mat, boulder mat, bouldering pad, thick mat, soft mats, landing mat, big crash pad, boulder pad, bouldering mat, crash matt, mats
 Sling = sling, runner, webbing, slings, dyneema sling, a sling, strap
@@ -21,7 +21,7 @@ Brush = brush, toothbrush
 Tape = tape, finger tape, tape for fingers, sports tape, climbing tape
 Gloves = gloves, climbing gloves
 Belay gloves = belay gloves
-Knee pad = knee pads, knee pad, kneepads
+Knee pad = knee pads, knee pad, kneepads, kneebar pad
 Pitons = pitons, piton hammer, a peg, piton, pegs
 Bolts = bolts, bolts in wall, bolt
 Anchor = anchor, anchors, wall anchor
@@ -64,6 +64,10 @@ Bolt hammer = ice hammer, rock hammer
 Cord = cord
 Personal anchor = personal anchor
 ! football, banana, piano, oxygen, mountain, frying pan, golf club, surfboard, climber, rock, tennis racket, skateboard, goggles for swimming, paddle, ladder of success, cricket bat, trampoline, tennis ball, microwave, shin pads for hockey, pencil, television, car, boat, a tree, violin, basketball, saddle, scuba tank, bucket and spade, roller skates, an oven, giraffe, a dress, monkey, laptop, broom, a hill, a fish, a cake, snooker cue, trombone, darts, saucepan, kettle
+Reverso = reverso
+Rope clamp = ropeman, tibloc
+Foam roller = foam roller
+Gaiters = gaiters
 @302 Name something you'd find in a climber's rucksack.
 Climbing shoes = shoes, climbing shoes, rock shoes, rock boots, stinky shoes, his shoes, climbing slippers
 Chalk = chalk, chalk bag, chalk ball, chalk brush, chalk pot
@@ -316,6 +320,8 @@ Sirius = sirius
 Solution Comp = solution comp, solution comps, la sportiva solution comp
 Instinct VS = instinct vs
 Instinct VSR = instinct vsr
+Mandala = mandala
+Aragon = la sportiva aragon
 @306 Name a brand that makes climbing gear.
 Mammut = mammoot, mamoot
 Petzl = pets all, petsall, petzul
@@ -734,7 +740,6 @@ GiGi = gigi
 Rig = rig, petzl rig
 Be Up = be up
 Alpine Up = alpine up
-ATC Sport = atc xp
 Assisted braking device = assisted braking device, assisted braking, self braking
 Descender = descender
 Super 8 = super 8
@@ -742,6 +747,7 @@ Carabiner brake = carabiner brake
 Silent Partner = silent partner
 Mantis = mantis
 ! harness, rope, quickdraw, shoes, chalk, ladder, helmet, friction labs, crash mat, gloves, sling, nut, ice axe, tent, helicopter, crash pad, chalk bag, ice cream, bolt gun, a cam, brush, water slide
+ATC-XP = atc xp
 @314 Name something you can do with an old climbing rope.
 Rug = rug, mat, door mat, doormat, make a rug, make a mat, carpet, a rug, rope rug, make a doormat, floor mat, bath mat, make rugs, make a floor mat, rug for the house, mat for the door
 Coasters = coaster, coasters, make coasters

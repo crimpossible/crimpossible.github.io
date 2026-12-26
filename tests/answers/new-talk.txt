@@ -982,6 +982,7 @@ Juice up = juice up
 Sauce up = sauce up
 Cheer yourself up = cheer yourself up
 ! coffee cup, sit down, shut down, get down, hiccup, pup, down up, up, teacup
+! stand, sit, wake, pick, giving, hurry, cheer
 @827 Name a nursery rhyme, fairy tale or story with climbing in it.
 Jack and the Beanstalk = jack and the beanstalk, jack and the bean stalk, beanstalk, jack and the giant beanstalk, jack and his beanstalk, jack beanstalk, the beanstalk, jack & the beanstalk, fee fi fo fum, jack and the beenstalk, jack n the beanstalk, jack and the beanstork, the magic beanstalk, magic beans, jacks beanstalk
 Rapunzel = rapunzel, rapunzel rapunzel let down your hair, repunzel, rapunzle, rapunzal, rapunzul, rupunzel, rapunzel and the tower, rapunzels tower, rapunzel's hair
@@ -2112,7 +2113,7 @@ Oh no = oh no, oh my god, omg, oh dear, oh no my phone, oh bugger, oh fudge, oh 
 Sorry = sorry, sorry!, sorry about that, im so sorry, my apologies, apologies, pardon me, excuse me, oops sorry, whoops sorry, sorryyy, soz, im sorry, sorry below, sorry mate, so sorry
 Below = below, look out below, watch out below, below!, watch out below!, look out below!, danger below, look out below!!, heads below, duck below, belooow, beware below
 Heads up = heads up, heads up!, headsup
-Rock = rock, rocks, falling rock, falling rocks, rock below, stones, rock!, rock!!, rocks!, rockkk, rocks below, boulder
+Rock = rock, rocks, falling rock, falling rocks, rock below, rock!, rock!!, rocks!, rockkk, rocks below, boulder
 Help = help, heeelp, help me, somebody help, emergency, mayday, mayday mayday, sos, help!, help me!
 Timber = timber, timber!, timberrr, tiiimber, timberrrr
 Careful = careful, be careful, careful down there, be careful down there, careful below, careful!, be careful below
@@ -2156,7 +2157,7 @@ Mine = mine, thats mine, that was mine
 Under = heads down there, sorry down there
 Clear = clear the way, clear, clear out, all clear
 Rockfall = rock fall, rockfall, rocks falling
-Stone = stone, stone!
+Stone = stone, stone!, stones
 Tree = tree
 Grenade = grenade
 Fire = fire

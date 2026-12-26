@@ -34,7 +34,8 @@ const FILLER = new Set(('to in on at with for from by and is are was it its that
 // Describing words that can go if nothing else matched: "big old bucket" is a bucket. Only ever dropped from what was typed, never from a listed answer.
 const SOFT = new Set('big large huge giant massive small little tiny mini old new different various other extra nice lovely favourite coloured colored colourful colorful bit bits piece pieces chunk chunks'.split(' '));
 const fold = s => String(s).replace(/[łŁ]/g, 'l').replace(/[øØ]/g, 'o').replace(/ß/g, 'ss').replace(/ı/g, 'i').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-const split = s => fold(s).replace(/([a-z])\1{2,}/g, '$1$1').replace(/['’‘`"“”]/g, '').replace(/&/g, ' and ').replace(/\bplus\b/g, '+').replace(/([0-9a-d]) \+/g, '$1+')
+// "III" is a grade, and not "II"
+const split = s => fold(s).replace(/([a-z])\1{2,}/g, (m, c, at, all) => (m === 'iii' && /(^|[^a-z])x?v?$/.test(all.slice(Math.max(0, at - 3), at)) && !/[a-z]/.test(all[at + 3] || '') ? m : c + c)).replace(/['’‘`"“”]/g, '').replace(/&/g, ' and ').replace(/\bplus\b/g, '+').replace(/([0-9a-d]) \+/g, '$1+')
   .replace(/[^a-z0-9+.]+/g, ' ').replace(/(\d\.(?=\d)|[0-9a-d]\+)|[.+]/g, (m, keep) => keep || ' ') // only 5.12 and 6a+ keep theirs. No lookbehind: before iOS 16.4 it stops the whole game
   .split(' ').filter(Boolean);
 const spell = w => { w = (NUM[w] || w).replace(/^(\w{4,})iz(e|es|ed|er|ing|ation)$/, '$1is$2'); if (SPELL[w]) return SPELL[w]; const one = w.replace(/s$/, ''); return SPELL[one] ? SPELL[one] + 's' : w; };
@@ -50,7 +51,7 @@ const single = w => { // "pins" is "pin", but "pine" stays "pine"
 };
 const stem = w => {
   w = single(w);
-  if (/\d/.test(w) || w.length < 4) return w;
+  if (/\d/.test(w) || w.length < 4 || /^fast(ing|ed)$/.test(w)) return w; // fasting isn't being fast
   const m = /^(.*[aeiouy].*)(ing|ed)$/.exec(w);
   if (m && m[1].length > 2 && !/eed$/.test(w)) { w = m[1]; if (/([bdfgmnprt])\1$/.test(w)) w = w.slice(0, -1); }
   return w.length > 3 && !/^(ande|fore)$/.test(w) ? w.replace(/[^aeiou]ie$/, x => x[0] + 'y').replace(/e$/, '') : w; // the Andes aren't "and", nor "fore" "for"
@@ -77,7 +78,7 @@ function edits(a, b, max) {
 }
 const slack = n => (n < 5 ? 0 : n < 8 ? 1 : n < 13 ? 2 : 3);
 
-// p = {id, q, f: flags, a: [[name, tier, alias, ...], ...], x: [ruled-out wordings]}. Compiled once, when first played. A ruled-out "=slim" is only ever that spelling, so "slime" still counts.
+// p = {id, q, f: flags, a: [[name, tier, alias, ...], ...], x: [ruled-out wordings]}. Compiled once, when first played. A ruled-out "=slim" is only ever that spelling, so "slime" still counts. "!up" turns down anything with no word ending in "up".
 // A wording that starts with ~ is a set of key words: "~bent arm" is anything that mentions both, in any order. It's only tried when nothing else fits.
 function compile(p) {
   if (p.ix) return p.ix;
@@ -92,11 +93,12 @@ function compile(p) {
     p.a.forEach((a, i) => { const w = words(a[0]); if (w.length < 2) return; const l = w[w.length - 1]; if (l.length > 2) put(sur, l, i); if (a[1] <= 2 && firsts.get(w[0]) === 1) put(sur, w[0], i); });
     for (const [k, i] of sur) if (!E.has(k)) E.set(k, i);
   }
-  const X = new Set((p.x || []).filter(s => !/^[~=]/.test(s)).map(s => keyStem(words(s)))), O = new Set((p.x || []).filter(s => s[0] === '=').map(s => keyExact(words(s)))), K = [], key = (s, i) => { if (s[0] !== '~') return; const w = plain(words(s)); const h = [...new Set(w.filter(x => !NEG.test(x)).map(stem))]; if (h.length) K.push({ i, neg: h.length < w.length, w: h }); };
+  const X = new Set((p.x || []).filter(s => !/^[~=!]/.test(s)).map(s => keyStem(words(s)))), O = new Set((p.x || []).filter(s => s[0] === '=').map(s => keyExact(words(s)))), K = [], key = (s, i) => { if (s[0] !== '~') return; const w = plain(words(s)); const h = [...new Set(w.filter(x => !NEG.test(x)).map(stem))]; if (h.length) K.push({ i, neg: w.some(x => NEG.test(x)), w: h }); };
   p.a.forEach((a, i) => a.forEach((x, j) => { if (j > 1) key(x, i); })); (p.x || []).forEach(x => key(x, -1));
   const F = /p/.test(p.f || '') ? new Set(p.a.filter(a => words(a[0]).length > 1).map(a => stem(words(a[0])[0]))) : null; // first names
   const U = !p.a.some(a => a.some((x, j) => j !== 1 && words(x).some(w => UNDO.test(w))));
-  return (p.ix = { E, S, L, G, X, O, K, F, U, drop });
+  const N = (p.x || []).filter(s => s[0] === '!').map(s => new RegExp(s.slice(1) + 's?$'));
+  return (p.ix = { E, S, L, G, X, O, K, F, U, N, drop, q: keyExact(words(p.q)) });
 }
 // Every word in the bank: a real word is never read as a typo of another real word.
 const vocab = B => B.V || (B.V = wordSet([B.w || '', ...B.prompts.flatMap(p => [...p.a.flatMap(a => a.filter((x, j) => j !== 1)), ...(p.x || [])])]));
@@ -117,7 +119,7 @@ function byKey(p, ws, B) {
   for (const k of K) if (k.neg === neg && !(undo && k.i >= 0) && !wrong(k) && (!b || k.w.length > b.w.length || (k.w.length === b.w.length && tier(k) < tier(b))) && k.w.every(has) && !other(k.i)) b = k;
   return b && b.i;
 }
-const ruled = (p, ws) => compile(p).X.has(keyStem(ws)) || compile(p).O.has(keyExact(ws));
+const ruled = (p, ws) => compile(p).X.has(keyStem(ws)) || compile(p).O.has(keyExact(ws)) || compile(p).N.some(n => !ws.some(w => n.test(w))) || keyExact(ws) === compile(p).q; // the question itself isn't an answer
 function find(p, ws, B) { const i = same(p, ws, B); if (i !== null) return i; const k = ruled(p, ws) ? null : byKey(p, ws, B); return k === -1 ? null : k; }
 function same(p, ws, B) {
   const ix = compile(p), e = keyExact(ws), s = keyStem(ws);
@@ -416,7 +418,7 @@ export default {
     const site = (() => { try { return new URL(env.SITE).origin; } catch (e) { return ''; } })(), from = req.headers.get('origin') || '', H = { 'access-control-allow-origin': site, vary: 'origin', 'cache-control': 'no-store', 'content-type': 'application/json' };
     const send = (v, s = 200) => new Response(JSON.stringify(v), { status: s, headers: H }), path = new URL(req.url).pathname;
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...H, 'access-control-allow-methods': 'POST', 'access-control-allow-headers': 'content-type' } });
-    if (req.method === 'GET') return send({ ok: 1, game: 'Crimpossible', version: '1.11.0', set: { SITE: !!site, DB: !!env.DB, ANTHROPIC_API_KEY: !!env.ANTHROPIC_API_KEY, ADMIN_KEY: String(env.ADMIN_KEY || '').trim().length > 11 } });
+    if (req.method === 'GET') return send({ ok: 1, game: 'Crimpossible', version: '1.12.0', set: { SITE: !!site, DB: !!env.DB, ANTHROPIC_API_KEY: !!env.ANTHROPIC_API_KEY, ADMIN_KEY: String(env.ADMIN_KEY || '').trim().length > 11 } });
     if (req.method !== 'POST') return send({ e: 'method' }, 405);
     if (!site || from !== site) return send({ e: 'origin' }, 403);
     if (!env.DB) return send({ e: 'no database' }, 503);

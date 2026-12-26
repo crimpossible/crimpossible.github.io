@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.12.0
+
+The answer bank, after an outside audit of every prompt. The Worker works as it is, but paste in the new one (step 3, number 2 of `SETUP.md`) when convenient, so it reads grades and block lists the same way as the game.
+
+- "Fasting" no longer counts as "fast". Beer, wine, eating less, skipping meals and body weight aren't answers on prompts about training, food or recovery. Wine gums are Wine gums.
+- A box jump is Box jumps, for 45, one or many. About 60 more answers score the same in the singular and the plural.
+- Every grade is its own answer: WI6 isn't "WI4", M8 isn't "M5", 5.10a isn't "5.10" and UIAA III isn't II. Hard Severe 4b is HS. "Grade 3" is a 3, not a Scottish winter grade worth 100.
+- A phrase that ends in "up" has to have the "up". Typing the question back doesn't count.
+- Surnames work for Wu, Deng, Ginés and climbers with double surnames. Bassa Mawem and Marc Le Menestrel are no longer credited as their brothers, nor Cossey as Coxsey.
+- Blocked answers that still scored, like "huge ego" for No ego and "lots of chalk" for Lack of chalk, are turned down, and about 220 plainly wrong answers are turned down without asking the checker.
+- About 700 new answers, and belay devices, rock types and Olympic events go by their own names.
+- Thirteen answers that paid too much are worth less: Rope up is 25, Sit start is 45.
+- The Wheel of Life and Punks in the Gym stay off prompt 705: closed climbs were left out on purpose.
+
 ## 1.11.0
 
 Fixes from the retest of 1.10.0. The Worker doesn't need pasting in.

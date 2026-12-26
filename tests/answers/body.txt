@@ -44,7 +44,7 @@ Lat pulldown = lat pull downs, lat raises
 Face pulls = face pulls
 Kettlebell swings = kettlebell swings, kettle bells
 Resistance bands = resistance bands
-Box jumps = box jumps
+Box jumps = box jumps, box jump
 Balance exercises = balance exercises, balance board
 Lock-offs = lock offs
 Front lever = front lever
@@ -77,6 +77,8 @@ High knees = high knees
 ! eating cake, sleeping all day, watching tv, chess, typing emails, knitting a scarf, smoking, driving, bird watching, a nap, gravity, shoes, eating pizza, singing, lying down, reading, sunbathing, chewing gum, blinking, snoring, gambling, shopping for shoes, tiktok scrolling, lunch, eating crisps, watching telly, sitting, drinking beer, yawning, clapping, dieting, sleeping in, eating toast, crying, gaming, watching films, crocheting blankets, fasting, driving a car, drinking tea
 Knee push-ups = knee push ups
 Hanging leg raises = hanging leg raises
+Plyometrics = plyometrics, plyometric training
+! fasting
 @502 Name an injury or ache climbers get.
 Broken ankle = sprained ankle, broken ankle, fractured ankle, twisted ankle, rolled ankle, ankle injury, sore ankles, sprained ankles, hurt ankle, ankle sprain, ankle break, snapped ankle
 Broken leg = broken leg, dead legs, aching legs, sore legs
@@ -275,14 +277,13 @@ Rice cakes = rice cakes
 Watermelon = watermelon
 Couscous = couscous
 Pizza = pizza
-Beer = wine gums
 Vitamin C = vitamin c
 Roast dinner = roast dinner
 Wrap = wraps, a wrap
 Pancakes = pancakes, waffles
 Gelatin = jelly
 Coke = coke
-Lemonade = lemonade
+Lemonade = lemonade, ginger beer
 Salt = salt
 Magnesium = magnesium
 Vitamin D = vitamin d
@@ -295,6 +296,8 @@ Sweet potato = sweet potato, sweet potatoes
 Chicken and rice = chicken and rice
 Dark chocolate = dark chocolate
 Orange juice = orange juice
+Wine gums = wine gums, wine gum
+! beer, wine, a pint of beer, red wine, fasting
 @505 Name a way to measure how strong or good a climber is.
 Pull-ups = pull ups, how many pull ups they can do, number of pull ups, max pull ups
 One-arm pull-up = one arm pull up, one arm lock off, one arm pull ups
@@ -385,7 +388,7 @@ Fitness = fitness, fitness levels, your health, stamina, health
 Technique = technique, experience, practice
 Holds = holds, greasy holds, grip, types of holds, slippery holds, condition of the holds
 The route = the route, type of climb, the rock, route, difficulty of route, wall angle, type of rock, condition of the rock, rock type, the climb, the wall, how high the wall is, greasy rock, how recently you climbed, busy walls, relationship problems, type of wall, rock quality
-Hard grade = grade, difficulty, sugar levels
+Hard grade = difficulty, sugar levels
 Conditions = conditions, friction
 Crowds = crowds, how busy it is, people watching, being watched, busy gym, how busy the gym is, people, an audience
 Friends = who you climb with, your partner, friends, climbing partner, encouragement, who you're with, partner, who youre with
@@ -418,6 +421,7 @@ Finger temperature = split fingers
 Ego = ego
 Number of attempts = how many attempts you've had
 ! star wars, the price of tea in china, tax, national anthem, capital of france, favourite pizza place's name, tv licence, wifi, being thin, losing weight, your national insurance number, football results in peru, how heavy you are, the colour of the moon rover, being slim, ancient rome, my cat's birthday, tax return, tectonic plates, french verbs, parliament, phone number, who won the war, your postcode, how thin you are, number of siblings on mars, price of eggs in spain, your weight, colour of the bus, election results, being fat, the price of tea, your surname, king charles, how skinny you feel, your bmi, wallpaper, algebra, a fish, the stock market, lego, dinosaurs, what a cow says, a tax bill form, price of petrol, the queen's hat, latin, your middle name, ancient egypt
+Grades = grade
 @507 Name something climbers do to warm up.
 Stretch = stretch, stretches, stretching, touch their toes, do stretches, stretch their arms, stretch legs, arm stretches, shoulder stretches, hamstring stretches, light stretching, static stretching, neck stretches, crack their knuckles, stretch out, stretching exercises, yoga stretches, splits, warm up routine, leg stretches, toe touches, forearm stretches, back stretches, stretch hamstrings
 Dynamic stretching = dynamic stretches, dynamic stretching
@@ -762,7 +766,7 @@ Steering wheel = steering wheel, steering wheels
 Moisturiser = hand cream
 Overdressing = wool, overdressing, woolly jumpers
 Plastic holds = rubber
-Lack of chalk = no chalk
+Lack of chalk = no chalk, not enough chalk
 Wedding = weddings, a wedding
 Highballs = highball, highballs
 Belaying = belaying
@@ -770,6 +774,7 @@ Crowds = crowds
 Sharks = sharks
 ! ice cream, snow, a fridge, cold water, chalk powder, talc, an igloo, a calm nap, a freezer, antihydral, feathers, winter, cold weather, snowballs, freezer, an ice cube, a breeze, baby powder, talcum powder, frost, air conditioning, winter mornings, a nice sleep, ice lolly, ice, fridge, a cold shower, igloo, ice cubes, antiperspirant, penguins, frozen peas, the arctic, cold milk, a cold bath, wind chill, freezers, dry chalk, a cool breeze, snowman, fan, liquid nitrogen
 Driving test = driving test
+! lots of chalk
 @512 Name a word for being tired or beaten on a climb.
 Pumped = pumped, pumped out, pumped out of my mind, forearms on fire
 Tired = tired, tired out, really tired, sluggish, jaded, faded, dog tired, so tired, flagging
@@ -1127,7 +1132,7 @@ Double jointed = hypermobile, double jointed, hypermobility
 Sticky fingers = sticky hands, spiderman, sticky fingers, being spiderman, sticky feet, suction cups
 Living near a crag = living near mountains, growing up near mountains, living by mountains, growing up in the mountains
 Body awareness = body awareness, spatial awareness
-Quick reactions = quick, quick reactions, speed, good reflexes, fast reactions, fast, quick reflexes
+Quick reactions = quick, quick reactions, speed, good reflexes, fast reactions, fast, quick reflexes, being fast
 Competitive = competitive, competitive nature
 Creativity = creativity, creative
 Good shoulders = strong back, strong shoulders, big shoulders
@@ -1152,6 +1157,7 @@ Farm work = farmer
 Tail = claws, tail
 Wings = wings
 ! being light, low body weight, skinny, thin, slim, being afraid of heights, clumsy, lazy, butter fingers, sweaty hands, vertigo, a wooden leg made of cheese, a low weight, lightweight body, being skinny, being slim, no body fat, slippery hands, two left feet, fear of heights, weak arms, giving up easily, laziness, weak, heavy, light, low weight, scared of heights, being thin, skinny arms, lightweight, not weighing much, weak grip, clumsiness, sweaty palms, slim build, fear, bad balance, being heavy, slippery fingers, weak fingers
+! fasting, fasted, intermittent fasting
 @517 Name something people use to train their fingers.
 Hangboard = hangboard, fingerboard, finger board, hang board, hangboards, fingerboards, hang boards
 Beastmaker = beastmaker, beast maker
@@ -1288,10 +1294,10 @@ I need a break = i need a break
 Tight = hold tight, tight
 No way = nope, no, no no no, no way, not today
 I'm done = i'm done
-~sugar = sugar
 Don't cry = i'm going to cry
 It's only a fall = its only a fall
 ! i love this, so easy, what's for tea, weather is lovely, nice hat, pass the salt, happy birthday, wheee, bingo, checkmate, merry christmas, good morning, this is fun, love it, good day out, what's on tv, nice weather, happy new year, fancy a pint, easy peasy, i'm hungry for cake, delicious, congratulations, good night, this is easy, lovely weather, great view, let's do lunch, i'm bored, easy, lovely day, goal, cheese please, nice shoes, well done, i love climbing so much fun, whats for dinner, lovely view, hooray
+Sugar = sugar
 @519 Name something that makes your forearms pumped.
 Climbing too much = climbing, too much climbing, rock climbing, lots of climbing, pulling too much, volume, climbing outside, speed climbing, climbing a lot
 Long routes = long climbs, endurance climbs, climbing too long, long routes, big walls, tall walls, endurance, endurance climbing, climbing for too long, long day climbing, multi pitch

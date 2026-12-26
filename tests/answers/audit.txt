@@ -1,0 +1,1217 @@
+@101 Name a type of climbing hold.
+! Finger, Two finger mono, belayer, bolt gun, chalk bag, crash pad, granite, helmet, instructor, prusik, v5
+Comp hold = Comp hold
+Micro crimp = Micro crimp
+Foothold = Screw-on foothold
+@102 Name something you'd see on an indoor climbing wall.
+Start tag = Start tags
+Arrows pointing to the start = Arrows pointing to the start
+Coloured circuits = Coloured circuits
+Dish = Dish
+Edge = Edge
+Fin = Fin
+Finger crack = Finger crack
+Flake = Flake
+Four-finger pocket = Four-finger pocket
+Hand crack = Hand crack
+Horn = Horn
+Micro crimp = Micro crimp
+Mono = Mono
+Peg = Peg
+Quick links = Quick links
+Rail = Rail
+Sloping rail = Sloping rail
+Slot = Slot
+Three-finger pocket = Three-finger pocket
+Thumb catch = Thumb catch
+Two-finger pocket = Two-finger pocket
+! Name something you'd see on an indoor climbing wall.
+@103 Name a wall angle or feature you can climb on.
+Archway = Arched roof
+Corner = Dihedral corner
+Hanging slab = Hanging slab
+@104 Name a colour of hold you'd expect to find in a climbing gym.
+Periwinkle = Periwinkle
+Vermilion = Vermilion
+! 6a, 7a, chalk bag, harness, overhang, seven, shoe, Tuesday, v2, V3
+@105 Name something climbing holds have been made from.
+Scrap wood = Offcuts of timber
+@106 Name a way to describe a bad hold.
+Flat = Almost flat
+Slick = Awful friction
+Impossible to pinch = Impossible to pinch
+@107 Name something that makes a hold harder to use.
+Bad feet = Bad foot positions
+Shoe rubber = Covered in rubber
+Sun = Sun on the rock
+@108 Name something in your house you could hang from like a climbing hold. (Please don't.)
+Curtains = Curtain
+Coat rail = Coat rail
+Exposed rafter = Exposed rafter
+Pull-down loft hatch = Pull-down loft hatch
+@109 Name a food shaped a bit like a climbing hold.
+Potato waffle = Potato waffle
+Taco = Tacos
+Bagel half = Bagel half
+Pretzel stick = Pretzel stick
+@110 Name a climbing training board or board brand.
+MoonBoard = MoonBoard Masters 2017
+! cheeseboard, monopoly, notice board, petzl grigri, scrabble
+@111 Name something a route setter uses.
+Tap = Taps
+Cordless impact driver = Cordless impact driver
+Spanner = Route setting wrench
+Tool lanyard = Tool lanyard
+Torque limiter = Torque limiter
+@112 Name something you can use to clean a hold.
+Brush = Stiff bristles
+@113 Name something you might find on top of a boulder outdoors.
+Jug = Jugs
+Puddle = Puddles
+Cairn = Cairn of stones
+Old rope sling = Old rope sling
+@114 Name a word for the last hold or the end of a climb.
+Chain = Chains
+Victory jug = Final jug
+Edge = Finishing edge
+@115 Name something that makes rock good for climbing.
+Lack of loose rock = Lack of loose rock
+Friction = Reliable friction
+Edges = Solid edges
+Varied features = Varied features
+@116 Name something you might mistake for a hold.
+Knot = Knots
+Limpet = Limpets
+Wasp nest = Wasp nests
+Chalk mark = A chalk tick
+A painted patch = A painted patch
+Shadow = A shadow on the wall
+@117 Name a climbing hold or volume company.
+! decathlon shoes, decathlon tents
+@118 Name something that wears out or gets damaged at a climbing wall.
+Fingerboard = Hangboard
+Lowering ring = Lowering ring
+Quickdraw dogbone = Quickdraw dogbone
+Shoe rubber = Shoe rand
+@119 Name something round you'd find in climbing.
+Anchor = Anchors
+Cam = Cams
+Doughnut = Doughnuts
+Foam roller = Foam rollers
+Kneecap = Kneecaps
+Medal = Medals
+Orange = Oranges
+Pizza = Pizzas
+Washer = Washers
+Pulley wheel = Pulley wheel
+@120 Name something you'd do before touching the first hold.
+Check tape colour = Check which colour
+Dry my palms = Dry my palms
+Look at the finish = Look at the finish
+Pick my starting feet = Pick my starting feet
+@122 Name something you'd see on a climbing gym's floor.
+Sand bag = Sand bags
+Water bottle lid = Water bottle lid
+@124 Name a funny object to turn into a climbing hold.
+~nose hair = Nose hair
+Tea strainer = Tea strainer
+@127 Name something you might find behind a climbing wall.
+Electrical conduits = Electrical conduits
+Old route cards = Old route cards
+@128 Name something you'd need to build a climbing wall at home.
+Joist hangers = Joist hangers
+Countersink bit = Countersink bit
+Socket set = Socket set
+@132 Name something slippery you wouldn't want on a climbing hold.
+Hair conditioner = Hair conditioner
+@201 Name a climbing move or technique.
+Rockover = Rock over onto foot, Rockover
+Compression = Compression
+Hand foot match = Hand foot match
+Sit start = Sit start
+Bicycle = Bicycle tension
+Calf lock = Calf lock
+Cupped hand = Cupped hand
+Double pogo = Double pogo
+Finger stack = Finger stack
+Inversion = Inversion
+Knee drive = Knee drive
+Kong vault = Kong vault
+Pinky lock = Pinky lock
+Rebound = Rebound
+Thumb sprag = Thumb sprag
+Triple clutch = Triple clutch
+Volume run = Volume run
+! belay glasses, bivvy bag, blue holds, chalk bag, climbing shoes, coffee, cup of tea, dinner, gloves, hip belt, instructor, liquid chalk, mountain goat, purple tape, quick lunch, rucksack, sandstone, sandwich, sports bra, tent, training plan
+@202 Name a type of dyno or jump move.
+! Name a type of dyno or jump move.
+@204 Name a way to rest on a climb without letting go.
+Fist jam = Fist jams
+@205 Name something a climber does with their feet.
+Press against the other wall = Press against the other wall
+@207 Name a grip or hand position used in climbing.
+Four finger = Four finger drag
+! chalk ball, granite, handbrake
+@208 Name something you need to climb a slab well.
+Weight over feet = Keep my weight over my toes, Keeping weight over toes, Weight over toes
+@209 Name something that helps on an overhang.
+! fasting
+Bent knees = Bent knees
+@211 Name a technique for climbing cracks.
+Chicken wing = Chicken wing jam
+! Name a technique for climbing cracks.
+@212 Name something to look for when reading a route.
+Tick marks = Tick mark
+! Name something to look for when reading a route.
+@214 Name something you'd do to work a hard climb.
+! drink alcohol, drink beer, drink wine, drinking alcohol, drinking vodka, eat less, eating fewer calories, eating less, high strength to weight ratio, less food, low body weight, lower body weight, strength to weight ratio, weight loss
+@215 Name a verb climbers use for moving on the wall.
+Regrip = Regrip
+Reposition = Reposition
+@216 Name something a boulderer does while waiting for their next go.
+Tighten laces = Tighten laces
+@217 Name something you do to finish a climb.
+Top out = Get over the lip
+! Name something you do to finish a climb.
+@218 Name something hard to do on a wall.
+Toe hook = Toe hooks
+@220 Name something that makes a climb harder.
+Bees = Angry bees, Bee
+Widely spaced holds = Widely spaced holds
+! Name something that makes a climb harder.
+@221 Name something you'd do to climb quietly and precisely.
+Lock off = Lock offs
+@222 Name a climbing word that baffles people who don't climb.
+Back clip = Back clips
+Elvis leg = Elvis legs, Elvis knee
+Fist jam = Fist jams
+Sandbag = Sandbags
+Alpine start = Alpine start
+Ape index = Ape index
+Belaytionship = Belaytionship
+Bimble = Bimble
+Bouldery = Bouldery
+Buildering = Buildering
+Bumbly = Bumbly
+Cheater stone = Cheater stone
+Cheese grater = Cheese grater
+Crag = Crag
+Crag dog = Crag dog
+Cruiser = Cruiser
+Cut loose = Cut loose
+Direttissima = Direttissima
+Downclimb = Downclimb
+Dry fire = Dry fire
+Fingery = Fingery
+Gnar = Gnar
+Gobies = Gobies
+Heady = Heady
+Hot aches = Hot aches
+Kook = Kook
+Lob = Lob
+Pockety = Pockety
+Power scream = Power scream
+Rope gun = Rope gun
+Shadow match = Shadow match
+Shake out = Shake out
+Testpiece = Testpiece
+Wobbler = Wobbler
+@223 Name a silly rule that would make an easy climb harder.
+Only move on a whistle = Only move on a whistle
+@224 Name something a climber does with their hands.
+Cup a sloper = Cup a sloper
+@226 Name a way to celebrate getting to the top.
+Tap the final hold = Tap the final hold
+@228 Name an animal that would be terrible at climbing.
+Manta ray = Manta ray
+@229 Name a superpower that would help you climb.
+Friction control = Friction control
+@230 Name something you'd do if you got stuck halfway up a climb.
+Ask for beta = Ask for a hint
+Change hand position = Change hand position
+@231 Name a word that describes how someone climbs.
+Deliberately = Deliberately
+Smooth = Fluidly
+@301 Name a piece of climbing equipment.
+Reverso = Reverso, Petzl Reverso
+Rope protector = Rope protector
+Air Force 3 = Air Force 3
+Alpine Up = Alpine Up, Climbing Technology Alpine Up, Alpine Ups, Climbing Technology Alpine Ups
+Beaks = Beaks
+Birdie = Beal Birdie, Birdie
+Nuts = Chocks
+Click Up = Click Up, Climbing Technology Click Up, Click Ups, Climbing Technology Click Ups
+DMM Mantis = DMM Mantis
+DMM Pivot = DMM Pivot
+Jul 2 = Edelrid Jul 2, Jul 2
+Mega Jul = Edelrid Mega Jul, Mega Jul
+Edelrid Pinch = Edelrid Pinch
+Knifeblade = Knifeblade
+Lost Arrow = Lost Arrow
+Mammut Smart 2.0 = Mammut Smart 2.0
+Matik = Matik
+Neox = Neox, Petzl Neox
+Peenuts = Peenuts
+Perfect Descent = Perfect Descent
+Petzl Maestro = Petzl Maestro
+Pirana = Petzl Pirana, Pirana
+Petzl Rig = Petzl Rig
+Petzl Stop = Petzl Stop
+Verso = Petzl Verso, Verso
+Revo = Revo, Wild Country Revo
+Silent Partner = Silent Partner
+Sticht plate = Sticht plate
+Superlight rocks = Superlight rocks
+Trango Cinch = Trango Cinch
+Vergo = Trango Vergo, Vergo
+! an oven, basketball, bucket and spade, giraffe, ladder of success, microwave, roller skates, scuba tank, snooker cue, television, trampoline, trombone, violin
+@302 Name something you'd find in a climber's rucksack.
+Emergency blanket = Emergency blanket
+Ascender = Ascender
+Cord = Cord
+Cordelette = Cordelette
+Daisy chain = Daisy chain
+Dynamic lanyard = Dynamic lanyard
+Figure of eight = Figure of eight, Figure of eights
+Hex = Hex
+Ice screw = Ice screw
+Instant cold pack = Instant cold pack
+Maillon = Maillon
+Micro traxion = Micro traxion
+Ohm = Ohm
+Personal anchor = Personal anchor
+Pitons = Pitons
+Pulley = Pulley
+Jacket = Rain shell
+Skyhook = Skyhook
+Head torch = Spare headtorch
+Swivel = Swivel
+Tricam = Tricam
+Walkie talkie = Walkie talkie
+Walking poles = Walking poles
+@303 Name a climbing knot or hitch.
+! bow and arrow, chalk, foot jam, half pipe, nylon, tangled hair, velcro
+@304 Name a climbing shoe brand.
+! Climbing shoe, Climbing shoe brand, Climbing shoes, Five steps, balenciaga, h&m, hugo boss, louboutin, prada, primark, ralph lauren, zara, Name a climbing shoe brand.
+@305 Name a climbing shoe model.
+! A pet dragon, Maths solution, adidas samba, blue ones, brogues, doc martens, flip flops, heelys, loafers, rubber, running shoes, size 9, tap shoes, ugg boots, velcro ones, wellington boots
+Mandala = La Sportiva Mandala, Mandala
+@306 Name a brand that makes climbing gear.
+360 Holds = 360 Holds
+Acopa = Acopa
+Agripp = Agripp
+Andrea Boldrini = Andrea Boldrini
+Artline = Artline
+Bleaustone = Bleaustone
+Blue Pill = Blue Pill
+Decoy = Decoy
+Dimension Volumes = Dimension Volumes
+Escape Climbing = Escape Climbing
+Euroholds = Euroholds
+Ibex = Ibex
+Nicros = Nicros
+Pusher = Pusher
+Rock Candy = Rock Candy
+Squadra = Squadra
+Urban Plastix = Urban Plastix
+! barbie, bmw, colgate, heinz, microsoft, nestle, nintendo, pepsi, rolls royce, starbucks, tesco, vauxhall
+@307 Name a type of protection a trad climber places.
+! a friendly smile, bubble wrap, guidebook, seat belt
+@308 Name something you'd use tape for in climbing.
+! Name something you'd use tape for in climbing.
+@309 Name something on a climbing harness.
+! Name something on a climbing harness.
+@310 Name something you check before you leave the ground on a rope.
+Carabiner = Closed screw gate
+@312 Name a type of carabiner or connector.
+Magnetic = Magnet locking
+HMS = Pear shaped locker
+Twin gate = Twin gate
+@313 Name a belay or abseil device.
+ATC-XP = ATC-XP
+! Ohm, bolt gun, brush, ice cream, water slide
+@314 Name something you can do with an old climbing rope.
+Make a key fob = Make a key fob
+@317 Name something used to protect climbers when they fall.
+Energy absorber = Energy absorber
+@318 Name something expensive in climbing.
+Expedition permits = Expedition permits
+Lift pass = Lift pass
+@319 Name something you'd need for multi-pitch or big wall climbing.
+Haul system = Haul system
+@321 Name something that clips.
+Spring clamp = Spring clamp
+@322 Name something you'd find at the bottom of a crag.
+Tarp = Tarp
+@323 Name something you shouldn't wear to go climbing.
+Cape = Capes
+@324 Name something to use instead of a rope in a film escape.
+Hose = Garden hosepipe
+@328 Name something that might land on a climber's helmet.
+Camera = Dropped camera
+! Name something that might land on a climber's helmet.
+@329 Name something you'd clip to a carabiner that isn't climbing gear.
+Banana = Bananas
+Cape = Capes
+@331 Name something you'd hate to drop from the top of a climb.
+Energy bar = Energy bar
+First aid kit = First aid kit
+Hand balm = Hand balm
+Hand warmers = Hand warmers
+Knee pads = Knee pads
+Lighter = Lighter
+Massage gun = Massage gun
+Painkillers = Painkillers
+Portable hangboard = Portable hangboard
+Prusik = Prusik
+Skin file = Skin file
+Spare laces = Spare laces
+Stick clip = Stick clip
+Topo = Topo
+Train tickets = Train tickets
+Waterproof = Waterproof
+Wedding ring = Wedding band
+@332 Name something climbers forget to pack.
+Approach shoes = Approach shoe
+Ascender = Ascender
+Belay certificate = Belay certificate
+Binoculars = Binoculars
+Bumbag = Bumbag
+Cord = Cord
+Cordelette = Cordelette
+Daisy chain = Daisy chain
+Dynamic lanyard = Dynamic lanyard
+Finger massage ring = Finger massage ring
+Foam roller = Foam roller
+Hand warmers = Hand warmers
+Handheld fan = Handheld fan
+Haribo = Haribo
+Hex = Hex
+Maillon = Maillon
+Massage gun = Massage gun
+Micro traxion = Micro traxion
+Ohm = Ohm
+Personal anchor = Personal anchor
+Pitons = Pitons
+Pulley = Pulley
+Resistance band = Resistance band
+Screwgate = Screwgate
+Skipping rope = Skipping rope
+Stick clip = Stick clip
+Super glue = Super glue
+Tricam = Tricam
+Walkie talkie = Walkie talkie
+@333 Name a good present for a climber.
+Ascender = Ascender
+Bumbag = Bumbag
+Cordelette = Cordelette
+Daisy chain = Daisy chain
+Dynamic lanyard = Dynamic lanyard
+Figure of eight = Figure of eight, Figure of eights
+Hex = Hex
+Ice screw = Ice screw
+Maillon = Maillon
+Micro traxion = Micro traxion
+Ohm = Ohm
+Personal anchor = Personal anchor
+Prusik loop = Prusik loop
+Pulley = Pulley
+Screwgate = Screwgate
+Stick clip = Stick clip
+Swivel = Swivel
+Trad rack = Trad rack
+Tricam = Tricam
+Walkie talkie = Walkie talkie
+Walking poles = Walking poles
+@401 Name something you'd find at a climbing gym.
+Accessible toilet = Accessible toilet
+Air vent = Air vent
+Anchors = Anchors
+Arrows = Arrows
+Arête = Arête
+Belay bar = Belay bar
+Charging point = Charging point
+Chimney = Chimney
+Fall zone line = Fall zone line
+Flags = Flags
+Footholds = Footholds
+Jibs = Jibs
+Kickboard = Kickboard
+Mural = Mural
+Pegboard = Pegboard
+Plywood = Plywood
+Prow = Prow
+Pulley = Pulley
+QR code = QR code
+Safety equipment = Safety equipment
+Tufa = Tufa
+Undercling = Undercling
+! Name something you'd find at a climbing gym.
+@402 Name something that annoys climbers at the gym.
+Filming without permission = Filming without permission
+@404 Name an excuse for not getting up a climb.
+! Name an excuse for not getting up a climb.
+@405 Name a type of climbing or climbing discipline.
+! badminton, ballet, cooking, diving, ironing, javelin, karate, kayaking, netball, polo, rowing, rugby, skydiving, snooker, sprinting, trampolining, wrestling
+@406 Name something you'd hear at a climbing gym.
+Squeaking rubber = Rubber squeaking
+! Name something you'd hear at a climbing gym.
+@407 Name a reason people start climbing.
+! Name a reason people start climbing.
+@408 Name a job at or around a climbing centre.
+Safeguarding lead = Safeguarding lead
+@409 Name something you'd see at a climbing birthday party.
+Paper plates = Paper plates
+! Name something you'd see at a climbing birthday party.
+@410 Name a type of route or problem in a gym.
+Awkward = Awkward
+Bunchy = Bunchy
+Committing = Committing
+Complex = Complex
+Compy = Compy
+Cruisy = Cruisy
+Cruxy = Cruxy
+Cryptic = Cryptic
+Dancey = Dancey
+Foot intensive = Foot intensive
+Funky = Funky
+Gymnastic = Gymnastic
+Insecure = Insecure
+Lowball = Lowball
+Mantelly = Mantelly
+Scrambly = Scrambly
+Shouldery = Shouldery
+Stemmy = Stemmy
+Sustained = Sustained
+Swingy = Swingy
+Tensiony = Tensiony
+Tenuous = Tenuous
+Traversey = Traversey
+Undercutty = Undercutty
+@412 Name a stereotype of climbers.
+Climbing is their whole personality = Climbing is their whole personality
+@413 Name something you'd see in a climber's home.
+! Name something you'd see in a climber's home.
+@414 Name something in a gym café.
+Napkins = Napkin
+Contactless reader = Contactless reader
+@415 Name something that would improve almost any climbing gym.
+! Name something that would improve almost any climbing gym.
+@417 Name a reason to climb outdoors instead of indoors.
+! Name a reason to climb outdoors instead of indoors.
+@420 Name something that makes a great climbing partner.
+Soft catch = Gives a soft catch
+! Huge ego
+@422 Name something you'd do on a rest day.
+! Name something you'd do on a rest day.
+@423 Name something people do at a climbing gym besides climbing.
+Video call = Take a video call
+Check bruises = Check bruises
+Check out the comp wall = Check out the comp wall
+Close eyes = Close eyes
+Fan themselves = Fan themselves
+Fidget = Fidget
+Get nervous = Get nervous
+Make a new playlist = Make a new playlist
+Pace = Pace
+Procrastinate = Procrastinate
+Psych up = Psych up
+Shake arms = Shake arms
+Sigh = Sigh
+Sniff shoes = Sniff shoes
+@424 Name something you might be nervous about on your first trip to a climbing gym.
+Crowds = Crowd
+Scars = Scar
+Not knowing the colours = Not knowing the colours
+@425 Name a word you'd expect to see in a climbing gym's name.
+Boulderworks = Boulderworks
+@427 Name something you'd find in a climbing gym's lost property box.
+Belay certificate = Belay certificate
+Dungarees = Dungarees
+Hand warmers = Hand warmers
+Handheld fan = Handheld fan
+Jeans = Jeans
+Massage gun = Massage gun
+Portable hangboard = Portable hangboard
+Prusik = Prusik
+School uniform = School uniform
+Topo = Topo
+Wrist brace = Wrist brace
+@428 Name something you can smell at a climbing gym.
+! Name something you can smell at a climbing gym.
+@430 Name an excuse for not going climbing today.
+No clean kit = No clean kit
+! Name an excuse for not going climbing today.
+@501 Name an exercise that helps with climbing.
+! high strength to weight ratio, low body weight, lower body weight, skip lunch, skipping breakfast, strength to weight ratio, Name an exercise that helps with climbing.
+Wrist extensions = Wrist extensions
+Box jumps = Box jump, Plyometric box jump, Weighted box jumps, Box jumps
+@502 Name an injury or ache climbers get.
+! Name an injury or ache climbers get.
+@504 Name something you'd eat or drink to climb better.
+! Beer, Drink beer, Drink wine, Have a beer, Wine
+Wine gums = Wine gums
+Bombay mix = Bombay mix
+Edamame = Edamame
+Fig rolls = Fig rolls
+Malt loaf = Malt loaf
+Marzipan = Marzipan
+Olives = Olives
+Pastry = Pastry
+Stroopwafel = Stroopwafel
+@505 Name a way to measure how strong or good a climber is.
+! drink wine, fasting
+@507 Name something climbers do to warm up.
+! drink alcohol, drinking alcohol, drinking vodka, eat less, eating fewer calories, eating less, high strength to weight ratio, lose weight, losing body weight, losing weight, low body weight, lower body weight, skip lunch, skip meals, skipping breakfast, skipping meals, strength to weight ratio, weight loss
+@508 Name something climbers get wrong about training.
+! Name something climbers get wrong about training.
+@509 Name a muscle or muscle group climbing works.
+! adam's apple, brainstem, eyelashes, fingernails, moustache, skin, spleen, toenails, tongue piercing, tongue twister
+@511 Name a thing that makes your hands sweat.
+! Lots of chalk
+@513 Name something that gets better with climbing practice.
+! fasting, Name something that gets better with climbing practice.
+@514 Name something that hurts in climbing.
+Achilles = Achilles
+Adductors = Adductors
+Brachialis = Brachialis
+Collarbone = Collarbone
+Core = Core
+Deltoids = Deltoids
+Glutes = Glutes
+Joints = Joints
+Lats = Lats
+Lumbricals = Lumbricals
+Obliques = Obliques
+Pinky = Pinky
+Pulleys = Pulleys
+Quads = Quads
+Rhomboids = Rhomboids
+Rotator cuff = Rotator cuff
+Spine = Spine
+Thumb = Thumb
+Traps = Traps
+Triceps = Triceps
+Wrists = Wrists
+@515 Name something a climber might track or log.
+Whippers = Whipper
+Agility = Agility
+Confidence = Confidence
+Consistency = Consistency
+Front lever = Front lever
+How much they lift = How much they lift
+Lattice assessment = Lattice assessment
+Reach = Reach
+@516 Name something that would make someone a naturally good climber.
+! fasting, no body fat, not weighing much
+@517 Name something people use to train their fingers.
+! high strength to weight ratio, lose weight, losing body weight, losing weight, low body weight, lower body weight, strength to weight ratio, weight loss
+@518 Name something you say or think when you're scared on a wall.
+Sugar = Sugar
+@519 Name something that makes your forearms pumped.
+Deadlifts = Deadlift
+Forgetting to shake out = Forgetting to shake out
+@520 Name a feeling you might have at the top of a climb.
+Adventurous = Adventurous
+Cautious = Cautious
+Edgy = Edgy
+Faint = Faint
+Fight or flight = Fight or flight
+Fine = Fine
+Horrified = Horrified
+Like a king = Like a king
+Like falling = Like falling
+Quivering = Quivering
+Uncomfortable = Uncomfortable
+Unsettled = Unsettled
+Wary = Wary
+Woozy = Woozy
+@521 Name a way you might feel looking down from a cliff.
+Cheerful = Cheerful
+Chilled = Chilled
+Content = Content
+Delighted = Delighted
+Dry mouth = Dry mouth
+Ecstatic = Ecstatic
+Euphoria = Euphoria
+Fearless = Fearless
+Invigorated = Invigorated
+Mighty = Mighty
+Mixed feelings = Mixed feelings
+Spaced out = Spaced out
+Tranquil = Tranquil
+Unstoppable = Unstoppable
+@522 Name a way to calm down when you're scared on a climb.
+! Alcohol, Drink wine, eat less, eating fewer calories, eating less, lower body weight, Wine
+@524 Name something you'd want to eat after a long day's climbing.
+Bombay mix = Bombay mix
+Clif Bar = Clif Bar
+Edamame = Edamame
+Energy balls = Energy balls
+Fig rolls = Fig rolls
+Halva = Halva
+Pop-Tarts = Pop-Tarts
+Stroopwafel = Stroopwafel
+@525 Name something you need good balance for, apart from climbing.
+! Rock climbing
+@527 Name a job that would give you strong hands for climbing.
+Furniture remover = Furniture remover
+@528 Name something that's bad for a climber's hands.
+Freezing temperatures = Freezing temperatures
+@529 Name something at home you could lift instead of gym weights.
+Cat = Cats
+Dog = Dogs
+@531 Name something that would leave you too tired to climb.
+A double shift = A double shift
+@532 Name something you'd do for sore muscles after climbing.
+! drink alcohol, drinking alcohol, drinking vodka, eat less, eating fewer calories, eating less, high strength to weight ratio, less food, low body weight, lower body weight, skip meals, skipping meals, strength to weight ratio, weight loss
+Gentle mobility = Gentle mobility
+@601 Name a type of rock people climb on.
+Dolomite = Dolostone
+! chewing gum, wooden planks
+@602 Name a country famous for climbing.
+! monaco grand prix, yorkshire pudding
+@603 Name a famous climbing area anywhere in the world.
+Acadia = Acadia
+Bowderstone = Bowderstone
+Clear Creek Canyon = Clear Creek Canyon
+Dinas Cromlech = Dinas Cromlech
+Dinorwig = Dinorwig
+Grand Teton = Grand Teton
+Hen Cloud = Hen Cloud
+Idwal Slabs = Idwal Slabs
+La Ramirole = La Ramirole
+Mount Rainier = Mount Rainier
+Mourne Mountains = Mourne Mountains
+Saussois = Saussois
+Terradets = Terradets
+Tre Cime = Tre Cime
+@604 Name something you'd see or need on the walk to a crag.
+Stile = A stile
+Bees = Bee
+@605 Name a mountain climbers have climbed.
+! loch ness, the moon
+@607 Name a climbing area in the USA or Canada.
+! ben nevis, central park zoo, niagara gift shop, snowdon
+@608 Name a climbing area in France, Spain or Italy.
+! paris fashion week
+@609 Name something that lives on cliffs or at crags.
+Rock pipit = Rock pipit
+@610 Name something written in a climbing guidebook.
+! Name something written in a climbing guidebook.
+@611 Name something you'd pack for a climbing trip abroad.
+Antihistamines = Antihistamines
+Banana = Banana
+Binoculars = Binoculars
+Chocolate = Chocolate
+Compass = Compass
+Energy drink = Energy drink
+Flask = Flask
+Hair ties = Hair ties
+Hand warmers = Hand warmers
+Handheld fan = Handheld fan
+Ice axe = Ice axe
+Keys = Keys
+Laptop = Laptop
+Sandwich = Sandwich
+Tripod = Tripod
+Watch = Watch
+Whistle = Whistle
+@614 Name a reason a crag might be closed or banned.
+Forestry work = Forestry work
+Peregrines = Peregrine
+Snakes = Snake
+@616 Name something you'd find at a climbers' campsite.
+Washing up bowl = Washing up bowl
+Tape = Tapes
+! Name something you'd find at a climbers' campsite.
+@617 Name something a climber has to pay for.
+Ascenders = Ascenders
+Drill = Drill
+Expedition = Expedition
+Ice axes = Ice axes
+Portaledge = Portaledge
+Sunglasses = Sunglasses
+Watch = Watch
+@621 Name something you'd want if you were stuck on a ledge overnight.
+Satellite messenger = Satellite messenger
+@623 Name something that makes a mountain dangerous.
+Unstable snowpack = Unstable snowpack
+@625 Name something you'd find at the very top of a mountain.
+Direction indicator = Direction indicator
+@629 Name something that might wake you up when you're camping at a crag.
+Belly rumble = Belly rumble
+Boats = Boats
+Call to prayer = Call to prayer
+Crisp packet = Crisp packet
+Falcon = Falcon
+Rattlesnake = Rattlesnake
+Raven = Raven
+Velcro = Velcro
+@631 Name a way to travel to a crag.
+Hire car = Hire cars
+@632 Name something you'd see below you on a sea cliff.
+Swans = Swan
+Rock pools = Tidal pools
+@633 Name a reason to turn back before the top of a mountain.
+Running low on food = Running low on food
+@701 Name a famous climber, past or present.
+Claire Buhrfeind = Claire Buhrfeind
+Deng Lijuan = Deng
+Eliška Adamovská = Eliška Adamovská
+Alberto Ginés López = Ginés
+Giorgia Tesio = Giorgia Tesio
+Hélène Janicot = Hélène Janicot
+Katharina Saurwein = Katharina Saurwein
+Luo Zhilu = Luo Zhilu
+Manon Hily = Manon Hily
+Megan Mascarenas = Megan Mascarenas
+Mei Kotake = Mei Kotake
+Melody Sekikawa = Melody Sekikawa
+Michaela Tracy = Michaela Tracy
+Naïlé Meignan = Naïlé Meignan
+Wu Peng = Peng Wu, Wu, Wu Peng
+Sol Sa = Sol Sa
+! ariana grande, beyonce, catwoman, david attenborough, donald trump, donkey kong, ed sheeran, elon musk, gordon ramsay, indiana jones, kevin caldwell, larry caldwell, Larry Honnold, lebron james, messi, mo salah, santa claus, tarzan, Tom Honnold, tony hawk
+@702 Name something you'd see at a climbing competition.
+Banana = Bananas
+Video review monitor = Video review monitor
+! Name something you'd see at a climbing competition.
+@703 Name someone who has won an Olympic medal in sport climbing (Tokyo 2020 or Paris 2024).
+Deng Lijuan = Deng
+Alberto Ginés López = Ginés
+Wu Peng = Wu
+@704 Name a famous female climber.
+Deng Lijuan = Deng
+! catwoman, dua lipa, jessica ennis, rapunzel
+@705 Name a world-famous climb (a route, a boulder problem, a big wall or a mountain).
+Aiguille du Dru = Aiguille du Dru
+Barre des Écrins = Barre des Écrins
+Changabang = Changabang
+Cotopaxi = Cotopaxi
+Dent Blanche = Dent Blanche
+Gasherbrum IV = Gasherbrum IV
+Gran Paradiso = Gran Paradiso
+Great White Throne = Great White Throne
+Latok = Latok
+Leaning Tower = Leaning Tower
+Masherbrum = Masherbrum
+Mount Baker = Mount Baker
+Mount Foraker = Mount Foraker
+Mount Huntington = Mount Huntington
+Mount Shasta = Mount Shasta
+Polar Sun Spire = Polar Sun Spire
+Pumori = Pumori
+Shivling = Shivling
+Washington Column = Washington Column
+! a big mountain, big wall, boulder, climbing wall, famous mountain, mountain, my stairs, wall
+@706 Name a city or town that has hosted a climbing World Cup.
+Morioka = Morioka
+Salt Lake City = SLC
+@708 Name a climbing YouTube channel, podcast or magazine.
+Climb Magazine = Climb Magazines
+The Climbing Doctor = The Climbing Doctor
+@709 Name a reason a climber might be penalised or lose at a competition.
+Skipping a clip = Skipping a quickdraw
+Running out of time = Exceeding the time limit
+Not controlling the top hold = Failed to control the finish
+@710 Name a country known for strong competition climbers.
+! legoland, mordor
+@713 Name something that makes speed climbing different from other climbing.
+! Chalk
+Buzzer = Finish pad, Touch pad finish
+Same route every time = Standardised route
+@714 Name a way a professional climber makes money.
+Sponsorship = Equipment endorsements
+@716 Name something a climbing champion might win.
+Travel grant = Travel grant
+! Name something a climbing champion might win.
+@717 Name something the crowd does at a climbing competition.
+! Name something the crowd does at a climbing competition.
+@718 Name an Olympic sport that isn't climbing.
+BMX = Bike motocross
+Discus = Discus throwing
+Synchronised diving = Diving synchro
+Pairs figure skating = Pairs skating
+Kayak cross = Kayak cross
+! monopoly, tiddlywinks
+@719 Name something you'd ask a famous climber.
+What's your favourite crag = What's your favourite crag
+! Name something you'd ask a famous climber.
+@723 Name something a judge needs at a climbing competition.
+Hand signals = Hand signal
+A clear line of sight = A clear line of sight
+! Name something a judge needs at a climbing competition.
+@724 Name something that would make a climbing competition more fun to watch.
+Live leaderboard = Live leaderboard
+@725 Name something a climber might become famous for.
+Discovering a new crag = Discovering a new crag
+! Name something a climber might become famous for.
+@727 Name something a climbing instructor says all the time.
+! Name something a climbing instructor says all the time.
+@728 Name something a professional climber does most days.
+! drink alcohol, drink beer, drink wine, drinking alcohol, drinking vodka, eat less, eating fewer calories, eating less, high strength to weight ratio, low body weight, lower body weight, skip lunch, skipping breakfast, strength to weight ratio, weight loss
+Check skin = Check skin
+Message sponsors = Message sponsors
+@729 Name a first name that a famous climber has.
+Airlie = Airlie
+Alannah = Alannah
+Alexandre = Alexandre
+Allan = Allan
+Allison = Allison
+Anak = Anak
+Angie = Angie
+Aron = Aron
+Bernabé = Bernabé
+Bev = Bev
+Bobbi = Bobbi
+Boone = Boone
+Calum = Calum
+Camilla = Camilla
+Campbell = Campbell
+Chang-ho = Chang-ho
+Cloe = Cloe
+Connor = Connor
+Dale = Dale
+Danyil = Danyil
+Dohyun = Dohyun
+Edyta = Edyta
+Elias = Elias
+Eliška = Eliška
+Elnaz = Elnaz
+Eneko = Eneko
+Enzo = Enzo
+Eun-sun = Eun-sun
+Fay = Fay
+Franco = Franco
+Gary = Gary
+Gautier = Gautier
+Giorgia = Giorgia
+Giuliano = Giuliano
+Glenda = Glenda
+Hannes = Hannes
+Hansjörg = Hansjörg
+Heidi = Heidi
+Hervé = Hervé
+Hilaree = Hilaree
+Hélène = Hélène
+Irene = Irene
+Jacky = Jacky
+Jenya = Jenya
+Johanna = Johanna
+Katharina = Katharina
+Keenan = Keenan
+Keita = Keita
+Kitty = Kitty
+Klem = Klem
+Kristin = Kristin
+Lijuan = Lijuan
+Lor = Lor
+Luisa = Luisa
+Lydia = Lydia
+Maddy = Maddy
+Madeleine = Madeleine
+Malcolm = Malcolm
+Manon = Manon
+Mao = Mao
+Mari = Mari
+Markus = Markus
+Matilda = Matilda
+Mattea = Mattea
+Mei = Mei
+Melina = Melina
+Melody = Melody
+Michele = Michele
+Micky = Micky
+Miriam = Miriam
+Nadine = Nadine
+Natalija = Natalija
+Natsuki = Natsuki
+Naïlé = Naïlé
+Ned = Ned
+Nicolai = Nicolai
+Nicolas = Nicolas
+Nolwenn = Nolwenn
+Obe = Obe
+Oceana = Oceana
+Olivia = Olivia
+Owen = Owen
+Peng = Peng
+Pirmin = Pirmin
+Quinn = Quinn
+Ralf = Ralf
+Rebecca = Rebecca
+Rishat = Rishat
+Robbie = Robbie
+Rolando = Rolando
+Ryan = Ryan
+Ryohei = Ryohei
+Ryuichi = Ryuichi
+Sascha = Sascha
+Satone = Satone
+Siebe = Siebe
+Siegfried = Siegfried
+Sol = Sol
+Svana = Svana
+Taisei = Taisei
+Tamara = Tamara
+Tobin = Tobin
+Tomáš = Tomáš
+Vera = Vera
+Victor = Victor
+Yuetong = Yuetong
+Zhilu = Zhilu
+! voldemort
+@730 Name a good nickname for a brilliant climber.
+! Name a good nickname for a brilliant climber.
+@731 Name something climbers do just before a competition.
+! drink alcohol, drink beer, drink wine, drinking alcohol, drinking vodka, eat less, eating fewer calories, eating less
+Recheck their start time = Recheck their start time
+@732 Name something that could go wrong at a climbing competition.
+Cut finger = Cut fingers
+Wasps = Wasp
+Dabbing = Dabbing
+Equipment fault = Equipment fault
+Leaving isolation = Leaving isolation
+Misreading the timer = Misreading the timer
+Not controlling the top hold = Not controlling the top hold
+Phone in isolation = Phone in isolation
+Skipping a clip = Skipping a clip
+Stepping on the wrong hold = Stepping on the wrong hold
+Touching the black tape = Touching the black tape
+Unsportsmanlike behaviour = Unsportsmanlike behaviour
+Using bolts = Using bolts
+Wrong start = Wrong start
+Z-clip = Z-clip
+@733 Name something a sponsor could put its logo on at a climbing competition.
+Pens = Pen
+ATC = ATC
+Broadcast overlay = Broadcast overlay
+Bumbag = Bumbag
+Cam = Cam
+Finish pad = Finish pad
+Grigri = Grigri
+Guidebook = Guidebook
+Hangboard = Hangboard
+Head torch = Head torch
+Ice axe = Ice axe
+MoonBoard = MoonBoard
+Portaledge = Portaledge
+Resistance band = Resistance band
+Sling = Sling
+Walkie talkie = Walkie talkie
+@735 Name a word to describe climbers.
+Chalk covered = Chalk covered
+! Name a word to describe climbers.
+@736 Name something you could do in five seconds, about as long as a speed climb.
+Mute a phone = Mute a phone
+Take a screenshot = Take a screenshot
+@737 Name a prank climbers might play on a friend.
+Swap their playlist = Swap their playlist
+@739 Name something a climber's mum might say.
+Aren't you scared = Aren't you scared
+@801 Name a climbing slang word.
+Peel = Peel
+Redpoint burn = Redpoint burn
+@802 Name a climbing grade in any grading system.
+3 = Grade 3
+4 = Grade 4
+5 = Grade 5
+6 = Grade 6
+HS = Hard Severe 4b, HS 4c
+! V12 engine, V8 engine, 10a+ hons, 5.99, a level, gold, grade 8 violin, grade a, hard boiled, ten out of ten, z1
+1 kyu = 1 kyu
+Ewbank 14 = 14, Grade 14, Aussie 14, Australian 14, Ewbank 14
+Ewbank 15 = 15, Grade 15, Aussie 15, Australian 15, Ewbank 15
+Ewbank 16 = 16, Grade 16, Aussie 16, Australian 16, Ewbank 16
+Ewbank 17 = 17, Grade 17, Aussie 17, Australian 17, Ewbank 17
+Ewbank 18 = 18, Ewbank 18, Grade 18, Aussie 18, Australian 18
+Ewbank 19 = 19, Grade 19, Aussie 19, Australian 19, Ewbank 19
+2 kyu = 2 kyu
+Ewbank 21 = 21, Ewbank 21, Grade 21, Aussie 21, Australian 21
+Ewbank 22 = 22, Ewbank 22, Grade 22, Aussie 22, Australian 22
+Ewbank 23 = 23, Ewbank 23, Grade 23, Aussie 23, Australian 23
+Ewbank 24 = 24, Ewbank 24, Grade 24, Aussie 24, Australian 24
+Ewbank 25 = 25, Ewbank 25, Grade 25, Aussie 25, Australian 25
+Ewbank 26 = 26, Ewbank 26, Grade 26, Aussie 26, Australian 26
+Ewbank 27 = 27, Grade 27, Aussie 27, Australian 27, Ewbank 27
+Ewbank 28 = 28, Ewbank 28, Grade 28, Aussie 28, Australian 28
+Ewbank 29 = 29, Grade 29, Aussie 29, Australian 29, Ewbank 29
+3 kyu = 3 kyu
+Ewbank 30 = 30, Ewbank 30, Grade 30, Aussie 30, Australian 30
+Ewbank 31 = 31, Grade 31, Aussie 31, Australian 31, Ewbank 31
+Ewbank 32 = 32, Ewbank 32, Grade 32, Aussie 32, Australian 32
+Ewbank 33 = 33, Grade 33, Aussie 33, Australian 33, Ewbank 33
+Ewbank 34 = 34, Grade 34, Aussie 34, Australian 34, Ewbank 34
+Ewbank 35 = 35, Ewbank 35, Grade 35, Aussie 35, Australian 35
+5.10a = 5.10a, YDS 5.10a, Yosemite 5.10a
+5.10b = 5.10b, YDS 5.10b, Yosemite 5.10b
+5.10c = 5.10c, YDS 5.10c, Yosemite 5.10c
+5.10d = 5.10d, YDS 5.10d, Yosemite 5.10d
+5.11a = 5.11a, YDS 5.11a, Yosemite 5.11a
+5.11b = 5.11b, YDS 5.11b, Yosemite 5.11b
+5.11c = 5.11c, YDS 5.11c, Yosemite 5.11c
+5.11d = 5.11d, YDS 5.11d, Yosemite 5.11d
+5.12a = 5.12a, YDS 5.12a, Yosemite 5.12a
+5.12b = 5.12b, YDS 5.12b, Yosemite 5.12b
+5.12c = 5.12c, YDS 5.12c, Yosemite 5.12c
+5.12d = 5.12d, YDS 5.12d, Yosemite 5.12d
+5.13a = 5.13a, YDS 5.13a, Yosemite 5.13a
+5.13b = 5.13b, YDS 5.13b, Yosemite 5.13b
+5.13c = 5.13c, YDS 5.13c, Yosemite 5.13c
+5.13d = 5.13d, YDS 5.13d, Yosemite 5.13d
+5.14a = 5.14a, YDS 5.14a, Yosemite 5.14a
+5.14b = 5.14b, YDS 5.14b, Yosemite 5.14b
+5.14c = 5.14c, YDS 5.14c, Yosemite 5.14c
+5.14d = 5.14d, YDS 5.14d, Yosemite 5.14d
+5.15a = 5.15a, YDS 5.15a, Yosemite 5.15a
+5.15b = 5.15b, YDS 5.15b, Yosemite 5.15b
+5.15c = 5.15c, YDS 5.15c, Yosemite 5.15c
+5.15d = 5.15d, YDS 5.15d, Yosemite 5.15d
+A0 = A0, aid 0
+A2 = A2, aid 2
+A3 = A3, aid 3
+A4 = A4, aid 4
+A5 = A5, aid 5
+AD+ = AD+
+B2 = B2
+B3 = B3
+C0 = C0, clean aid 0
+C2 = C2, clean aid 2
+C3 = C3, clean aid 3
+C4 = C4, clean aid 4
+C5 = C5, clean aid 5
+D+ = D+
+D14 = D14, dry tooling 14
+D15 = D15, dry tooling 15
+ED+ = ED+
+M1 = M1, mixed 1
+M10 = M10, mixed 10
+M2 = M2, mixed 2
+M3 = M3, mixed 3
+M4 = M4, mixed 4
+M6 = M6, mixed 6
+M7 = M7, mixed 7
+M8 = M8, mixed 8
+M9 = M9, mixed 9
+P6 = P6
+P7 = P7
+Scottish III = Scottish grade 3
+Scottish IV = Scottish IV
+Scottish VI = Scottish VI
+Scottish VII = Scottish VII
+TD+ = TD+
+UIAA VII = UIAA 7
+UIAA VIII = UIAA 8
+WI1 = WI1, water ice 1, ice grade 1
+WI2 = WI2, water ice 2, ice grade 2
+WI3 = WI3, water ice 3, ice grade 3
+WI5 = WI5, water ice 5, ice grade 5
+WI6 = WI6, water ice 6, ice grade 6
+WI7 = WI7, water ice 7, ice grade 7
+4 kyu = 4 kyu
+5 kyu = 5 kyu
+6 kyu = 6 kyu
+7 kyu = 7 kyu
+8 kyu = 8 kyu
+9 kyu = 9 kyu
+A1 = aid 1
+Ewbank 10 = Aussie 10, Australian 10, Ewbank 10
+Ewbank 11 = Aussie 11, Australian 11, Ewbank 11
+Ewbank 12 = Aussie 12, Australian 12, Ewbank 12
+Ewbank 13 = Aussie 13, Australian 13, Ewbank 13
+Ewbank 20 = Aussie 20, Australian 20
+C1 = clean aid 1
+D10 = D10, dry tooling 10
+D11 = D11, dry tooling 11
+D12 = D12, dry tooling 12
+D13 = D13, dry tooling 13
+D3 = D3, dry tooling 3
+D4 = D4, dry tooling 4
+D5 = D5, dry tooling 5
+D6 = D6, dry tooling 6
+D7 = D7, dry tooling 7
+D8 = D8, dry tooling 8
+D9 = D9, dry tooling 9
+D16 = dry tooling 16
+4+ = Font 4+, French 4+
+4A = Font 4A, French 4A
+4B = Font 4B, French 4B
+4C = Font 4C, French 4C
+5+ = Font 5+, French 5+
+M11 = M11, mixed 11
+M12 = M12, mixed 12
+M5 = mixed 5
+UIAA I = UIAA 1, UIAA I
+UIAA X = UIAA 10, UIAA X
+UIAA XI = UIAA 11, UIAA XI
+UIAA II = UIAA 2
+UIAA III = UIAA 3
+UIAA IV = UIAA 4, UIAA IV
+UIAA V = UIAA 5, UIAA V
+UIAA IX = UIAA 9, UIAA IX
+UIAA XII = UIAA XII
+V0 = V0 boulder, V0 bouldering
+5.0 = YDS 5.0, Yosemite 5.0
+5.1 = YDS 5.1, Yosemite 5.1
+5.10 = YDS 5.10, Yosemite 5.10
+5.11 = YDS 5.11, Yosemite 5.11
+5.12 = YDS 5.12, Yosemite 5.12
+5.13 = YDS 5.13, Yosemite 5.13
+5.14 = YDS 5.14, Yosemite 5.14
+5.15 = YDS 5.15, Yosemite 5.15
+5.2 = YDS 5.2, Yosemite 5.2
+5.3 = YDS 5.3, Yosemite 5.3
+5.4 = YDS 5.4, Yosemite 5.4
+5.5 = YDS 5.5, Yosemite 5.5
+5.6 = YDS 5.6, Yosemite 5.6
+5.7 = YDS 5.7, Yosemite 5.7
+5.8 = YDS 5.8, Yosemite 5.8
+5.9 = YDS 5.9, Yosemite 5.9
+@803 Name a climbing grading system.
+! centimetres, decibels, hurricane categories, imperial system, kilos, marks out of ten, miles, mph, ofsted, ph scale, pounds, shoe size, shoe sizes, watts
+@804 Name something you'd shout to encourage a climber.
+Give it everything = Give it everything
+@806 Name a word or phrase for getting to the top of a climb.
+Topout = Topouts
+@807 Name a word for a fall or falling.
+Come unstuck = Come unstuck
+! Name a word for a fall or falling.
+@808 Name a word climbers use for an easy climb.
+! Name a word climbers use for an easy climb.
+@809 Name a word climbers use for a hard or scary climb.
+Stout = Stout for the grade
+@811 Name a word for a new or not very good climber.
+! Experienced climber
+@813 Name an abbreviation or acronym in climbing.
+OS = OS
+@814 Name a word that rhymes with "rock".
+! hard, shoe, sticky, tree
+@816 Name a song with climbing, mountains, rocks or going up in its title.
+! Jingle Bells
+The Mountains Win Again = The Mountains Win Again
+@819 Name a word that goes before or after "rock" (like rock star).
+Igneous rock = Igneous
+Metamorphic rock = Metamorphic
+Sedimentary rock = Sedimentary
+@820 Name a video game or board game with climbing in it.
+Peaks of Yore = Peaks of Yore
+@822 Name a word for a high place.
+! Name a word for a high place.
+@824 Name a word that rhymes with "climb".
+! Time out, Time up, chin, climax, clingfilm, jump, mountain, sunshine, violin
+Hang time = Hang time
+@826 Name a phrase that ends in "up" (like warm up).
+Chalk it up = Chalk it up
+Harness up = Harness up
+Rope up = Rope up
+Heal up = Heal up
+@827 Name a nursery rhyme, fairy tale or story with climbing in it.
+Hickory Dickory Dock = Mouse ran up the clock
+@829 Describe an emoji a climber might use.
+! Describe an emoji a climber might use.
+@830 Name a word for holding on.
+! Name a word for holding on.
+@833 Name something you'd shout if you dropped something off a cliff.
+~sod it = Sod it
+Stone = Stones

@@ -60,7 +60,7 @@ Shauna Coxsey = shauna coxsey, shawna coxsey
 Toby Roberts = toby roberts
 Hamish McArthur = hamish mcarthur
 Erin McNeice = erin mcneice
-Molly Thompson-Smith = molly thompson-smith, molly thompson smith
+Molly Thompson-Smith = molly thompson-smith, molly thompson smith, thompson-smith, thompson smith
 Ashima Shiraishi = ashima shiraishi, ashima
 Margo Hayes = margo hayes
 Emily Harrington = emily harrington
@@ -127,8 +127,8 @@ Ai Mori = ai mori
 Jessica Pilz = jessica pilz
 Oriane Bertone = oriane bertone
 Mejdi Schalck = mejdi schalck
-Mickaël Mawem = bassa mawem, mickael mawem
-Alberto Ginés López = alberto gines lopez
+Mickaël Mawem = mickael mawem
+Alberto Ginés López = alberto gines lopez, gines, gines lopez
 Nathaniel Coleman = nathaniel coleman
 Sam Watson = sam watson
 Veddriq Leonardo = veddriq leonardo
@@ -189,6 +189,12 @@ Fred Nicole = fred nicole
 Jacky Godoffe = jacky godoffe
 Bernd Zangerl = bernd zangerl
 ! lionel messi, taylor swift, usain bolt, tom cruise, spiderman, santa claus, gandhi, roger federer, gordon ramsay, michael jordan, harry potter, david beckham, neil armstrong, beyonce, king charles, messi, lebron james, spider man, elon musk, donald trump, king kong, serena williams, ed sheeran, mr beast, indiana jones, lara croft, mo salah, cristiano ronaldo, ariana grande, donkey kong, batman, sylvester stallone, jason statham, david attenborough, christopher columbus, tiger woods, catwoman, tarzan, tony hawk
+Bassa Mawem = bassa mawem
+Marc Le Menestrel = marc le menestrel
+Antoine Le Menestrel = antoine le menestrel
+Jorge Díaz-Rullo = diaz rullo
+Ben Cossey = cossey
+Kai Harada = harada
 @702 Name something you'd see at a climbing competition.
 Climbers = climbers, competitors, athletes, people climbing, japanese climbers, nervous climbers, a climber, sweaty climbers, speed climbers, lead climbers, rivals, skilled climbers, upside down climbers
 Judges = judges, judge, umpires, officials, a referee, judges with clipboards, a judge, referee
@@ -236,7 +242,7 @@ Coaches = coaches, coach
 Team mates = team mates, friends
 Parents = parents, family, mums and dads, families, proud parents, families watching, siblings
 Water bottle = water bottles, water
-Snacks = snacks, food, bananas, energy bars
+Snacks = snacks, food, energy bars
 Beer = food stalls, food trucks, ice cream, beer, food stands, burger van, coffee van
 Merchandise = merchandise, merch stands, t shirts, stalls
 Tears = tears, crying, happy tears
@@ -313,10 +319,11 @@ Tables = judges table
 Towel = towels
 World record = world records
 ! goalkeeper, horses, swimming pool, tennis racket, penalty shootout, cricket bat, snooker table, football, racing car, boxing ring, hurdles, golf clubs, footballs, scrum, tennis balls, racing cars, boxing gloves, diving board, ice skates, golf balls, dartboard, javelin, cricket stumps, snooker, racquets, rugby ball, penalty kick, swimmers, a horse, goal posts, checkered flag, jockeys, ice rink, sumo wrestlers, cricket pads, a caddy, hockey sticks, long jump pit, a pool, a goalie, tennis court, relay baton, curling stones, football pitch, bowling pins, sumo ring, race cars, hoops, golf buggy, shuttlecocks, a referee with a red card and whistle on grass, tennis, javelins, basketball hoop, ice hockey, a scrum, darts, polo
+Banana = bananas
 @703 Name someone who has won an Olympic medal in sport climbing (Tokyo 2020 or Paris 2024).
 Janja Garnbret = janja garnbret, janja, garnbret, janja garnbet
 Toby Roberts = toby roberts, toby, toby robberts
-Alberto Ginés López = alberto gines lopez, alberto gines, gines lopez, lopez
+Alberto Ginés López = alberto gines lopez, alberto gines, gines lopez, lopez, gines, Ginés, Ginés López
 Nathaniel Coleman = nathaniel coleman, coleman
 Jakob Schubert = jakob schubert, jacob schubert, jacob shubert
 Miho Nonaka = miho nonaka, nonaka
@@ -326,9 +333,9 @@ Brooke Raboutou = brooke raboutou, raboutou
 Jessica Pilz = jessica pilz, jessi pilz, pilz
 Aleksandra Mirosław = aleksandra miroslaw, miroslaw, alexandra miroslaw
 Veddriq Leonardo = veddriq leonardo, veddriq
-Wu Peng = wu peng
+Wu Peng = wu peng, wu
 Sam Watson = sam watson, sam watsen
-Deng Lijuan = deng lijuan, lijuan deng
+Deng Lijuan = deng lijuan, lijuan deng, deng
 Aleksandra Kałucka = aleksandra kalucka, kalucka
 ! alex honnold, adam ondra, magnus midtbo, chris sharma, shauna coxsey, tomoa narasaki, usain bolt, simone biles, tom daley, tommy caldwell, colin duffy, michael phelps, honnold, natalia grossman, erin mcneice, ai mori, magnus, bassa mawem, hamish mcarthur
 @704 Name a famous female climber.
@@ -628,6 +635,7 @@ Partage = partage
 Fitz Roy = fitz roy
 Devils Tower = devils tower, devil's tower, devil's tower wyoming, the devils tower, devil tower, bear lodge, mato tipila
 ! the m25, route 66, tour de france, abbey road, the london marathon, yellow brick road, hadrian's wall path, bus route 9, silk road, champs elysees, monaco grand prix, elm street, m1, great north road, the thames, trans siberian, oxford street, inca trail, london marathon, the autobahn, camino de santiago, bus route 73, pennine way, orient express, rubiks cube, a1, m25 motorway, silk route, the shard, london underground, the great wall of china walk, mississippi river, route one, nile, north sea route, bakerloo line, coast to coast walk, circuit of monaco, the ridgeway, mount cook, kangchenjunga, yosemite, fontainebleau, stanage, the alps, himalayas, peak district, uluru, ayers rock, eiffel tower, burj khalifa, machu picchu, mount rushmore, great wall of china, grand canyon, snowdonia, space mountain, big ben, lake district, mount kailash, mountain, big wall, a mountain, wall, boulder, climbing wall, a big mountain, famous mountain, table, sugar, four, island, echo, great, right, london, cave, kanchenjunga, mt cook, aoraki mount cook, mt rushmore, shiprock, nanda devi, mount taranaki, ayers rock uluru, the wheel of life, wheel of life, great pyramid of giza, pyramids, rock of gibraltar, swiss alps, the himalayas, yosemite valley, the lake district, the dolomites, stanage edge, snowdonia national park, tower bridge, wall of china, stairs, ladder, my stairs, tree, kenya, washington, japan, hawaii, tongariro, mount tongariro, spider rock, scotland
+! the wheel of life, punks in the gym
 @706 Name a city or town that has hosted a climbing World Cup.
 Innsbruck = innsbruck, inssbruck, insbruck, innsbruck austria
 Chamonix = chamonix, chamonix france

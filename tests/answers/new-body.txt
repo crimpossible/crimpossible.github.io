@@ -322,6 +322,7 @@ Look for the next hold = look for the next hold
 Lean in = hug the rock
 Listen to instructions = listen to your instructor
 ! look down, free solo, untie the rope, take off your harness, untie
+! alcohol, beer, wine
 @523 Name an everyday job or chore that would make you better at climbing.
 Gardening = gardening, digging
 Carrying shopping = carrying the shopping, food shopping
@@ -1195,7 +1196,6 @@ Physio = see a physio, physiotherapy, physio
 Massage gun = massage gun, use a massage gun, percussion gun
 Cream = muscle cream
 Lie down = lie down, put feet up, lie on the sofa, put your legs up, lay down
-Beer = beer, go to the pub, pub
 Pilates = pilates
 Elevate them = elevate, elevate them, raise your legs
 Light climbing = light climbing, easy climb
@@ -1240,3 +1240,4 @@ Squeeze a ball = squeeze a stress ball
 Take it easy = take it easy
 Warm up = warm up
 ! lose weight, diet pills, diet
+! beer, go to the pub, pub

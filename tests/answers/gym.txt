@@ -205,6 +205,7 @@ Sun cream = sun cream
 ! suit and tie, wedding dress, high heels, skis, ball gown, scuba tank, flippers, top hat, armour, tuxedo, wellies, clown shoes, kilt pin, oven gloves, a suit and tie, ski boots, football boots, wellington boots, snowshoes, a wedding dress, diving mask, a crown, roller skates, suit of armour, tie, blazer, tutu and tiara, stilettos, ski goggles and skis, cape made of lead, spacesuit, bow tie, snorkel, roller blades, clogs, deep sea helmet of brass
 Crack gloves = crack gloves
 Belay gloves = belay gloves
+! cape
 @404 Name an excuse for not getting up a climb.
 Too tired = im tired, too tired, tired, im pumped, pumped, forearms are pumped, my arms hurt, arms are dead, i'm knackered, i'm shattered, i'm exhausted, my arms gave up, my arms are jelly, jelly arms, flash pumped, pumped out of my mind, tired arms, arms are pumped, sore arms
 No skin = my skin hurts, sore skin, no skin left, split tip, no skin, skin hurts
@@ -537,7 +538,6 @@ Mess = mess
 Someone stuck at the top = someone stuck at the top, someone stuck
 Queue = queue
 Wrapping paper = wrapping paper
-Napkins = paper plates
 Waiver forms = waivers, disclaimer forms
 Belayer = belayers, belaying
 Magician = clown, magician, a clown
@@ -565,6 +565,7 @@ Costumes = costumes
 Sibling = siblings
 Table = tables
 ! a sheep, river, hearse, ice axe, helicopter, summit flag, the sea, an avalanche, swimming pool, tractor, giraffe, gravestone, chess tournament, thunderstorm, mountain, a hearse, a funeral, sheep, a glacier, a submarine, helicopter rescue, snowplough, wedding cake topper, whale, casino, a judge's gavel, cement mixer, a piano recital, funeral, glacier, snow leopard, tractors, wedding vows, ice climbing, camels, gravestones, whales, a bishop, crampons
+Paper plates = paper plates
 @410 Name a type of route or problem in a gym.
 Slab = slab, slabby, slabby one
 Overhang = overhang, overhanging, steep, cave, overhanging wall, very steep, overhung
@@ -1342,7 +1343,6 @@ Early riser = early riser
 Good beta = good beta, gives good beta, helpful, gives good advice
 Knows when to be quiet = doesnt spray, doesn't spray
 No ego = no ego, humble, not competitive
-Doesn't short rope = soft catch, soft catches
 Good taste in music = good music taste, good music
 Lives nearby = lives nearby, lives near you, lives close
 Takes good photos = takes good photos, photographer, takes photos, takes good videos
@@ -1365,6 +1365,8 @@ Leads the hard pitches = leads everything, willing to lead
 Respectful = respect
 Generous = understanding
 ! sleepy, always late, drunk, drops you, bad breath, forgetful, lets go of the rope, angry, dishonest, distracted, hates climbing, mean, texts while belaying, lazy, scared of rope, unreliable, falls asleep belaying, steals your gear, impatient, selfish, big ego, moody, clumsy, reckless, being thin, greedy, rude, scared of heights, hates chalk, falls asleep, skinny, thin, short temper
+Soft catch = soft catch, soft catches
+! huge ego, big ego
 @421 Name something a gym might put on a warning sign.
 No running = no running, dont run, don't run, no running please, do not run, walk don't run
 No jumping = no jumping, dont jump off, don't jump, don't jump off the top
