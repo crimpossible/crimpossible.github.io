@@ -598,7 +598,7 @@ Talk to others = chat, talk, talk to friends, chatting to others, talk to people
 Sit down = sit down, lie down, sit, sitting down, lying down, sitting on the floor
 Eat = eat, eat lunch, eat a sandwich, eat a banana, snack, eating crisps
 Drink = drink, be drunk, get drunk, take drugs, have a drink, drinking, drinking beer, get high, drink wine, being drunk, being high
-Give too much slack = give too much slack, too much slack, not enough slack, leave loose rope, give loads of slack, leave too much slack
+Give too much slack = give too much slack, too much slack, leave loose rope, give loads of slack, leave too much slack
 Short rope = short rope, short roping
 Untie = untie, unclip, take off harness, untie knot, unclip yourself, undo harness, untie yourself, unclip from the rope, take harness off
 Drop the climber = drop the climber, drop them, drop someone, drop your partner, let them fall, let climber hit the floor, dropping your climber
@@ -643,6 +643,9 @@ Be complacent = be complacent
 Hold the wrong rope = hold the wrong end
 ! hold the rope, pay attention, watch the climber, keep a hand on the brake, look up, communicate, wear belay glasses, take in slack, concentrate, wear a harness, check knots, lock the carabiner, catch the fall, stand close to wall, tie a stopper knot, hold tight, keep hold of the rope, look at the climber, stay alert, watch your climber, be ready to catch, give a soft catch, wear a helmet, check the harness, lock off the rope, stand close to the wall, be careful, listen to the climber, hold on, hold the brake rope, stay focused, communicate with climber, take in the rope, keep watching, wear belay specs, stand near the wall, check the knot, keep a hand on the rope
 Drink alcohol = drink alcohol
+Short rope = not enough slack, give too little slack
+Give too much slack = slack, lots of slack
+! feed slack
 @312 Name a type of carabiner or connector.
 Screwgate = screwgate, screw gate, screw lock, locking, locking carabiner, locker, lock, screwgates, screw gates, screw gate carabiner, screwlock, locking biner, locking krab, locked, auto locker, screwgate krab, locking crab, lockable, screw
 Snapgate = snapgate, snap gate, snap, non locking, snapgates, snap gates, snap link, non locker, non-locking

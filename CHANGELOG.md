@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.10.0
+
+Fixes from a full audit of the game. **The Worker needs pasting in** (step 3, number 2 of `SETUP.md`). The game works with the old one until then.
+
+- A Daily is finished and saved the moment the seventh move is settled, not when the last button is pressed. One started before midnight has an hour after it to finish and be listed.
+- Unfinished climbs are kept separately, so a boulder can't overwrite a half-done Daily. Two tabs, "Delete everything" and loading a saved copy no longer lose or bring back progress.
+- Starting today's route from the Logbook shows the leaderboard box first, and nothing is listed without it.
+- An answer that couldn't be checked is no longer counted as a fall in the stats, the averages or the trophies.
+- The checker's verdict always goes to the move it was asked about, even if the player has moved on.
+- "You beat 40% of climbers" goes by exact scores, and a tie doesn't count as beaten.
+- If a name, a report or a leaderboard score doesn't go through, the game says so and lets the player try again.
+- If the checker is busy, the game says how long to wait.
+- If the answers are slow to load there is a message, with Try again and Cancel.
+- Offline play is steadier: an update is saved whole or not at all, and a page never mixes two versions.
+- Weekly targets change more from week to week, starting in January. "Quick" counts only the time the climb is on screen.
+- On a phone, "Other answers" shows on the reveal. All five secrets can be found on the smallest phones.
+- The first screen says it's a daily climbing quiz, and the how-to-play has an example.
+- "Short rope" and "Give too much slack" are now two answers, and a first name has to match: "Tom Honnold" isn't Alex.
+- The route schedule always reaches at least 400 days ahead.
+
 ## 1.9.0
 
 The new look: a gym painted like a graphic novel, and a climber who climbs like a real one. Nothing about the questions, answers, scoring or leaderboard changed, and the Worker doesn't need pasting in.

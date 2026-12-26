@@ -1,6 +1,6 @@
 // Crimpossible: screens, rounds and saved progress. The rules live in engine.js, the pictures in art.js.
 'use strict';
-const VERSION = '1.9.0', KEY = 'crimpossible.v1', B = typeof PROMPTS === 'undefined' ? BANK : PROMPTS, N = 7;
+const VERSION = '1.10.0', KEY = 'crimpossible.v1', B = typeof PROMPTS === 'undefined' ? BANK : PROMPTS, N = 7;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], app = $('#app');
 // The bank keeps plain quote marks, because changing a prompt's wording wipes its saved AI verdicts, so they turn curly here, as they're drawn.
 const curl = s => String(s == null ? '' : s).replace(/(^|[\s(])"/g, '$1“').replace(/"/g, '”').replace(/(^|[\s(])'(?=[a-z]{3})/gi, '$1‘').replace(/'/g, '’');
@@ -11,7 +11,7 @@ const say = t => { const l = $('#live'); l.textContent = ''; setTimeout(() => { 
 let toastT; const toast = t => { const e = $('#toast'); e.textContent = t; e.className = 'on'; clearTimeout(toastT); toastT = setTimeout(() => { e.className = ''; }, 3800); };
 
 // ---------------- saved progress ----------------
-const blank = () => ({ v: 1, days: {}, open: {}, runs: [], best: {}, c: { moves: 0, tiers: [0, 0, 0, 0, 0, 0], ai: 0, boulders: 0, projects: 0, clean: 0, shares: 0 }, tp: {}, chalk: 0, tg: { d: '', done: [] }, tr: {}, eggs: [], look: { ...LOOK0 }, set: { snd: 0, rm: 0, mute: 0, flat: 0, still: 0 }, gear: 0, lb: null, auto: null, seen: {}, first: '' });
+const blank = () => ({ v: 1, days: {}, open: {}, runs: [], best: {}, c: { moves: 0, tiers: [0, 0, 0, 0, 0, 0], ai: 0, boulders: 0, projects: 0, clean: 0, shares: 0, un: 0 }, tp: {}, chalk: 0, tg: { d: '', done: [] }, tr: {}, eggs: [], look: { ...LOOK0 }, set: { snd: 0, rm: 0, mute: 0, flat: 0, still: 0 }, gear: 0, lb: null, auto: null, seen: {}, first: '' });
 let store = null; try { store = window.localStorage; store.getItem(KEY); } catch (e) { store = null; }
 let warned = false;
 const isSave = o => o && typeof o === 'object' && o.v === 1 && o.days && typeof o.days === 'object' && !Array.isArray(o.days);
@@ -22,7 +22,17 @@ function read() {
 }
 let S = read();
 function save() { try { if (!store) throw 0; store.setItem(KEY, JSON.stringify(S)); } catch (e) { if (!warned) { warned = true; toast('This browser won’t save your progress. It will be lost when you close the page.'); } } }
-const draftGet = () => { try { return (store && store.getItem(KEY + '.draft')) || ''; } catch (e) { return ''; } }, draftSet = t => { try { store && store.setItem(KEY + '.draft', t); } catch (e) {} };
+// What's typed so far. Each open climb has its own, and ask() empties it as a move starts.
+const draftGet = () => { try { return (store && store.getItem(KEY + '.draft.' + slot)) || ''; } catch (e) { return ''; } }, draftSet = (t, at = slot) => { try { store && store.setItem(KEY + '.draft.' + at, t); } catch (e) {} };
+// A copy from a file has to be whole before it replaces anything. Missing parts are fine, because read() fills them in. Broken ones aren't.
+function isWhole(o) {
+  const obj = x => !!x && typeof x === 'object' && !Array.isArray(x), num = Number.isFinite, base = blank();
+  const moves = l => Array.isArray(l) && l.every(x => obj(x) && Number.isInteger(x.id == null ? 0 : x.id) && Number.isInteger(x.t) && x.t >= 0 && x.t < 6 && num(x.p)), rec = x => obj(x) && moves(x.res) && x.res.length > 0 && num(x.score) && num(x.max) && x.max > 0;
+  if (!isSave(o)) return false; for (const k in base) if (o[k] != null && base[k] != null && (Array.isArray(base[k]) !== Array.isArray(o[k]) || typeof base[k] !== typeof o[k])) return false;
+  if (o.lb != null && !(obj(o.lb) && typeof o.lb.key === 'string')) return false; if (o.c && o.c.tiers != null && !(Array.isArray(o.c.tiers) && o.c.tiers.length === 6 && o.c.tiers.every(num))) return false;
+  if (o.tg && o.tg.done != null && !Array.isArray(o.tg.done)) return false; if (![o.best, o.tp].every(m => Object.values(m || {}).every(Array.isArray))) return false;
+  return Object.values(o.days).every(rec) && (o.runs || []).every(rec) && Object.values(o.open || {}).every(r => r == null || (obj(r) && Array.isArray(r.ids) && r.ids.length > 0 && r.ids.every(Number.isInteger) && moves(r.res) && Number.isInteger(r.i) && r.i >= 0 && r.i < r.ids.length && (r.res.length === r.i || r.res.length === r.i + 1) && num(r.secs)));
+}
 
 const today = () => dayKey(Date.now()), daily = d => dailyFor(B, d || today()), routeNo = d => dayNo(B.start, d);
 const sysRM = matchMedia('(prefers-reduced-motion: reduce)'), calm = () => sysRM.matches || !!S.set.rm;
@@ -38,7 +48,7 @@ const sfx = { clack: t => { tone(150, 0, .07, 'square', .08); tone([0, 262, 330,
 async function call(path, body, ms = 6000) {
   if (!API) return null;
   const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
-  try { const r = await fetch(API + path, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify(body), signal: c.signal }); return await r.json(); } catch (e) { return null; } finally { clearTimeout(t); }
+  try { const r = await fetch(API + path, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify(body), signal: c.signal }), v = await r.json(); return r.status === 429 ? { ...v, v: 'slow' } : v; } catch (e) { return null; } finally { clearTimeout(t); }
 }
 // call('/', {}) says nothing: it wakes the Worker as a climb starts, so the first check is quick
 const ping = b => { if (!S.set.mute) return call('/ping', b); return Promise.resolve(null); };
@@ -46,76 +56,91 @@ const ping = b => { if (!S.set.mute) return call('/ping', b); return Promise.res
 // ---------------- the answers ----------------
 // The page starts with prompts.js, which has no answers. bank.js, by far the biggest file, comes once the first screen is up. No climb starts or carries on without it, so a right answer is never turned away for want of the list.
 // Just after an update a phone can hold some old files and some new, so each works with the other's: bank.js is always the whole bank, and an old page that starts with it still works.
-let coming = null, begin = null, asks = typeof isName !== 'undefined'; // a saved engine.js from before 1.6.0 can't tell whether to ask "Did you mean", so then the game doesn't
+let coming = null, begin = null, waitT = 0, asks = typeof isName !== 'undefined'; // a saved engine.js from before 1.6.0 can't tell whether to ask "Did you mean", so then the game doesn't
 const ready = () => !!B.prompts[0].a;
 const getAnswers = () => coming = coming || new Promise((ok, no) => { if (ready() || typeof BANK !== 'undefined') return ok(); const s = document.createElement('script'); s.src = 'bank.js'; s.onload = ok; s.onerror = no; document.head.append(s); }).then(() => {
   if (!ready()) Object.assign(B, BANK, { byId: null, V: null });
-  (window.requestIdleCallback || setTimeout)(() => { vocab(B); if (asks) proper(B); }); if (cur.s === 'result') render(); // the list of real words takes a moment to make, so it's done before the first guess
+  (window.requestIdleCallback || setTimeout)(() => { vocab(B); if (asks) proper(B); }); tidy(); if (cur.s === 'result') render(); // the list of real words takes a moment to make, so it's done before the first guess
 });
-const withAnswers = f => {
-  if (begin) { begin = f; return; } begin = f; toast('Putting the holds up…');
-  getAnswers().then(() => { const b = begin; begin = null; b(); }, () => { begin = coming = null; toast('The holds didn’t load. Check your connection and try again.'); });
-};
+// The wait is a pop-up, so the climb only starts if the player is still there for it: closing it, or leaving, calls it off. It gives back false so the pop-up before it doesn't close this one.
+const waiting = () => begin && $('#dlg').open && $('#wait');
+function withAnswers(f) {
+  begin = f; clearTimeout(waitT); dialog('Putting the holds up…', '<p id="wait" role="status">The answers are on their way. The climb starts when they’re here.</p>', null, 'Cancel');
+  const no = t => { if (!waiting()) return; const f = begin; dialog(t, '<p id="wait">Check your connection and try again. Nothing is lost.</p>', () => { coming = null; return withAnswers(f); }, 'Try again', 'Cancel'); };
+  waitT = setTimeout(() => no('The holds are slow to load'), 12000); // it can still arrive by itself while this shows
+  getAnswers().then(() => { if (!waiting()) return; clearTimeout(waitT); const b = begin; begin = null; $('#dlg').close(); b(); }, () => { clearTimeout(waitT); coming = null; no('The holds didn’t load'); });
+  return false;
+}
 
 // ---------------- rounds ----------------
-// run = {m: 'daily' | 'archive' | 'boulder' | 'project', day, n, ids, secs, i, res, dl, left, rej, asks}. S.open.daily and S.open.other survive a reload.
-let slot = 'other', timer = 0, busy = false;
-const run = () => S.open[slot];
+// run = {m: 'daily' | 'archive' | 'boulder' | 'project', day, n, ids, secs, i, res, dl, left, rej, asks, wait, fin, got}. fin and got: the climb is finished and saved, and only the last hold is still showing. S.open.daily and S.open.other survive a reload.
+let slot = 'other', timer = 0; const busy = new Set(); // climbs with an answer at the checker
+const run = () => S.open[slot], showing = r => cur.s === 'play' && run() === r;
+const known = r => !!r && r.ids.every(id => promptOf(B, id)); // a phone can hold an older list than the climb came from. The climb waits for the right one
+const nameOf = m => (m === 'archive' ? 'route from the Archive' : m === 'project' ? 'project session' : m === 'daily' ? 'Daily' : 'bouldering session');
 const prompt = r => promptOf(B, r.ids[r.i]);
 const asking = r => r.res.length === r.i;
 const krab = s => String(s).replace(/\bbiner/gi, m => (m[0] === 'B' ? 'Krab' : 'krab')); // Noah doesn't want "biner" shown: the list has no such name now, but a save, another player's score or an answer the AI let in can
 function start(m, o) {
   if (!ready()) return withAnswers(() => start(m, o));
-  slot = m === 'daily' ? 'daily' : 'other';
+  tidy(); const old = S.open.other; if (m !== 'daily' && !o.over && old && old.res.length && !old.fin && known(old)) return swapDialog(old, () => start(m, { ...o, over: 1 }));
+  const seen = $('[data-lb]'); slot = m === 'daily' ? 'daily' : 'other'; // a Daily only goes on the leaderboard if the box was on the screen it started from
   const secs = o.secs != null ? o.secs : 25;
-  S.open[slot] = { m, day: o.day || '', n: o.n || 0, ids: o.ids, secs, i: 0, res: [], dl: 0, rej: [], ...(m === 'daily' && { lb: wants() ? 1 : 0 }) };
+  S.open[slot] = { m, day: o.day || '', n: o.n || 0, ids: o.ids, secs, i: 0, res: [], dl: 0, rej: [], ...(m === 'daily' && { lb: seen && wants() ? 1 : 0 }) };
   if (!S.first) S.first = today();
   ask(); call('/', {}); if (m === 'daily') ping({ d: o.day, e: 'start' });
 }
-function ask() { const r = run(); r.dl = r.secs ? Date.now() + r.secs * 1000 : 0; r.at = Date.now(); r.rej = []; r.asks = 0; delete r.left; draftSet(''); save(); go('play'); }
+function ask() { const r = run(); r.dl = r.secs ? Date.now() + r.secs * 1000 : 0; r.at = Date.now(); r.rej = []; r.asks = 0; delete r.left; delete r.wait; draftSet(''); save(); go('play'); }
 function startDaily() {
   const d = today(), D = daily(d); if (!D || S.days[d]) return go('home');
-  if (S.open.daily && S.open.daily.day === d) return resume('daily');
+  tidy(); if (known(S.open.daily)) return resume('daily');
   const begin = () => start('daily', { day: d, n: D.n, ids: D.ids });
   if (S.seen.how) return begin();
   S.seen.how = 1; save(); howDialog(begin);
 }
-function resume(which) { if (!ready()) return withAnswers(() => resume(which)); slot = which; const r = run(); if (!r) return go('home'); call('/', {}); if (r.left) { r.dl = Date.now() + r.left; delete r.left; save(); } go('play'); }
-// A Daily left unfinished when its day ended can't be finished; it can still be climbed from the Archive.
+function resume(which) {
+  const r = S.open[which]; if (r && r.fin) return topOut(which); if (!ready()) return withAnswers(() => resume(which)); slot = which; if (!known(r)) return go('home');
+  call('/', {}); if (r.left && !busy.has(r)) { r.dl = Date.now() + r.left; delete r.left; save(); } go('play');
+}
+const swapDialog = (r, ok) => { dialog('Leave the climb you’re on?', `<p>You’re on ${r.m === 'archive' ? 'move' : 'problem'} ${r.i + 1} of ${r.ids.length} of a ${nameOf(r.m)}. Starting this one replaces it.</p>${link('Carry on with that one', 'resume')}`, ok, 'Replace it', 'Cancel'); return false; };
+// A Daily that was started can be finished for an hour after its day ends, whether or not the page was closed. After that it can still be climbed from the Archive.
+const shut = r => r.day !== today() && r.day !== dayKey(Date.now() - 36e5);
 function tidy() {
-  const r = S.open.daily; if (r && r.day !== today() && !(cur.s === 'play' && slot === 'daily')) { ping({ d: r.day, e: 'left', n: r.res.length }); delete S.open.daily; save(); }
-  for (const k of ['daily', 'other']) { const o = S.open[k]; if (o && !o.ids.every(id => promptOf(B, id))) { delete S.open[k]; save(); } }
+  for (const k of ['daily', 'other']) { const r = S.open[k]; if (r && !r.fin && r.res.length === r.ids.length && ready() && known(r)) complete(r, k); } // left on its last hold by a version before 1.10, which only saved at Top out
+  const r = S.open.daily; if (!r || !shut(r) || (cur.s === 'play' && slot === 'daily')) return;
+  if (!r.fin) { if (r.res.length === r.ids.length) return; ping({ d: r.day, e: 'left', n: r.res.length }); } delete S.open.daily; save();
 }
 const scoreOf = r => r.res.reduce((s, x) => s + x.p, 0);
 
 const ASKS = 5; // answers the AI checker will test on one move, or guessing is free and uses up everybody's checks
 async function submit(text, final) {
-  const r = run(); if (!r || !asking(r) || busy) return;
+  const r = run(), at = slot; if (!r || !asking(r) || busy.has(r)) return;
   if (sug && (final || String(text).trim() === sug.text)) return final || Date.now() - sug.at >= 400 ? land(sug.a[1], sug.a[0], sug.text) : 0; // Enter again means yes, but a double press doesn't
-  const p = prompt(r), credit = i => (final || !asks || isName(B, p, i, text) ? land(p.a[i][1], p.a[i][0], text) : suggest(p.a[i], text)); text = String(text).slice(0, 120).trim(); let j = judge(B, p, text);
+  const p = prompt(r), done = (t, n, g, ai, why) => land(t, n, g, ai, why, at), credit = i => { if (final || !asks || isName(B, p, i, text)) return done(p.a[i][1], p.a[i][0], text); if (showing(r)) return suggest(p.a[i], text); r.rej = r.rej.filter(x => x[1] !== k); r.rej.push([text, k, '', p.a[i][0]]); save(); /* they've left the screen: it asks when they're back and press Grab */ }; text = String(text).slice(0, 120).trim(); let j = judge(B, p, text);
   if (final && j.multi) { text = text.split(/[,;\/\n]|\s(?:or|and|&)\s/i)[0].trim(); j = judge(B, p, text); }
-  if ('hit' in j) return credit(j.hit);
+  const k = keyStem(words(text)); if ('hit' in j) return credit(j.hit);
   if (j.empty) return final ? land(0, null, '') : tell('Type an answer first.');
   if (j.multi) return final ? land(0, null, text) : tell('One hold at a time. Give a single answer.');
-  const k = keyStem(words(text));
   const had = r.rej.find(x => x[1] === k), was = had && had[3] ? p.a.findIndex(a => a[0] === had[3]) : -1; if (was >= 0) return credit(was); if (had && !had[2]) return final ? land(0, null, text) : retry(`You’ve already tried “${text}”.`); // one that couldn't be tested is asked again
-  const no = (msg, why, keep) => { r.rej = r.rej.filter(x => x[1] !== k); r.rej.push(why ? [text, k, why] : [text, k]); save(); if (final) return land(0, null, text, 0, why); sfx.no(); retry(msg, keep); };
+  const no = (msg, why, keep) => { r.rej = r.rej.filter(x => x[1] !== k); r.rej.push(why ? [text, k, why] : [text, k]); save(); if (final) return done(0, null, text, 0, why); if (!showing(r)) { if (!keep) draftSet('', at); return; } sfx.no(); retry(msg, keep); };
   if (j.out) return no(`“${text}” doesn’t count here. Try another hold.`);
   if (/!/.test(p.f)) return no(`“${text}” isn’t on this list, and the list is complete. Try another.`);
   if (!API) return no(`“${text}” isn’t on our list. Try another hold.`);
   if (r.asks >= ASKS) { const why = `You’ve used your ${ASKS} AI checks on this move, so “${text}” couldn’t be tested.`; return no(why + ' Answers on our list still count.', why); }
   // Not on the list: the clock stops while the AI checker looks at it.
-  busy = true; r.left = r.dl ? Math.max(1000, r.dl - Date.now()) : 0; save(); tell(`Testing “${text}”…`, 'wait'); const inp = $('#guess'), me = r.i; if (inp) inp.disabled = true;
+  const left = r.dl ? Math.max(1000, r.dl - Date.now()) : 0, t0 = Date.now(), me = r.i; busy.add(r); r.left = left; save(); testing(text);
   const ask = () => call('/check', { id: p.id, a: text, m: r.m }, 2000); let v = await ask(); if (final && (!v || v.v === 'late')) v = await ask(); // out of time, there's no trying again by hand. The Worker is still on the first one, so this is mostly the wait for it
-  busy = false; if (S.open[slot] !== r || r.i !== me || !asking(r)) return;
-  if (inp) inp.disabled = false;
-  if (r.dl) r.dl = Date.now() + (final ? 0 : r.left); delete r.left; if (v && /^(match|new|wrong)$/.test(v.v)) r.asks = (r.asks || 0) + 1; save();
+  busy.delete(r); if (S.open[at] !== r || r.i !== me || !asking(r)) return; // from here the verdict belongs to this move, wherever the player has gone. Only what's on screen depends on that
+  if (showing(r)) { const inp = $('#guess'); if (inp) inp.disabled = false; }
+  if (r.dl) r.dl = Date.now() + (final ? 0 : left); else r.wait = (r.wait || 0) + Date.now() - t0; delete r.left; if (v && /^(match|new|wrong)$/.test(v.v)) r.asks = (r.asks || 0) + 1; save();
   if (v && v.v === 'match') { const i = p.a.findIndex(a => a[0] === v.n); if (i >= 0) return credit(i); }
-  if (v && v.v === 'new') return land(3, krab(text.charAt(0).toUpperCase() + text.slice(1)), text, 1);
+  if (v && v.v === 'new') return done(3, krab(text.charAt(0).toUpperCase() + text.slice(1)), text, 1);
   if (v && v.v === 'wrong') return no(`“${text}” spins. It doesn’t fit the prompt, so try another.`);
+  if (v && v.v === 'slow') { const why = `Too many answers have been checked on your connection in the last minute, so “${text}” couldn’t be tested.`; return no(`${why} Try it again in ${plural(v.wait || 60, 'second')}. Answers on our list still count.`, why, true); }
   const limit = v && v.v === 'limit', why = limit ? `The checker has reached its limit for ${r.m === 'daily' ? 'today' : 'practice today'}, so “${text}” couldn’t be tested.` : `“${text}” isn’t on our list, and ${v && v.v === 'late' ? 'the checker took too long' : 'we couldn’t reach the checker'}.`;
   no(why + (limit ? ' Try another.' : ' That didn’t use up a check, so press Grab to try it again.'), why, !limit);
 }
+const testing = t => { tell(`Testing “${t}”…`, 'wait'); const i = $('#guess'); if (i) i.disabled = true; };
 // They said one thing and it matched an answer with another name, so ask before it counts. It looks the same whatever that answer is worth, and the clock keeps running.
 let sug = null;
 function suggest(a, text) {
@@ -127,40 +152,45 @@ function answered(yes) {
   const k = keyStem(words(text)); r.rej = r.rej.filter(x => x[1] !== k); r.rej.push([text, k, '', a[0]]); save(); retry('OK. Try another answer.'); // kept for "Tell us": it may be a different thing
 }
 const retry = (msg, keep) => { tell(msg); const i = $('#guess'); if (i) { if (!keep) { i.value = ''; draftSet(''); } i.focus(); } };
-function land(t, name, typed, ai, why) {
-  const r = run(), p = prompt(r), pts = TIERS[t].p, x = { id: p.id, q: p.q, g: typed || '', n: name, t, p: pts };
-  if (ai) x.ai = 1; if (why) x.u = why; x.s = Math.round((Date.now() - r.at) / 1000);
-  r.res.push(x); clearInterval(timer); draftSet('');
-  S.c.moves++; S.c.tiers[t]++; if (ai) S.c.ai++;
-  const b = S.best[p.id] || [0, 0, '']; S.best[p.id] = [b[0] + 1, Math.max(b[1], t), today()];
-  const tp = S.tp[p.t] || [0, 0]; S.tp[p.t] = [tp[0] + 1, tp[1] + TIERS[t].p];
-  save(); // the sound comes with the hold, the tape goes up when the hand is on it, and only then does the score change
+function land(t, name, typed, ai, why, at = slot) {
+  const r = S.open[at]; if (!r || !asking(r)) return; const p = prompt(r), pts = TIERS[t].p, x = { id: p.id, q: p.q, g: typed || '', n: name, t, p: pts }, on = showing(r);
+  if (ai) x.ai = 1; if (why) x.u = why; x.ms = Math.max(0, r.secs ? r.secs * 1000 - (r.dl - Date.now()) : Date.now() - r.at - (r.wait || 0)); x.s = Math.round(x.ms / 1000); // time spent on the answer. Waiting for the checker isn't counted
+  r.res.push(x); if (on) clearInterval(timer); draftSet('', at);
+  // One that couldn't be checked isn't a fall: it's kept out of the falls, the catch rate and the topic averages.
+  if (why) S.c.un++; else { S.c.moves++; S.c.tiers[t]++; } if (ai) S.c.ai++;
+  const b = S.best[p.id]; S.best[p.id] = [(b ? b[0] : 0) + 1, Math.max(b ? b[1] : 0, t), today(), (!t && !why) || (b && b[3] !== 0) ? 1 : 0]; // the last part: 0 means it has never been a real try. Saves from before 1.10 don't have it
+  if (!why) { const tp = S.tp[p.t] || [0, 0]; S.tp[p.t] = [tp[0] + 1, tp[1] + TIERS[t].p]; }
+  if (r.res.length === r.ids.length) complete(r, at); // saved now, so nothing can be lost between the last hold and Top out
+  save(); if (!on) return; // the sound comes with the hold, the tape goes up when the hand is on it, and only then does the score change
   landing = { hit: () => { t ? sfx.clack(t) : sfx.miss(); if (t === 5) buzz(); }, show: () => { const g = $('.got.wait'), e = $('#pts'); if (g) g.classList.remove('wait'); if (e) setTimeout(() => { e.textContent = scoreOf(r); }, 350); } };
   go('play', null, true);
   say(t ? `${name}. ${TIERS[t].n}, ${plural(pts, 'point')}.` : `No hold. ${why || 'You came off that move.'} No points.`);
 }
 const buzz = () => { try { if (!calm()) navigator.vibrate && navigator.vibrate(30); } catch (e) {} };
-function next() { const r = run(); if (!r || asking(r)) return; if (r.i + 1 < r.ids.length) { r.i++; ask(); } else finish(); }
-function finish() {
-  const r = run(), score = scoreOf(r), max = maxFor(B, r.ids), rec = { m: r.m, day: r.day, n: r.n, res: r.res, score, max, at: Date.now() };
+function next() { const r = run(); if (!r || asking(r)) return; if (r.i + 1 >= r.ids.length) return topOut(slot); if (r.m === 'daily' && shut(r)) { toast('That route has closed for the day. You can climb it from the Archive.'); return go('home'); } r.i++; ask(); }
+// The last hold finishes the climb: everything is worked out and saved here, once. Top out only shows it.
+function complete(r, at) {
+  if (r.fin) return; const score = scoreOf(r), max = maxFor(B, r.ids), rec = { m: r.m, day: r.day, n: r.n, res: r.res, score, max, at: Date.now() };
   const daily = r.m === 'daily', wasStreak = streak().now, bestBefore = Math.max(0, ...dayRecs().map(d => 100 * d.score / d.max));
-  delete S.open[slot];
   if (daily) S.days[r.day] = rec; else if (r.m === 'archive' && !S.days[r.day]) { rec.late = 1; S.days[r.day] = rec; } else { S.runs.unshift(rec); S.runs.length = Math.min(S.runs.length, 60); }
   if (r.m === 'boulder') S.c.boulders++; if (r.m === 'project') S.c.projects++;
   if (r.res.every(x => x.t) && r.res.length >= N) S.c.clean++;
   const got = { chalk: daily ? score : Math.round(score / 4), from: S.chalk, tg: checkTargets(rec), pb: daily && dayRecs().length > 1 && 100 * score / max > bestBefore };
-  got.chalk += got.tg.length * 50; S.chalk += got.chalk;
-  got.tr = checkTrophies(); got.unl = ['top', 'legs', 'shoes', 'hat'].flatMap(k => LOOK[k].filter(o => o[2] > got.from && o[2] <= S.chalk).map(o => `${o[0]} ${{ top: 'top', legs: 'trousers', shoes: 'shoes', hat: '' }[k]}`.trim()));
+  got.base = got.chalk; got.chalk += got.tg.length * 50; S.chalk += got.chalk;
+  got.tr = checkTrophies(rec); got.unl = ['top', 'legs', 'shoes', 'hat'].flatMap(k => LOOK[k].filter(o => o[2] > got.from && o[2] <= S.chalk).map(o => `${o[0]} ${{ top: 'top', legs: 'trousers', shoes: 'shoes', hat: '' }[k]}`.trim()));
   got.lvl = level(S.chalk) !== level(got.from) ? level(S.chalk) : ''; got.up = streak().now > wasStreak;
-  save(); sfx.top(); last = { rec, got, fresh: true };
+  r.fin = rec.at; r.got = got; save();
   if (daily) {
-    ping({ d: r.day, e: 'done', s: score, t: r.res.map(x => x.t), k: streak().now, a: r.res.map(x => (x.t && !x.ai ? x.n : null)) }).then(c => { if (c && c.n > 1) { rec.cmp = [c.below, c.n]; if (S.days[r.day]) S.days[r.day].cmp = rec.cmp; save(); if (cur.s === 'result' && last.rec === rec) { const e = $('#cmp'); if (e) e.textContent = cmpText(rec); } } });
+    ping({ d: r.day, e: 'done', s: score, t: r.res.map(x => x.t), u: r.res.flatMap((x, i) => (x.u ? [i] : [])), k: streak().now, a: r.res.map(x => (x.t && !x.ai ? x.n : null)) }).then(c => { if (c && c.n > 1) { rec.cmp = [c.below, c.n]; if (S.days[r.day]) S.days[r.day].cmp = rec.cmp; save(); if (cur.s === 'result' && last && last.rec.at === rec.at) { last.rec.cmp = rec.cmp; const e = $('#cmp'); if (e) e.textContent = cmpText(rec); } } });
     // On the board only if the box was ticked at the start and still is. A climb already open when the box arrived has no lb: only somebody who had joined goes on.
     rec.lb = (r.lb != null ? r.lb : named()) && wants() ? 1 : 0; save(); if (rec.lb) list(r.day);
   }
-  go('result');
 }
-const cmpText = r => r.cmp ? `You beat ${Math.round(100 * r.cmp[0] / (r.cmp[1] - 1))}% of the ${plural(r.cmp[1] - 1, 'other climber')} who had finished this route.` : '';
+function topOut(which) {
+  const r = S.open[which]; slot = which; if (r && !r.fin) tidy(); const rec = r && all().find(x => x.at === r.fin && x.m === r.m); if (!rec) return go('home');
+  last = { rec, got: r.got, fresh: true }; delete S.open[which]; save(); sfx.top(); go('result');
+}
+const cmpText = r => r.cmp ? `You beat ${Math.round(100 * r.cmp[0] / (r.cmp[1] - 1))}% of the ${plural(r.cmp[1] - 1, 'other climber')} who had finished this route, on the leaderboard or not.` : '';
 
 // ---------------- streaks, targets, trophies, levels ----------------
 const dayRecs = () => Object.entries(S.days).filter(([, r]) => !r.late).map(([d, r]) => ({ d, ...r })).sort((a, b) => (a.d < b.d ? -1 : 1));
@@ -176,13 +206,20 @@ function streak() {
 }
 const LEVELS = [[0, 'First-timer'], [250, 'Top-roper'], [900, 'Gym regular'], [2200, 'Boulderer'], [4500, 'Lead climber'], [8000, 'Crag rat'], [14000, 'Crusher'], [22000, 'Route setter'], [35000, 'Guidebook author'], [60000, 'Local legend']];
 const level = c => LEVELS.reduce((a, l) => (c >= l[0] ? l[1] : a), '');
+const quick = x => !!x.t && (x.ms != null ? x.ms < 1e4 : x.s < 10); // saves from before 1.10 only have whole seconds
 const TARGETS = [ // [id, wording, test on a finished climb]
-  [['clean', 'Finish a route with no missed moves', r => r.res.length >= N && r.res.every(x => x.t)], ['slope', 'Catch two slopers in one climb', r => r.res.filter(x => x.t === 3).length > 1], ['quick', 'Catch three holds in under 10 seconds each', r => r.res.filter(x => x.t && x.s < 10).length > 2], ['boulder', 'Finish a bouldering session', r => r.m === 'boulder']],
+  [['clean', 'Finish a route with no missed moves', r => r.res.length >= N && r.res.every(x => x.t)], ['slope', 'Catch two slopers in one climb', r => r.res.filter(x => x.t === 3).length > 1], ['quick', 'Catch three holds in under 10 seconds each', r => r.res.filter(quick).length > 2], ['boulder', 'Finish a bouldering session', r => r.m === 'boulder']],
   [['crimp', 'Catch a crimp or a mono', r => r.res.some(x => x.t > 3)], ['mix', 'Use four kinds of hold in one climb', r => new Set(r.res.filter(x => x.t).map(x => x.t)).size > 3], ['nojug', 'Catch five holds that aren’t jugs', r => r.res.filter(x => x.t > 1).length > 4], ['first', 'Catch a sloper or smaller on your first move', r => r.res[0].t > 2]],
   [['mono', 'Catch a mono', r => r.res.some(x => x.t === 5)], ['three', 'Catch three crimps or monos in one climb', r => r.res.filter(x => x.t > 3).length > 2], ['last', 'Finish on a crimp or a mono', r => r.res[r.res.length - 1].t > 3], ['grade', 'Climb 6b or harder on today’s route', r => r.m === 'daily' && 100 * r.score / r.max >= 33]],
 ];
-const targets = d => TARGETS.map((l, i) => l[(dayNo('2026-01-01', d) * (i + 1) + i) % l.length]);
-function checkTargets(rec) { const d = today(); if (S.tg.d !== d) S.tg = { d, done: [] }; const won = targets(d).filter(t => !S.tg.done.includes(t[0]) && t[2](rec)); S.tg.done.push(...won.map(t => t[0])); return won.map(t => t[1]); }
+// Sixteen sets of three before one comes round again. Days before 2027 keep the four sets they had.
+const targets = d => { const n = dayNo('2026-01-01', d); return TARGETS.map((l, i) => l[(d < '2027-01-01' ? n * (i + 1) + i : n + i * Math.floor(n / 4) + i) % l.length]); };
+// A Daily counts towards its own day's targets, even if it's finished just after midnight, so the day before is kept as well (y).
+const hitOn = d => (S.tg.d === d ? S.tg.done : S.tg.y && S.tg.y.d === d ? S.tg.y.done : []);
+function checkTargets(rec) {
+  const d = rec.m === 'daily' ? rec.day : today(); if (d > S.tg.d) S.tg = { d, done: [], y: { d: S.tg.d, done: S.tg.done } }; else if (d < S.tg.d && !(S.tg.y && S.tg.y.d === d)) S.tg.y = { d, done: [] };
+  const done = hitOn(d), won = targets(d).filter(t => !done.includes(t[0]) && t[2](rec)); done.push(...won.map(t => t[0])); return won.map(t => t[1]);
+}
 const EGGS = 5;
 const TROPHIES = [ // [id, name, how, test]
   ['one', 'Off the ground', 'Finish a Daily', () => dayRecs().length > 0], ['clean', 'Clean ascent', 'Finish a seven-move climb with no misses', () => S.c.clean > 0], ['mono', 'One-finger wonder', 'Catch a mono', () => S.c.tiers[5] > 0], ['mono10', 'Pocket money', 'Catch 10 monos', () => S.c.tiers[5] >= 10], ['mono50', 'Mono poly', 'Catch 50 monos', () => S.c.tiers[5] >= 50],
@@ -190,16 +227,16 @@ const TROPHIES = [ // [id, name, how, test]
   ['g6', 'Sixth sense', 'Climb a Daily at 6b or harder', () => dayRecs().some(r => r.score / r.max >= .33)], ['g7', 'Lucky sevens', 'Climb a Daily at 7a or harder', () => dayRecs().some(r => r.score / r.max >= .45)], ['g8', 'Eight-a day', 'Climb a Daily at 8a or harder', () => dayRecs().some(r => r.score / r.max >= .63)], ['g9', 'Off the scale', 'Climb a Daily at 9a or harder', () => dayRecs().some(r => r.score / r.max >= .87)],
   ['s3', 'Warmed up', 'A 3-day streak', () => streak().best >= 3], ['s7', 'Week on the wall', 'A 7-day streak', () => streak().best >= 7], ['s30', 'Season pass', 'A 30-day streak', () => streak().best >= 30], ['s100', 'Part of the wall', 'A 100-day streak', () => streak().best >= 100],
   ['b10', 'Mat rat', 'Finish 10 bouldering sessions', () => S.c.boulders >= 10], ['pr', 'Unfinished business', 'Turn a fall into a crimp or mono on a later try', () => !!S.seen.redeem], ['seen', 'Read the guidebook', 'Try every prompt in the game', () => Object.keys(S.best).length >= B.prompts.length],
-  ['ai', 'New hold bolted on', 'Find a right answer that isn’t on our list', () => S.c.ai > 0], ['fast', 'Speed climber', 'Catch seven holds in under 10 seconds each', () => all().some(r => r.res.length >= N && r.res.every(x => x.t && x.s < 10))], ['egg', 'Off route', 'Find all five secrets on the home wall', () => S.eggs.length >= EGGS],
+  ['ai', 'New hold bolted on', 'Find a right answer that isn’t on our list', () => S.c.ai > 0], ['fast', 'Speed climber', 'Catch seven holds in under 10 seconds each', () => all().some(r => r.res.length >= N && r.res.every(quick))], ['egg', 'Off route', 'Find all five secrets on the home wall', () => S.eggs.length >= EGGS],
 ];
 const all = () => [...Object.values(S.days), ...S.runs];
-function checkTrophies() {
-  for (const r of all().slice(0, 400)) for (const x of r.res) if (x.t === 0) (S.seen.fell = S.seen.fell || {})[x.id] = 1;
-  if (S.seen.fell && last0().some(x => x.t > 3 && x.again)) S.seen.redeem = 1;
+// rec: the climb just finished. Its catches are held against the falls from before it, however long ago they were.
+function checkTrophies(rec) {
+  const fell = S.seen.fell = S.seen.fell || {}, note = r => { for (const x of r.res) if (x.t === 0 && !x.u) fell[x.id] = 1; };
+  for (const r of all().slice(0, 400)) if (r !== rec) note(r);
+  if (rec) { if (rec.res.some(x => x.t > 3 && fell[x.id])) S.seen.redeem = 1; note(rec); }
   const won = TROPHIES.filter(t => !S.tr[t[0]] && t[3]()); for (const t of won) S.tr[t[0]] = today(); return won;
 }
-// Moves of the climb just finished, marked if the prompt had thrown the player off before.
-const last0 = () => { const r = all().sort((a, b) => b.at - a.at)[0]; return r ? r.res.map(x => ({ ...x, again: all().some(o => o !== r && o.res.some(y => y.id === x.id && y.t === 0)) })) : []; };
 
 // ---------------- the 3D gym ----------------
 // gym.js draws it on one canvas behind the page, and each screen leaves a #gap to see it through. gym is undefined while it loads, and false where there's no 3D at all or the player chose simple pictures: then the flat drawings in art.js are used.
@@ -216,13 +253,15 @@ function loadGym() {
   const no = () => { if (gym === undefined) { gym = false; render(); } }, open = () => (GYM.open ? GYM.open(S.look) : Promise.resolve({})).then(f => { kitbag = f; if (gym === undefined) showGym(); }).catch(no); // the climber and small pictures. The rest comes after
   const load = go => { if (window.GYM) return open(); const s = document.createElement('script'); s.src = 'gym.js'; s.onload = open; s.onerror = () => { s.remove(); if (go > 2) no(); else setTimeout(load, 500 * 2 ** go, go + 1); }; document.head.append(s); }; load(0); // the same goes as get() in scene.js
 }
+// The gym's files aren't part of what's saved for playing offline until a device has shown it can draw them.
+const keepArt = () => { if (navigator.serviceWorker) navigator.serviceWorker.ready.then(r => r.active.postMessage('art')).catch(() => {}); };
 function dropGym() { const g = gym, c = cv; gym = false; cv = null; worn = ''; if (c) { c.remove(); try { g ? g.dispose() : c.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext(); } catch (e) {} } }
 // the 3D picture broke or was taken away: draw it again, but don't fight over it. After that it's the flat drawings.
 function lostGym() { dropGym(); if (++lost < 4) { gym = undefined; setTimeout(showGym, 300); } else render(); }
 function makeGym() {
   cv = document.createElement('canvas'); cv.id = 'gym'; cv.setAttribute('aria-hidden', 'true'); cv.style.opacity = 0; document.body.prepend(cv); document.body.classList.add('g3'); const mine = cv, no = () => { if (cv === mine) { dropGym(); render(); } };
   try { const g = GYM.makeScene(cv, S.look, { chalk: () => onClock() || sfx.chalk() }, kitbag); // everything a climb can show is drawn once, unseen, before the picture goes up
-    g.ready(S.gear).then(() => { if (cv !== mine) return; gym = g; worn = JSON.stringify(S.look); cv.style.opacity = ''; if (cur.s === 'locker') gym.load(N, [1, 3, 2], 3); /* the locker never loads a route itself, and drawing without one fails */ showGym(); crowd(); }).catch(no); }
+    g.ready(S.gear).then(() => { if (cv !== mine) return; gym = g; worn = JSON.stringify(S.look); cv.style.opacity = ''; if (cur.s === 'locker') gym.load(N, [1, 3, 2], 3); /* the locker never loads a route itself, and drawing without one fails */ showGym(); crowd(); keepArt(); }).catch(no); }
   catch (e) { no(); return; }
   mine.addEventListener('webglcontextlost', () => { if (cv === mine) lostGym(); }); // a phone can do this while the game is in the background, or when it runs short of memory
 }
@@ -251,7 +290,7 @@ const aside = () => { const g = $('.aside'); if (!wide.matches) { if (g) g.remov
 wide.addEventListener('change', () => { aside(); showGym(); });
 function showGym() {
   clearTimeout(panelT); const hit = landing; landing = null; if (gym === undefined && kitbag && !cv && viewNow() && !onClock()) makeGym();
-  const v = viewNow(), D = daily(), rec = S.days[today()]; document.body.classList.toggle('g3', !!cv && !!v); const load = (r, t = r.res.map(x => x.t), n = r.res.length) => { gym.load(n, t, r.n || 3, r.res.map(x => x.f), moving()); if (!gym.sim.busy) feet(r, t.length); };
+  const v = viewNow(), D = daily(), rec = S.days[today()]; document.body.classList.toggle('g3', !!cv && !!v); document.body.classList.toggle('hang', gym === undefined && !!v); const load = (r, t = r.res.map(x => x.t), n = r.res.length) => { gym.load(n, t, r.n || 3, r.res.map(x => x.f), moving()); if (!gym.sim.busy) feet(r, t.length); };
   if (gym && v) try {
     if (cur.s === 'result') { const r = last.rec; load(r); if (topped && !calm() && !stills()) gym.sim.top(); topped = false; }
     else if (cur.s === 'play') { const r = run(), t = r.res.map(x => x.t), go = hit && !calm(); load(r, go ? t.slice(0, -1) : t, r.ids.length); if (go) return reach(t[t.length - 1], hit, r); }
@@ -295,9 +334,11 @@ function render() {
   document.body.dataset.screen = cur.s; document.body.classList.toggle('rm', calm());
   (screens[cur.s] || screens.home)(cur.a); aside(); showGym();
 }
-addEventListener('popstate', e => { if ($('#dlg').open) $('#dlg').close(); const st = e.state || { s: 'home' }; cur = { s: (st.s === 'play' && !(run() && ready())) || !screens[st.s] ? 'home' : st.s, a: st.a || null }; clearInterval(timer); render(); scrollTo(0, 0); });
+addEventListener('popstate', e => { if ($('#dlg').open) $('#dlg').close(); const st = e.state || { s: 'home' }; cur = { s: (st.s === 'play' && !(known(run()) && ready() && !run().fin)) || !screens[st.s] ? 'home' : st.s, a: st.a || null }; clearInterval(timer); render(); scrollTo(0, 0); });
 const countdown = () => { const m = Math.ceil(toMidnight(Date.now()) / 6e4); return m > 59 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`; };
 const tierLine = x => x.t ? `${TIERS[x.t].n}, ${plural(x.p, 'point')}` : 'No hold, 0 points';
+// how far off the next grade was. Every hold is worth a multiple of five
+const toNext = r => { const g = GRADES.find(g => 100 * r.score / r.max < g[0]); return g ? `<p>${plural(Math.ceil(g[0] * r.max / 500) * 5 - r.score, 'more point')} would have been ${g[r.day ? 1 : 2]}.</p>` : ''; };
 const dots = res => res.map(x => holdIcon(x.t, 26)).join('');
 const recGrade = r => gradeOf(r.score, r.max, !r.day);
 const beat = (() => { const m = /[?&]beat=(\d{1,5})-(\d{1,4})\b/.exec(location.search); return m ? { n: +m[1], s: +m[2] } : null; })();
@@ -306,15 +347,15 @@ const beat = (() => { const m = /[?&]beat=(\d{1,5})-(\d{1,4})\b/.exec(location.s
 const HERO = [[1, 74, 372, 1.15, -8, 3], [3, 172, 330, 1.05, 6, 5], [2, 92, 268, 1, 18, 4], [4, 188, 236, 1.1, -6, 6], [5, 196, 138, 1, 0, 2], [0, 218, 60, 1, 0, 1]], hero = (act = '') => wallSvg(240, 430, HERO, { act, near: '' });
 const screens = {
   home() {
-    tidy(); const d = today(), D = daily(d), rec = S.days[d], open = S.open.daily, st = streak(), oth = S.open.other, art = flat(), days = st.now ? ` You’re on a ${st.now}-day streak.` : '';
+    tidy(); const d = today(), D = daily(d), rec = S.days[d], open = !rec && known(S.open.daily) ? S.open.daily : null, st = streak(), oth = known(S.open.other) ? S.open.other : null, art = flat(), days = st.now ? ` You’re on a ${st.now}-day streak.` : '';
     let cta; const wall = `<div class="gap" id="gap">${!art ? '' : rec ? routeSvg({ w: 240, h: 430, tiers: rec.res.map(x => x.t), seed: rec.n, top: 50, bottom: 50, near: '' }) : hero('role="button" tabindex="0" data-act="egg:spin" aria-label="A yellow jug"')}</div>`;
     const spots = art ? '' : (rec ? '' : '<button type="button" class="spot" id="at-jug" data-act="egg:spin" aria-label="A yellow jug"></button>') + '<button type="button" class="spot tall" id="at-climber" data-act="egg:chalk" aria-label="The climber"></button>';
     if (!D) cta = `<h2>The wall opens on ${niceDay(B.start, { weekday: 'long', day: 'numeric', month: 'long' })}</h2><p>Warm up with some bouldering until then.</p>${btn('Go bouldering', 'go:practice', 'go')}`;
     else if (rec) cta = `<div class="done"><b class="grade">${recGrade(rec)}</b><div><h2>Route ${rec.n} climbed</h2><p>${plural(rec.score, 'point')}. Next route in <span class="cd">${countdown()}</span>.${days}</p></div></div>${btn('See your route', 'day:' + d, 'go')}`;
-    else cta = `${beat && beat.n === D.n ? `<p class="beat"><b>Someone scored ${beat.s} on this route. Your turn.</b></p>` : ''}${st.now || S.first ? `<p>Route ${D.n} is up: seven new prompts, 25 seconds each.${days}</p>` : '<p>Seven climbing prompts, 25 seconds each: the rarer your right answer, the smaller the hold and the bigger the score.</p>'}${open ? '' : listBox()}${btn(open ? `Carry on from move ${Math.min(N, open.i + 1)}` : 'Climb today’s route', 'daily', 'go')}`;
+    else cta = `${beat && beat.n === D.n ? `<p class="beat"><b>Someone scored ${beat.s} on this route. Your turn.</b></p>` : ''}${st.now || S.first ? `<p>Route ${D.n} is up: seven new prompts, 25 seconds each.${days}</p>` : '<p>A daily climbing quiz. Seven prompts, 25 seconds each: the rarer your right answer, the smaller the hold and the bigger the score.</p>'}${open ? '' : listBox()}${btn(open ? open.fin ? 'See yesterday’s route' : `Carry on from move ${Math.min(N, open.i + 1)}${open.day === d ? '' : ' of yesterday’s route'}` : 'Climb today’s route', 'daily', 'go')}`;
     app.innerHTML = `<section class="top"><header class="brand"><h1 tabindex="-1" class="mark">${tape('Crimpossible', 'k')}</h1>${btn(tape(DIALS), 'go:settings', 'ico', 'aria-label="Settings"')}</header>
       <div class="stage">${rec ? '' : `<p class="head">${['Find the hold', 'nobody else', 'grabs.'].map(t => tape(t, 'w', 'big')).join(' ')}</p>`}${wall}${spots}${eggButtons()}</div>
-      <div class="sheet cta">${cta}<div class="links">${[['practice', 'Bouldering'], ['archive', 'Archive'], ['log', 'Logbook'], ['locker', 'Locker'], ...(API ? [['board', 'Leaderboard']] : []), ['guide', 'How to play']].map(([s, t]) => link(t, 'go:' + s)).join('')}</div>${oth ? `<div class="rule"><p>You’re halfway up a ${oth.m === 'archive' ? 'route from the Archive' : oth.m === 'project' ? 'project session' : 'bouldering session'}. ${link('Carry on', 'resume')}</p></div>` : ''}</div></section>
+      <div class="sheet cta">${cta}<div class="links">${[['practice', 'Bouldering'], ['archive', 'Archive'], ['log', 'Logbook'], ['locker', 'Locker'], ...(API ? [['board', 'Leaderboard']] : []), ['guide', 'How to play']].map(([s, t]) => link(t, 'go:' + s)).join('')}</div>${oth ? `<div class="rule"><p>${oth.fin ? `You’ve finished a ${nameOf(oth.m)}. ${link('See how it went', 'resume')}` : `You’re halfway up a ${nameOf(oth.m)}. ${link('Carry on', 'resume')}`}</p></div>` : ''}</div></section>
       <footer class="floor">${dogArt()}<p>Crimpossible is free, with no sign-up. Hold sizes are our own estimate of how rare an answer is, not live player data.</p><p><a href="climbing-holds/">Types of climbing holds</a> <a href="climbing-terms/">Climbing terms</a> <a href="climbing-grades/">Climbing grades</a> <a href="climbing-quiz/">Climbing quiz</a> <a href="how-to-play.html">How to play</a> <a href="privacy.html">Privacy</a></p><p>Found a bug, or a right answer we missed? ${mail}</p></footer>`;
     idle();
   },
@@ -322,20 +363,20 @@ const screens = {
     const r = run(); if (!r) return go('home', null, true); const p = prompt(r), n = r.ids.length, x = r.res[r.i], what = r.m === 'boulder' || r.m === 'project' ? 'Problem' : 'Move', count = `${what} ${r.i + 1} of ${n}`;
     const gap = `<div class="gap" id="gap">${flat() ? routeSvg({ w: 390, h: 340, tiers: r.ids.map((_, i) => (r.res[i] ? r.res[i].t : null)), seed: r.n || 3, hs: .9, top: 56, bottom: 40, star: x && x.t ? r.i : -1 }) : ''}</div>`;
     if (asking(r)) {
-      app.innerHTML = `<div class="play"><div class="sheet ask"><header class="bar">${btn(ARROW, 'go:home', 'ico', 'aria-label="Leave this climb. Your place is saved, but the clock keeps going."')}<h1 tabindex="-1">${count}</h1><b class="secs" id="secs" aria-hidden="true">${r.secs ? '' : 'No clock'}</b></header>
+      app.innerHTML = `<div class="play"><div class="sheet ask"><header class="bar">${btn(ARROW, 'go:home', 'ico', `aria-label="Leave this climb. Your place is saved${r.secs ? ', but the clock keeps going' : ''}."`)}<h1 tabindex="-1">${count}</h1><b class="secs" id="secs" ${r.secs ? 'aria-hidden="true"' : ''}>${r.secs ? '' : 'No clock'}</b></header>
         <div class="grip" aria-hidden="true"><i id="grip"></i></div>
         <p class="q" id="q">${esc(p.q)}</p>
         <form id="f" autocomplete="off"><label class="sr" for="guess">Your answer</label><input id="guess" maxlength="120" enterkeyhint="go" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="q" placeholder="Your answer"><button class="go">Grab</button></form>
         <div class="under"><p id="msg" role="status"></p>${btn(`Skip this ${what.toLowerCase()}`, 'skip', 'link skip')}</div></div>${gap}</div>`;
       const g = $('#guess'); g.value = draftGet(); g.focus({ preventScroll: true }); if (r.i === 0 || !r.spoke || r.spoke !== r.i + 1) { r.spoke = r.i + 1; say(p.q); }
-      if (sug) suggest(sug.a, sug.text); if (r.secs) { lastSec = -1; clearInterval(timer); tick(); timer = setInterval(tick, 200); }
+      if (busy.has(r)) testing(draftGet()); else if (sug) suggest(sug.a, sug.text); if (r.secs) { lastSec = -1; clearInterval(timer); tick(); timer = setInterval(tick, 200); }
     } else {
       const late = landing && gym && !calm(), nm = x.t ? esc(krab(x.n)) : x.u ? 'Not checked' : 'Slipped!', mean = meaning(x.n), same = x.n && keyExact(words(x.g)) === keyExact(words(x.n)), best = p.a.filter(a => a[1] > 3 && a[0] !== x.n && meaning(a[0]))[(r.i + p.id) % 5];
       const said = x.t ? (x.ai ? '<p>That wasn’t on our list, so the AI checker tested it. It holds.</p>' : same ? '' : `<p>You said “${esc(x.g)}”.</p>`) : `<p>${x.u ? esc(x.u) : x.g ? `You ended on “${esc(x.g)}”.` : 'You let go of that one.'}</p>`;
       app.innerHTML = `<div class="play reveal"><div class="first"><header class="bar"><h1 tabindex="-1">${tape(count)}</h1><b class="secs">${tape(`<span id="pts">${scoreOf(r) - (late ? x.p : 0)}</span> points`)}</b></header>
         <div class="got${late ? ' wait' : ''}"><h2>${tape(nm, x.t, 'big')}</h2><p class="tl">${tape(tierLine(x), x.t)}</p></div>${gap}</div>
-        <div class="sheet others"><p><b>${esc(p.q)}</b></p>${said}${mean ? `<p class="mean">${mean}</p>` : ''}
-        <section><h2>What else was up there</h2>${othersHtml(p, x.n)}${best ? `<p class="mean"><b>${esc(best[0])}:</b> ${meaning(best[0])}</p>` : ''}
+        <div class="sheet others"><p class="asked"><b>${esc(p.q)}</b> ${btn('Other answers ' + DOWN, 'others', 'link down')}</p>${said}${mean ? `<p class="mean">${mean}</p>` : ''}
+        <section><h2 id="others" tabindex="-1">What else was up there</h2>${othersHtml(p, x.n)}${best ? `<p class="mean"><b>${esc(best[0])}:</b> ${meaning(best[0])}</p>` : ''}
         <details><summary>Every answer on our list</summary>${fullList(p)}</details>${API && r.rej.length + (x.t ? 0 : x.g ? 1 : 0) ? link('We got an answer wrong? Tell us', 'report') : ''}</section></div>
         <div class="stick">${btn(`More below ${DOWN}`, 'more', 'link more', 'id="more" hidden')}${btn(r.i + 1 < n ? `Next ${what.toLowerCase()}` : 'Top out', 'next', 'go', 'id="next"')}</div></div>`;
       if (!wide.matches) { const t = $('.others').getBoundingClientRect().top, b = $$('.others > p').map(e => e.getBoundingClientRect().bottom - t), y = Math.max(b[0], ...b.filter(y => y < 100)); $('.first').style.minHeight = `calc(${CSS.supports('height: 1svh') ? '100svh' : '100vh'} - ${Math.round(y + 12 + $('.stick').offsetHeight)}px)`; } // a phone's first screen ends just under a whole line, never across one
@@ -347,7 +388,7 @@ const screens = {
     const misses = again(rec, 0).length, jugs = again(rec, 1).length, vs = beat && beat.n === rec.n && rec.m === 'daily' ? rec.score - beat.s : null, label = `Your route, bottom to top: ${rec.res.map(x => TIERS[x.t].n.toLowerCase()).join(', ')}.`;
     const notes = [rec.late || rec.m === 'archive' ? 'Climbed from the Archive.' : '', got && got.pb ? '<b>Your hardest route yet.</b>' : '', rec.m === 'daily' && st.now > 1 ? `You’re on a ${st.now}-day streak.` : '', vs === null ? '' : `<b>${vs > 0 ? `You beat their ${beat.s} by ${vs}.` : vs ? `Their ${beat.s} still stands, by ${-vs}.` : 'A dead heat.'}</b>`].filter(Boolean);
     app.innerHTML = `${bar(title)}<div class="wallroute"><div class="gap" id="gap" ${flat() ? '' : `role="img" aria-label="${label}"`}>${flat() ? routeSvg({ w: 390, h: 560, tiers, seed: rec.n || 3, top: 60, bottom: 50, label }) : ''}</div></div>
-      <div class="sheet"><div class="sum"><b class="grade">${recGrade(rec)}</b><p class="pts">${plural(rec.score, 'point')}</p>${notes.length ? `<p>${notes.join(' ')}</p>` : ''}<p id="cmp">${cmpText(rec)}</p></div>
+      <div class="sheet"><div class="sum"><b class="grade">${recGrade(rec)}</b><p class="pts">${plural(rec.score, 'point')}</p>${toNext(rec)}${notes.length ? `<p>${notes.join(' ')}</p>` : ''}<p id="cmp">${cmpText(rec)}</p></div>
       <h2 class="sr">Move by move</h2><ol class="strips moves">${rec.res.map(moveStrip).join('')}</ol><p class="hint">Tap a strip for its prompt and the rest of the list.</p>
       ${btn('Share result', 'share', 'go')}<section>${link('Save it as a picture', 'picture')}${got && last.fresh ? rewards(got) : ''}</section>
       ${got || day === today() ? targetList() : ''}${rec.m === 'daily' && API ? boardJoin(day) : ''}
@@ -374,9 +415,9 @@ const screens = {
     const tp = B.topics.filter(([k]) => S.tp[k] && S.tp[k][0] > 4).map(([k, n]) => [S.tp[k][1] / S.tp[k][0], esc(n)]).sort((a, b) => b[0] - a[0]), won = TROPHIES.filter(t => S.tr[t[0]]), rest = TROPHIES.filter(t => !S.tr[t[0]]), trophy = t => `<li><b>${t[1]}</b><small>${t[2]}${S.tr[t[0]] ? `. Won ${niceDay(S.tr[t[0]], { day: 'numeric', month: 'short' })}` : ''}</small></li>`;
     app.innerHTML = `${bar('Logbook')}<div class="sheet"><p>${D.length ? `You’ve climbed <b>${plural(D.length, 'Daily route')}</b>, the hardest at <b>${recGrade(best)}</b>. ${st.now ? `You’re on a <b>${st.now}-day streak</b>${st.best > st.now ? `, and your longest is ${st.best}` : ''}.` : `Your longest streak is ${plural(st.best, 'day')}.`}` : 'Nothing here yet. Climb today’s route and it will be the first line in your Logbook.'} ${S.chalk.toLocaleString('en-GB')} chalk makes you a <b>${level(S.chalk).toLowerCase()}</b>${nx ? `, and ${(nx[0] - S.chalk).toLocaleString('en-GB')} more will make you a ${nx[1].toLowerCase()}` : ', and there’s nowhere left to climb'}.</p>
       <p class="hint">${st.rest ? `You used your rest day on ${niceDay(st.rest)}. You get one in any seven days.` : 'One missed day in any seven is a rest day. It won’t break your streak.'}</p>
-      ${D.length > 2 ? topo(D.slice(-14)) : D.length ? '' : btn('Climb today’s route', 'daily', 'go')}
+      ${D.length > 2 ? topo(D.slice(-14)) : D.length ? '' : listBox() + btn('Climb today’s route', 'daily', 'go')}
       ${W ? `<p>Last week you climbed ${W.n} of 7 routes for ${W.pts.toLocaleString('en-GB')} points, the hardest at ${W.best}.${W.top ? ` Your best hold was <b>${esc(krab(W.top.n))}</b>.` : ''}</p>${link('Save last week as a picture', 'weekpic')}` : ''}
-      ${!c.moves ? '' : `<section><h2>Holds you’ve caught</h2><ul class="strips caught">${[1, 2, 3, 4, 5].map(t => `<li style="--w:${Math.round(100 * c.tiers[t] / mx)}%">${tape(`${TIERS[t].n} <b>${c.tiers[t]}</b>`, t)}</li>`).join('')}</ul><p class="hint">You’ve caught ${Math.round(100 * (c.moves - c.tiers[0]) / c.moves)}% of the ${plural(c.moves, 'move')} you’ve tried${c.ai ? `, ${c.ai} of them with an answer that wasn’t on our list` : ''}.${tp.length > 1 ? ` Your best topic is ${tp[0][1]}, and your weakest is ${tp[tp.length - 1][1]}.` : ''}</p></section>`}
+      ${!c.moves ? '' : `<section><h2>Holds you’ve caught</h2><ul class="strips caught">${[1, 2, 3, 4, 5].map(t => `<li style="--w:${Math.round(100 * c.tiers[t] / mx)}%">${tape(`${TIERS[t].n} <b>${c.tiers[t]}</b>`, t)}</li>`).join('')}</ul><p class="hint">You’ve caught ${Math.round(100 * (c.moves - c.tiers[0]) / c.moves)}% of the ${plural(c.moves, 'move')} you’ve tried${c.un ? `, not counting ${c.un} we couldn’t check` : ''}${c.ai ? `, ${c.ai} of them with an answer that wasn’t on our list` : ''}.${tp.length > 1 ? ` Your best topic is ${tp[0][1]}, and your weakest is ${tp[tp.length - 1][1]}.` : ''}</p></section>`}
       <section><h2>Trophies</h2>${won.length ? `<ul class="wins">${won.map(trophy).join('')}</ul>` : '<p>None yet. The first is for finishing a Daily.</p>'}${rest.length ? `<details><summary>${won.length ? `${rest.length} still to win` : 'See them all'}</summary><ul class="wins">${rest.map(trophy).join('')}</ul></details>` : ''}</section>
       ${all().length ? `<section><h2>Recent climbs</h2><ul class="arch">${all().sort((a, b) => b.at - a.at).slice(0, 8).map(r => `<li>${btn(`<b>${r.day ? 'Route ' + r.n : r.m === 'project' ? 'Projects' : 'Boulders'}</b><span class="dots">${dots(r.res)}</span><i>${recGrade(r)}</i>`, 'rec:' + r.at, 'arow')}</li>`).join('')}</ul></section>` : ''}</div>`;
   },
@@ -393,10 +434,10 @@ const screens = {
     loadBoard(d);
   },
   guide() {
-    app.innerHTML = `${bar('How to play')}<div class="sheet"><p>Each day brings a new route: seven climbing prompts, 25 seconds each. Any right answer gets you a hold. The one everyone says is a big easy jug. The one hardly anyone thinks of is a one-finger mono, and it’s worth ten times as much.</p>${tierList()}<p>Wrong answers cost nothing but time, so keep trying until the clock runs out. Miss a move and you score nothing for it.</p>
+    app.innerHTML = `${bar('How to play')}<div class="sheet"><p>Each day brings a new route: seven climbing prompts, 25 seconds each. Any right answer gets you a hold. The one everyone says is a big easy jug. The one hardly anyone thinks of is a one-finger mono, and it’s worth ten times as much.</p>${tierList()}<p>Wrong answers cost nothing but time, so keep trying until the clock runs out. Your first right answer locks in, and whatever’s in the box at zero is checked. Miss a move and you score nothing for it.</p>
       <section><h2>Grades</h2><p>Your score, as a share of the most you could have scored, becomes a climbing grade. Routes run from 3 to 9c, like real sport climbs. Bouldering sessions run from VB to V17.</p><p class="hint">Hold sizes are our own estimate of how rare an answer is. They aren’t live player data.</p></section>
       <section><h2>Answers that aren’t on our list</h2><p>${plural(Math.floor((B.size || 1e4) / 100) * 100, 'answer')} are built in, and spelling slips are fine. If yours isn’t there, an AI checker tests it while the clock is stopped, up to five times on each move. A right answer that’s new to us counts as a sloper.${API ? '' : ' The checker isn’t switched on yet.'}</p><p>If your answer is on our list under another name, we ask “Did you mean…?” before it counts. Press Enter again for yes, or say no and try something else. The clock keeps running.</p><p>Only the prompt and what you typed are sent. Don’t type anything personal. <a href="privacy.html">Privacy</a></p></section>
-      <section><h2>Streaks and rest days</h2><p>Climb the Daily every day to build a streak. Climbers need rest, so one missed day in any seven won’t break it. A new route goes up at midnight, London time.</p></section>
+      <section><h2>Streaks and rest days</h2><p>Climb the Daily every day to build a streak. Climbers need rest, so one missed day in any seven won’t break it. A new route goes up at midnight, London time. If you’ve started the old one, you have an hour to finish it.</p></section>
       <section><h2>Get in touch</h2><p>Found a bug, think we’re missing an answer, or just have something to say? Email ${mail}.</p></section>${btn('Back to the wall', 'go:home', 'go')}</div>`;
   },
   settings() {
@@ -404,11 +445,14 @@ const screens = {
     app.innerHTML = `${bar('Settings')}<div class="sheet"><section>${tog('snd', 'Sound', 'Clacks, falls and a tune at the top')}${tog('rm', 'Less movement', 'Turns off every animation')}${tog('still', 'Still pictures', 'Draws the gym one picture at a time. A slow phone may do this by itself for a while')}${tog('flat', 'Simple pictures', 'Swaps the 3D gym for plain drawings of the holds')}${API ? tog('mute', 'Don’t count this device', 'Leaves your climbs out of the player totals') : ''}</section>
       ${API ? `<section><h2>Leaderboard</h2>${listBox()}${named() ? `<p class="hint">Unticking stops new scores going up. Leaving also takes down your name and every score you’ve listed.</p><div class="links">${link('Change name', 'rename')}${link('Leave the leaderboard', 'unjoin')}</div>` : ''}</section>` : ''}
       <section><h2>Your progress</h2><p>Everything is saved in this browser only. Save a copy if you’re changing phone or clearing your browser.</p><div class="links">${link('Save a copy', 'backup')}<label class="link">Load a copy<input type="file" id="restore" accept="application/json,.json" class="sr"></label></div></section>
-      <section><h2>Keep it handy</h2><p>${installEvt ? 'Put Crimpossible on your home screen. It works without a signal too.' : 'Use your browser’s “Add to Home Screen” to keep Crimpossible as an app. It works without a signal too.'}</p>${installEvt ? link('Install', 'install') : ''}</section>
+      <section><h2>Keep it handy</h2><p>${installEvt ? 'Put Crimpossible on your home screen.' : 'Use your browser’s “Add to Home Screen” to keep Crimpossible as an app.'}</p><p id="off" role="status"></p>${installEvt ? link('Install', 'install') : ''}</section>
       <section><h2>Get in touch</h2><p>Found a bug, think we’re missing an answer, or just have something to say? Email ${mail}.</p></section>
       <section><h2>Start again</h2><p>Deletes your Logbook, streak, chalk and kit from this browser. There’s no undo.</p>${link('Delete everything', 'wipe')}<p class="hint">Version ${VERSION}. <a href="privacy.html">Privacy</a></p></section></div>`;
+    offline().then(y => { const e = $('#off'); if (e && y != null) e.textContent = y ? 'Saved on this device, so it plays without a signal.' : 'Not saved for playing without a signal yet. Leave the game open for a minute on a good connection.'; });
   },
 };
+// The files needed to play are saved all together or not at all (sw.js), so finding the answers means the rest are there.
+const offline = async () => { try { return !!await caches.match(new URL('bank.js', location.href).href, { cacheName: 'crimpossible-' + VERSION }); } catch (e) { return null; } };
 
 // ---------------- pieces of screens ----------------
 const mail = '<a href="mailto:crimpossible.game@gmail.com">crimpossible.game@gmail.com</a>';
@@ -426,9 +470,9 @@ function topo(l) {
 }
 // moves of a finished climb worth another go. 0: the ones that beat you (not ones we couldn't check). 1: the ones that only gave a jug.
 const again = (r, t) => r.res.filter(x => x.t === t && !x.u && promptOf(B, x.id)).map(x => x.id);
-const targetList = () => { const d = today(); if (!daily(d)) return ''; const done = S.tg.d === d ? S.tg.done : []; return `<section><h2>Today’s targets</h2><ul class="targets">${targets(d).map(t => `<li class="${done.includes(t[0]) ? 'done' : ''}"><span class="${done.includes(t[0]) ? 'ticked' : ''}" aria-hidden="true"></span><span>${t[1]}<span class="sr">${done.includes(t[0]) ? ', done' : ', not done'}</span></span></li>`).join('')}</ul><p class="hint">Any climb counts today. Each one earns 50 chalk.</p></section>`; };
-const projIds = lim => Object.entries(S.best).filter(([id, b]) => b[1] <= lim && promptOf(B, +id)).sort((a, b) => a[1][1] - b[1][1] || (a[1][2] < b[1][2] ? -1 : 1)).map(x => +x[0]);
-const rewards = g => `<p>You earned <b>${g.chalk} chalk</b>${g.tg.length ? ` and hit ${plural(g.tg.length, 'target')}` : ''}${g.lvl ? `, which makes you a <b>${g.lvl.toLowerCase()}</b>` : ''}.${g.tr.length ? ` New ${g.tr.length > 1 ? 'trophies' : 'trophy'}: <b>${g.tr.map(t => t[1]).join(', ')}</b>.` : ''}${g.unl.length ? ` New kit: <b>${g.unl.join(', ')}</b>.` : ''}</p>${g.unl.length ? link('Open your locker', 'go:locker') : ''}`;
+const targetList = () => { const d = today(); if (!daily(d)) return ''; const done = hitOn(d); return `<section><h2>Today’s targets</h2><ul class="targets">${targets(d).map(t => `<li class="${done.includes(t[0]) ? 'done' : ''}"><span class="${done.includes(t[0]) ? 'ticked' : ''}" aria-hidden="true"></span><span>${t[1]}<span class="sr">${done.includes(t[0]) ? ', done' : ', not done'}</span></span></li>`).join('')}</ul><p class="hint">Any climb counts today. Each one earns 50 chalk.</p></section>`; };
+const projIds = lim => Object.entries(S.best).filter(([id, b]) => b[1] <= lim && (b[1] || b[3] !== 0) && promptOf(B, +id)).sort((a, b) => a[1][1] - b[1][1] || (a[1][2] < b[1][2] ? -1 : 1)).map(x => +x[0]);
+const rewards = g => `<p>You earned <b>${g.chalk} chalk</b>${g.tg.length ? `: ${g.base} for the climb and ${g.tg.length * 50} for hitting ${plural(g.tg.length, 'target')}` : ''}${g.lvl ? `, which makes you a <b>${g.lvl.toLowerCase()}</b>` : ''}.${g.tr.length ? ` New ${g.tr.length > 1 ? 'trophies' : 'trophy'}: <b>${g.tr.map(t => t[1]).join(', ')}</b>.` : ''}${g.unl.length ? ` New kit: <b>${g.unl.join(', ')}</b>.` : ''}</p>${g.unl.length ? link('Open your locker', 'go:locker') : ''}`;
 // ---- the locker. Body, hair and styles are free; colours, shoes and hats unlock with chalk.
 let rack = 'style', trying = null; // trying: what the climber in the mirror has on, which can include kit that's still locked
 const RACK = { // [part, label, how far down the body: 0 is the top of the head, 1 the feet, and past .82 the mat is behind it]
@@ -451,7 +495,7 @@ const dogArt = () => btn(`<svg viewBox="100 20 230 90" aria-hidden="true">${wash
 function week() {
   const t = today(), dow = (new Date(t + 'T12:00:00Z').getUTCDay() + 6) % 7, from = addDays(t, -dow - 7), D = dayRecs().filter(r => r.d >= from && r.d < addDays(from, 7)); if (D.length < 2) return null;
   const mv = D.flatMap(r => r.res), top = mv.filter(x => x.t).sort((a, b) => b.t - a.t || a.s - b.s)[0], b = D.reduce((a, r) => (r.score / r.max > a.score / a.max ? r : a));
-  return { label: `${niceDay(from)} to ${niceDay(addDays(from, 6))}`, n: D.length, pts: D.reduce((a, r) => a + r.score, 0), best: recGrade(b), tiers: [0, 1, 2, 3, 4, 5].map(k => mv.filter(x => x.t === k).length), top };
+  return { label: `${niceDay(from)} to ${niceDay(addDays(from, 6))}`, n: D.length, pts: D.reduce((a, r) => a + r.score, 0), best: recGrade(b), hard: b, tiers: [0, 1, 2, 3, 4, 5].map(k => mv.filter(x => x.t === k).length), top };
 }
 
 // ---- leaderboard ----
@@ -461,7 +505,8 @@ const listBox = () => (API ? `<label class="tick"><input type="checkbox" data-lb
 let listing = false, listErr = '';
 const boardJoin = d => {
   const r = S.days[d], done = r && !r.late, card = h => `<section id="bj" tabindex="-1">${h}</section>`;
-  if (done && r.lb === 1 && d >= addDays(today(), -1)) return card(listing ? '<p>Adding your score to the leaderboard…</p>' : `<h2>Not on the board yet</h2><p>${esc(listErr || 'We couldn’t reach the leaderboard.')} Your score is safe on this device.</p>${link('Try again', 'list:' + d)}`);
+  if (done && r.lb === 1 && d >= addDays(today(), -1)) return card(listing ? '<p>Adding your score to the leaderboard…</p>' : `<h2>Not on the board yet</h2><p>${esc(listErr || 'We couldn’t reach the leaderboard.')} Your score is safe on this device. You can add it until the end of ${d === today() ? 'tomorrow' : 'today'}.</p>${link('Try again', 'list:' + d)}`);
+  if (done && r.lb === 1) return card(`<h2>Not confirmed</h2><p>We never heard back about putting this score on the leaderboard, so it may not be there. Scores can only go up until the end of the next day. It’s safe on this device.</p>`);
   if (done && (r.lb === 2 || (r.lb == null && named()))) return card(`<h2>Leaderboard</h2><div id="mb"><p>You’re on it as <b>${esc(S.lb ? S.lb.name : '')}</b>.</p></div><div class="links">${cur.s === 'board' ? '' : link('See the leaderboard', 'go:board')}${link('Change name', 'rename')}${link('Leave the leaderboard', 'unjoin')}</div>`);
   if (d !== today()) return ''; const once = wants() ? '' : ' This lists today’s score only.';
   if (done && named()) return card(`<h2>Put it on the board</h2><p>This score isn’t listed.${once}</p>${link(`Add it as ${esc(S.lb.name)}`, 'list:' + d)}`);
@@ -469,7 +514,7 @@ const boardJoin = d => {
 // Lists a finished Daily, and shows how that went wherever its card is on screen.
 async function list(d) {
   if (listing || !S.days[d]) return; const show = () => { const e = $('#bj'), at = cur.s === 'board' ? cur.a || today() : cur.s === 'result' && last ? last.rec.day : ''; if (!e || at !== d) return; const f = e.contains(document.activeElement); e.outerHTML = boardJoin(d); if (f) ($('#bj button') || $('#bj')).focus({ preventScroll: true }); loadBoard(d); };
-  S.days[d].lb = 1; save(); listing = true; show(); const v = await join(d); listing = false; listErr = (v && v.e) || ''; show(); say(v && v.name ? `You’re on the leaderboard as ${v.name}.` : 'Your score isn’t on the leaderboard yet.');
+  S.days[d].lb = 1; save(); listing = true; show(); let v; /* wait: the server is still writing down a verdict from this climb */ for (let i = 0; i < 4; i++) { v = await join(d); if (!v || !v.wait) break; await new Promise(f => setTimeout(f, 1500)); } listing = false; listErr = (v && v.e) || ''; show(); if (cur.s !== 'play') say(v && v.name ? `You’re on the leaderboard as ${v.name}.` : 'Your score isn’t on the leaderboard yet.');
 }
 async function join(d, name) {
   const r = S.days[d]; if (!r || r.late) return null;
@@ -479,7 +524,9 @@ async function join(d, name) {
 }
 const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (+c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (+c / 4)))).toString(16)));
 async function loadBoard(d) {
-  const e = $('#bd') || $('#mb'); if (!e) return; const v = await call('/board', { d, key: (S.lb && S.lb.key) || '' }); if (!e.isConnected) return;
+  const e = $('#bd') || $('#mb'), sent = () => S.days[d] && S.days[d].lb === 1 && !listing; if (!e && !sent()) return; const v = await call('/board', { d, key: (S.lb && S.lb.key) || '' });
+  if (v && v.me && sent()) { S.days[d].lb = 2; S.lb.name = v.me.name; S.lb.on = 1; save(); const c = $('#bj'); if (c && e === $('#bd')) c.outerHTML = boardJoin(d); if (!e) { if (c) { c.outerHTML = boardJoin(d); loadBoard(d); } return; } } // it did arrive, and only the reply was lost
+  if (!e || !e.isConnected) return;
   if (!v || !v.top) { e.innerHTML = '<p>The leaderboard isn’t answering. Try again in a minute.</p>'; return; }
   if (e.id === 'mb') { if (v.me) e.innerHTML = `<p>You’re <b>${ordinal(v.me.rank)}</b> of ${v.n} as <b>${esc(v.me.name)}</b>.</p>`; return; }
   e.innerHTML = v.top.length ? `<ol class="board">${v.top.map(p => `<li class="${v.me && p.id === v.me.id ? 'me' : ''}"><b>${p.rank}</b><span>${esc(p.name)}</span><em>${p.score}</em>${v.me && p.id === v.me.id ? '' : btn('Compare', `cmp:${d}:${p.id}`, 'link', `aria-label="Compare with ${esc(p.name)}"`)}</li>`).join('')}</ol>${v.me && !v.top.some(p => p.id === v.me.id) ? `<p>You’re <b>${ordinal(v.me.rank)}</b> of ${v.n} with ${v.me.score}.</p>` : `<p class="hint">${plural(v.n, 'climber')} on the board.</p>`}` : '<p>Nobody has put their name up yet. First on the board?</p>';
@@ -489,27 +536,30 @@ async function compare(d, id) {
   const mine = S.days[d]; if (!mine) return dialog('Climb it first', '<p>You can compare answers once you’ve finished this route yourself.</p>');
   const v = await call('/compare', { d, id: +id, key: (S.lb && S.lb.key) || '' });
   if (!v || !v.a) return dialog('Can’t compare yet', `<p>${v && v.e === 'join' ? 'Put your own score on the board first, then you can see everyone’s holds.' : 'The leaderboard isn’t answering. Try again in a minute.'}</p>`);
-  dialog(`You and ${esc(v.name)}`, `<table class="vs"><thead><tr><th scope="col">Move</th><th scope="col">You</th><th scope="col">${esc(v.name)}</th></tr></thead><tbody>${mine.res.map((x, i) => `<tr><th scope="row">${i + 1}</th><td>${holdIcon(x.t, 28)} ${x.t ? esc(krab(x.n)) : 'No hold'}</td><td>${holdIcon(v.a[i] ? v.a[i][1] : 0, 28)} ${v.a[i] ? esc(krab(v.a[i][0])) : 'No hold'}</td></tr>`).join('')}</tbody><tfoot><tr><th scope="row">Total</th><td>${mine.score}</td><td>${v.score}</td></tr></tfoot></table>${btn('Report this name', 'badname:' + id, 'link')}`);
+  dialog(`You and ${esc(v.name)}`, `<table class="vs"><thead><tr><th scope="col">Move</th><th scope="col">You</th><th scope="col">${esc(v.name)}</th></tr></thead><tbody>${mine.res.map((x, i) => `<tr><th scope="row">${i + 1}</th><td>${holdIcon(x.t, 28)} ${x.t ? esc(krab(x.n)) : 'No hold'}</td><td>${holdIcon(v.a[i] ? v.a[i][1] : 0, 28)} ${v.a[i] ? esc(krab(v.a[i][0])) : 'No hold'}</td></tr>`).join('')}</tbody><tfoot><tr><th scope="row">Total</th><td>${mine.score}</td><td>${v.score}</td></tr></tfoot></table>${btn('Report this name', 'badname:' + id, 'link')}<p id="bnm" role="status"></p>`);
 }
 
 // ---- dialogs ----
 let dlgOk = null, dlgFrom = null;
-{ const d = $('#dlg'); if (!d.showModal) { // iOS 15.0 to 15.3 has no pop-ups of its own. shortcut: the page behind can still be pressed, drop this with iOS 15
-  d.showModal = () => { d.open = true; d.setAttribute('open', ''); };
-  d.close = () => { d.open = false; d.removeAttribute('open'); d.dispatchEvent(new Event('close')); };
+{ const d = $('#dlg'); if (!d.showModal) { // iOS 15.0 to 15.3 has no pop-ups of its own, so the page behind is switched off by hand
+  const behind = off => { app.style.pointerEvents = off ? 'none' : ''; if (off) app.setAttribute('aria-hidden', 'true'); else app.removeAttribute('aria-hidden'); };
+  d.setAttribute('aria-modal', 'true'); d.showModal = () => { d.open = true; d.setAttribute('open', ''); behind(true); };
+  d.close = () => { d.open = false; d.removeAttribute('open'); behind(false); d.dispatchEvent(new Event('close')); };
+  document.addEventListener('focusin', e => { if (d.open && !d.contains(e.target)) $('#dlg-h').focus(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && d.open) { e.stopImmediatePropagation(); d.close(); } });
 } }
 function dialog(title, html, ok, okText = 'OK', cancel) {
-  const d = $('#dlg'); dlgOk = ok || null; dlgFrom = document.activeElement; d.innerHTML = `<h2 id="dlg-h" tabindex="-1">${title}</h2><div class="dbody">${html}</div><div class="btns">${btn(okText, 'dlg-ok', 'go')}${cancel ? btn(cancel, 'dlg-no', 'go alt') : ''}</div>`;
+  const d = $('#dlg'); dlgOk = ok || null; if (!d.open) dlgFrom = document.activeElement; d.innerHTML = `<h2 id="dlg-h" tabindex="-1">${title}</h2><div class="dbody">${html}</div><div class="btns">${btn(okText, 'dlg-ok', 'go')}${cancel ? btn(cancel, 'dlg-no', 'go alt') : ''}</div>`;
   if (!d.open) d.showModal(); d.scrollTop = 0; $('#dlg-h').focus();
 }
-$('#dlg').addEventListener('close', () => { dlgOk = null; if (dlgFrom && dlgFrom.isConnected) dlgFrom.focus({ preventScroll: true }); });
+$('#dlg').addEventListener('close', () => { if ($('#dlg').open) return; /* another has opened since */ dlgOk = null; if (dlgFrom && dlgFrom.isConnected) dlgFrom.focus({ preventScroll: true }); });
 $('#dlg').addEventListener('click', e => { if (e.target.id === 'dlg') e.target.close(); });
-const howDialog = begin => dialog('Before you leave the ground', `<p>You’ll get seven prompts, 25 seconds each. Any right answer is a hold, but <b>the obvious one is only worth 10</b>. Think of something other climbers won’t.</p><ul class="strips sizes">${[1, 2, 3, 4, 5].map(t => `<li>${tape(`${TIERS[t].n} <b>${TIERS[t].p}</b>`, t)}</li>`).join('')}</ul><p>The rarer it is, the smaller the hold and the bigger the score. Wrong guesses are free. Keep trying until the clock runs out.</p>`, begin, 'Start climbing', 'Not yet');
+const howDialog = begin => dialog('Before you leave the ground', `<p>You’ll get seven prompts, 25 seconds each. Any right answer is a hold, but <b>the obvious one is only worth 10</b>. Think of something other climbers won’t.</p><p>Say you had to name a fruit. Apple might be a jug for 10, and quince a mono for 100. <b>Your first right answer locks in.</b></p><ul class="strips sizes">${[1, 2, 3, 4, 5].map(t => `<li>${tape(`${TIERS[t].n} <b>${TIERS[t].p}</b>`, t)}</li>`).join('')}</ul><p>The rarer it is, the smaller the hold and the bigger the score. Wrong guesses are free. When the clock runs out, whatever’s in the box is checked.</p>`, begin, 'Start climbing', 'Not yet');
 
 // ---- clock ----
 let lastSec = 0;
 function tick() {
-  const r = run(), e = $('#secs'); if (!r || !e || busy || !asking(r)) return; const ms = r.dl - Date.now(), s = Math.max(0, Math.ceil(ms / 1000));
+  const r = run(), e = $('#secs'); if (!r || !r.secs || !e || busy.has(r) || !asking(r)) return; const ms = r.dl - Date.now(), s = Math.max(0, Math.ceil(ms / 1000));
   if (s !== lastSec) { lastSec = s; e.textContent = s + 's'; e.classList.toggle('low', s <= 5); if (s === 10 || s === 5) say(s + ' seconds'); if (s <= 5 && s > 0) sfx.tick(); }
   const g = $('#grip'); if (g) { const f = Math.max(0, Math.min(1, ms / (r.secs * 1000))); g.style.transform = `scaleX(${f})`; g.className = f < .22 ? 'low' : ''; }
   if (ms <= 0) { clearInterval(timer); submit($('#guess') ? $('#guess').value : draftGet(), true); }
@@ -570,27 +620,31 @@ const boulderIds = (topics, n) => { // unseen first, then the longest rested
   const l = B.prompts.filter(p => !topics.length || topics.includes(p.t)).map(p => [S.best[p.id] ? S.best[p.id][2] : '', Math.random(), p.id]).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] - b[1])), D = daily(), skip = D && !S.days[today()] ? D.ids : []; // never spoil a Daily that hasn't been climbed
   return l.filter(x => !skip.includes(x[2])).slice(0, n).map(x => x[2]);
 };
+const saveCopy = (o, name) => { download(new Blob([JSON.stringify(o)], { type: 'application/json' }), `${name}-${today()}.json`); toast('Copy saved to your downloads.'); };
 const caught = n => [5, 4, 3, 2, 1].filter(n).map(t => [plural(n(t), TIERS[t].n.toLowerCase(), t === 2 ? 'pinches' : 0), t]); // strips of tape for a picture: 2 monos, 1 crimp
+// Everything deleted, here or in another tab: no climb, clock or late reply may write it back.
+const forget = () => { clearInterval(timer); S = blank(); last = null; begin = null; sug = null; busy.clear(); };
 let installEvt = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
 const acts = {
-  go: s => go(s), daily: startDaily, resume: () => resume('other'), next, yes: () => answered(true), no: () => answered(false), skip: () => { if (!busy) land(0, null, ''); },
-  day: d => { last = { rec: { ...S.days[d] }, got: null }; go('result'); }, rec: at => { last = { rec: all().find(r => r.at === +at), got: null }; go('result'); },
+  go: s => go(s), daily: startDaily, resume: () => { const d = $('#dlg'); if (d.open) d.close(); resume('other'); }, others: () => { const h = $('#others'); h.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }); h.focus({ preventScroll: true }); }, next, yes: () => answered(true), no: () => answered(false), skip: () => { if (!busy.has(run())) land(0, null, ''); },
+  day: d => { const o = S.open.daily; if (o && o.fin && o.day === d) return topOut('daily'); last = { rec: { ...S.days[d] }, got: null }; go('result'); }, rec: at => { last = { rec: all().find(r => r.at === +at), got: null }; go('result'); },
   arch: d => { const D = daily(d); start('archive', { day: d, n: D.n, ids: D.ids }); }, more: () => scrollBy({ top: innerHeight * .5, behavior: calm() ? 'auto' : 'smooth' }), older: n => { go('archive', +n, true); },
   proj: k => { const ids = (+k ? projIds(1).filter(id => S.best[id][1] === 1) : projIds(0)).slice(0, N); if (ids.length) start('project', { ids, secs: 0 }); },
   work: k => { const ids = again(last.rec, +k); if (ids.length) start('project', { ids, secs: 0 }); },
-  board: d => go('board', d), cmp: (d, id) => compare(d, id), badname: async id => { await call('/badname', { id: +id }); $('#dlg').close(); toast('Thanks. We’ll look at that name.'); },
-  share: () => share(shareText(last.rec)), picture: () => { const r = last.rec; picture([['Crimpossible', 'k', 70], [r.day ? `Route ${r.n}` : 'Bouldering', 'w'], [recGrade(r), '', 270], [plural(r.score, 'point'), 'w'], ...caught(t => r.res.filter(x => x.t === t).length)], r.res, r.n || 3, `crimpossible-${r.n || 'boulders'}.png`); },
-  weekpic: () => { const W = week(); picture([['Crimpossible', 'k', 70], ['My week on the wall', 'w', 48], [W.best, '', 270], [`${W.pts.toLocaleString('en-GB')} points`, 'w'], [`${W.n} of 7 routes`, 'w'], ...caught(t => W.tiers[t])], [1, 2, 3, 4, 5].map(t => ({ t })), 7, 'crimpossible-week.png'); },
+  board: d => go('board', d), cmp: (d, id) => compare(d, id), badname: async id => { const m = $('#bnm'); m.textContent = 'Sending…'; const v = await call('/badname', { id: +id }); if (!m.isConnected) return; if (!v || !v.ok) { m.textContent = 'Couldn’t send that. Try again.'; return; } $('#dlg').close(); toast('Thanks. We’ll look at that name.'); },
+  share: () => share(shareText(last.rec)), picture: () => { const r = last.rec; picture([['Crimpossible', 'k', 70], [r.day ? `Route ${r.n}` : r.m === 'project' ? 'Projects' : 'Bouldering', 'w'], [recGrade(r), '', 270], [plural(r.score, 'point'), 'w'], ...caught(t => r.res.filter(x => x.t === t).length)], r.res, r.n || 3, `crimpossible-${r.n || (r.m === 'project' ? 'projects' : 'boulders')}.png`); },
+  weekpic: () => { const W = week(); picture([['Crimpossible', 'k', 70], ['My week on the wall', 'w', 48], [W.best, '', 270], [`${W.pts.toLocaleString('en-GB')} points`, 'w'], [`${W.n} of 7 routes`, 'w'], ...caught(t => W.tiers[t]), [`Here: ${niceDay(W.hard.d)}`, 'w', 44]], W.hard.res, W.hard.n || 3, 'crimpossible-week.png'); },
   rack: k => { rack = k; const on = trying; screens.locker(); trying = on; showFit(); aside(); place(); $(`[data-act="rack:${k}"]`).focus({ preventScroll: true }); }, turn: () => { if (gym) { gym.turn(Math.PI); if (!moving()) gym.still(); } },
   wear: (k, d) => { const n = LOOK[k].length; trying[k] = (trying[k] + +d + n) % n; keepFit(); showFit(k); },
   surprise: () => { for (const k in LOOK) { const l = LOOK[k].map((_, i) => i).filter(i => kit(k, i).need <= S.chalk); trying[k] = l[Math.floor(Math.random() * l.length)]; } keepFit(); showFit(); say(`New climber: ${['hair', 'cut', 'fit'].map(k => kit(k).n.toLowerCase()).join(', ')}.`); },
-  report: () => { const r = run(), p = prompt(r), l = [...new Set([...r.rej.map(x => x[0]), r.res[r.i].t ? '' : r.res[r.i].g].filter(Boolean))]; dialog('Which one should have counted?', `<p>${esc(p.q)}</p><div class="opts one">${l.map((a, i) => `<label><input type="radio" name="rep" value="${i}" ${i ? '' : 'checked'}>${esc(a)}</label>`).join('')}</div>`, async () => { const a = l[+$('#dlg [name=rep]:checked').value]; const v = await call('/report', { id: p.id, a }); toast(v && v.ok ? 'Thanks. We’ll take a look.' : 'Couldn’t send that. Try again later.'); }, 'Send', 'Cancel'); },
-  rename: () => dialog('Change your name', '<p>Up to 18 letters or numbers. Leave it blank for a random one. Please don’t use your real name.</p><label class="sr" for="nn">New name</label><input id="nn" maxlength="18" autocomplete="off"><p id="nnm" role="status"></p>', async () => { const v = await call('/rename', { key: S.lb.key, name: $('#nn').value.trim() }); if (v && v.name) { S.lb.name = v.name; save(); render(); toast(`You’re now ${v.name}.`); } else { $('#nnm').textContent = v && v.e ? v.e : 'The leaderboard isn’t answering.'; return false; } }, 'Change', 'Cancel'),
+  report: () => { const r = run(), p = prompt(r), l = [...new Set([...r.rej.map(x => x[0]), r.res[r.i].t ? '' : r.res[r.i].g].filter(Boolean))]; dialog('Which one should have counted?', `<p>${esc(p.q)}</p><div class="opts one">${l.map((a, i) => `<label><input type="radio" name="rep" value="${i}" ${i ? '' : 'checked'}>${esc(a)}</label>`).join('')}</div><p id="repm" role="status"></p>`, async () => { const m = $('#repm'), a = l[+$('#dlg [name=rep]:checked').value]; const v = await call('/report', { id: p.id, a }); if (!v || !v.ok) { m.textContent = 'Couldn’t send that. Try again.'; return false; } toast('Thanks. We’ll take a look.'); }, 'Send', 'Cancel'); },
+  rename: () => dialog('Change your name', '<p>Up to 18 letters or numbers. Leave it blank for a random one. Please don’t use your real name.</p><label class="sr" for="nn">New name</label><input id="nn" maxlength="18" autocomplete="off"><p id="nnm" role="status"></p>', async () => { const v = await call('/rename', { key: S.lb.key, name: $('#nn').value.trim() }); if (v && v.name && S.lb) { S.lb.name = v.name; save(); render(); toast(`You’re now ${v.name}.`); } else { $('#nnm').textContent = v && v.e ? v.e : 'The leaderboard isn’t answering.'; return false; } }, 'Change', 'Cancel'),
   list: d => list(d),
   unjoin: () => dialog('Leave the leaderboard?', '<p>Your name and every score you’ve listed come off the board now, and new ones stay off it. To join in again, tick “List my score” on the home screen.</p>', async () => { const v = await call('/leave', { key: S.lb.key }); if (!v || !v.ok) { toast('Couldn’t reach the leaderboard. Try again later.'); return; } S.lb = null; S.auto = 0; for (const k in S.days) if (S.days[k].lb) S.days[k].lb = 0; save(); render(); }, 'Leave', 'Stay'),
-  backup: () => { download(new Blob([JSON.stringify(S)], { type: 'application/json' }), `crimpossible-${today()}.json`); toast('Copy saved to your downloads.'); },
+  backup: () => dialog('Keep this file private', `<p>It holds everything you’ve typed${S.lb ? ', and the key to your name on the leaderboard' : ''}. Use it to move to another phone or browser. To show off a climb, share its picture.</p><p>Reporting a problem? ${link('Save a copy without those', 'support')}</p>`, () => saveCopy(S, 'crimpossible'), 'Save a copy', 'Cancel'),
+  support: () => { $('#dlg').close(); saveCopy(JSON.parse(JSON.stringify({ ...S, lb: null, open: {} }, (k, v) => (k === 'g' ? '' : v && typeof v === 'object' && v.res ? { ...v, res: v.res.map(x => ({ ...x, ...(x.ai && { n: 'An answer the AI let in' }), ...(x.u && { u: 'Not checked' }) })) } : v))), 'crimpossible-support'); },
   install: async () => { if (installEvt) { installEvt.prompt(); await installEvt.userChoice; installEvt = null; render(); } },
-  wipe: () => dialog('Delete everything?', `<p>Your ${plural(dayRecs().length, 'route')}, streak, chalk and kit will be gone for good.${S.lb ? ' Your leaderboard name goes too.' : ''}</p>`, async () => { if (S.lb) { const v = await call('/leave', { key: S.lb.key }); if (!v || !v.ok) { toast('Couldn’t reach the leaderboard to remove your name, so nothing was deleted. Try again later.'); return; } } S = blank(); try { store.removeItem(KEY); store.removeItem(KEY + '.draft'); store.removeItem(KEY + '.broken'); } catch (e) {} last = null; go('home'); toast('All gone. Fresh start.'); }, 'Delete it all', 'Keep it'),
+  wipe: () => dialog('Delete everything?', `<p>Your ${plural(dayRecs().length, 'route')}, streak, chalk and kit will be gone for good.${S.lb ? ' Your leaderboard name goes too.' : ''}</p>`, async () => { if (S.lb) { const v = await call('/leave', { key: S.lb.key }); if (!v || !v.ok) { toast('Couldn’t reach the leaderboard to remove your name, so nothing was deleted. Try again later.'); return; } } forget(); try { for (const k of ['', '.draft', '.draft.daily', '.draft.other', '.broken']) store.removeItem(KEY + k); } catch (e) {} go('home'); toast('All gone. Fresh start.'); }, 'Delete it all', 'Keep it'),
   egg: k => egg(k), 'dlg-no': () => $('#dlg').close(), 'dlg-ok': async () => { const r = dlgOk ? await dlgOk() : null; if (r === false) return; $('#dlg').close(); const g = $('#guess'); if (g) g.focus({ preventScroll: true }); },
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; const [k, ...a] = b.dataset.act.split(':'); if (acts.hasOwnProperty(k)) acts[k](...a); });
@@ -605,11 +659,18 @@ document.addEventListener('mousedown', e => { if (e.target.closest('.yn')) e.pre
 document.addEventListener('change', e => {
   const t = e.target; if ('lb' in t.dataset) { S.auto = t.checked ? 1 : 0; save(); }
   if (t.dataset.set) { S.set[t.dataset.set] = t.checked ? 1 : 0; save(); document.body.classList.toggle('rm', calm()); if (t.dataset.set === 'snd') sfx.clack(4); if (t.dataset.set === 'flat') { dropGym(); if (!t.checked) loadGym(); } if (t.dataset.set === 'mute' && $('[data-lb]')) $('[data-lb]').checked = wants(); }
-  if (t.id === 'restore' && t.files[0]) t.files[0].text().then(x => { let o; try { o = JSON.parse(x); } catch (_) {} if (!isSave(o)) return dialog('That isn’t a Crimpossible copy', '<p>Choose the file you saved from this page. It’s called crimpossible, then a date.</p>'); dialog('Load this copy?', `<p>It has ${plural(Object.keys(o.days).length, 'route')} in it. It replaces everything saved in this browser.</p>`, () => { for (const k in o.days) if (!/^\d{4}-\d\d-\d\d$/.test(k)) delete o.days[k]; try { store.setItem(KEY, JSON.stringify(o).replace(/[<>]/g, '')); } catch (_) {} S = read(); last = null; go('home'); toast('Progress loaded.'); }, 'Load it', 'Cancel'); t.value = ''; });
+  if (t.id === 'restore' && t.files[0]) t.files[0].text().then(x => { let o; try { o = JSON.parse(x); } catch (_) {} if (isSave(o)) for (const k in o.days) if (!/^\d{4}-\d\d-\d\d$/.test(k)) delete o.days[k]; if (!isSave(o)) return dialog('That isn’t a Crimpossible copy', '<p>Choose the file you saved from this page. It’s called crimpossible, then a date.</p>'); if (!isWhole(o)) return dialog('That copy is damaged', '<p>Part of it is missing or broken, so it wasn’t loaded. Nothing here has changed.</p>'); dialog('Load this copy?', `<p>It has ${plural(Object.keys(o.days).length, 'route')} in it. It replaces everything saved in this browser.</p>`, () => loadCopy(JSON.stringify(o).replace(/[<>]/g, '')), 'Load it', 'Cancel'); t.value = ''; });
 });
+// It only counts as loaded once it has been read back and drawn. If anything goes wrong, the save that was here goes back.
+function loadCopy(raw) {
+  let was = null; try { was = store.getItem(KEY); store.setItem(KEY, raw); if (store.getItem(KEY) !== raw) throw 0; forget(); S = read(); draftSet('', 'daily'); draftSet('', 'other'); go('home'); toast('Progress loaded.'); }
+  catch (e) { try { if (was === null) store.removeItem(KEY); else store.setItem(KEY, was); } catch (_) {} S = was === null ? S : read(); go('settings'); dialog('Couldn’t load that copy', '<p>This browser wouldn’t save it. It may be out of space. What you had before is still here.</p>'); return false; }
+}
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.repeat && e.target.id === 'guess') return e.preventDefault(); if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role=button]')) { e.preventDefault(); const [k, a] = e.target.dataset.act.split(':'); acts[k](a); } if (e.key === 'Escape' && !$('#dlg').open && !['home', 'play'].includes(cur.s)) go('home'); });
 // Another tab saved: take its progress, unless a climb is on in this one.
-addEventListener('storage', e => { if (e.key !== KEY || !e.newValue) return; if (cur.s === 'play') { const mine = run(), o = read(), theirs = o.open[slot]; if (!mine || (theirs && theirs.res.length === mine.res.length && theirs.i === mine.i)) return; clearInterval(timer); S = o; go('home', null, true); toast('This climb carried on in another tab.'); } else { S = read(); render(); } });
+const gone = () => { forget(); if ($('#dlg').open) $('#dlg').close(); go('home', null, true); toast('Your progress was deleted in another tab.'); };
+addEventListener('pageshow', e => { if (!e.persisted || !store) return; try { if (!store.getItem(KEY)) { if (S.first || S.chalk) gone(); } else if (cur.s !== 'play') { S = read(); render(); } } catch (_) {} }); // a page brought back by the Back button never heard about it
+addEventListener('storage', e => { if (e.key === null || (e.key === KEY && !e.newValue)) return gone(); if (e.key !== KEY) return; if (cur.s === 'play') { const mine = run(), o = read(), theirs = o.open[slot]; if (!mine || (theirs && theirs.res.length === mine.res.length && theirs.i === mine.i)) return; clearInterval(timer); S = o; go('home', null, true); toast('This climb carried on in another tab.'); } else { S = read(); render(); } });
 setInterval(() => { $$('.cd').forEach(e => { e.textContent = countdown(); }); if (cur.s === 'home' && render.day && render.day !== today()) render(); render.day = today(); }, 15000);
 
 { const e = $('[data-lb]'); if (e && !e.checked && S.auto == null && API) { S.auto = 0; save(); } } // unticked in index.html's own first screen, before the game had loaded

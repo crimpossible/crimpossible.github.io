@@ -94,7 +94,8 @@ function compile(p) {
   }
   const X = new Set((p.x || []).filter(s => !/^[~=]/.test(s)).map(s => keyStem(words(s)))), O = new Set((p.x || []).filter(s => s[0] === '=').map(s => keyExact(words(s)))), K = [], key = (s, i) => { if (s[0] !== '~') return; const w = plain(words(s)); const h = [...new Set(w.filter(x => !NEG.test(x)).map(stem))]; if (h.length) K.push({ i, neg: h.length < w.length, w: h }); };
   p.a.forEach((a, i) => a.forEach((x, j) => { if (j > 1) key(x, i); })); (p.x || []).forEach(x => key(x, -1));
-  return (p.ix = { E, S, L, G, X, O, K, drop });
+  const F = /p/.test(p.f || '') ? new Set(p.a.filter(a => words(a[0]).length > 1).map(a => stem(words(a[0])[0]))) : null; // first names
+  return (p.ix = { E, S, L, G, X, O, K, F, drop });
 }
 // Every word in the bank: a real word is never read as a typo of another real word.
 const vocab = B => B.V || (B.V = wordSet([B.w || '', ...B.prompts.flatMap(p => [...p.a.flatMap(a => a.filter((x, j) => j !== 1)), ...(p.x || [])])]));
@@ -104,10 +105,11 @@ const NEG = /^(no|not|non|never|without|dont|cant|didnt|isnt|wont|doesnt|stop|av
 
 // The answer whose key words are all there: the one with most key words, then ruled out (-1), then the commoner answer. null is none.
 function byKey(p, ws, B) {
-  const { K } = compile(p); if (!B || !K.length || ws.length > 9) return null;
+  const { K, F } = compile(p); if (!B || !K.length || ws.length > 9) return null;
   const V = vocab(B), neg = ws.some(w => NEG.test(w)), t = plain(ws).map(stem), tier = k => (k.i < 0 ? 0 : p.a[k.i][1]); let b = null;
   const has = w => t.some(x => x === w || (w.length > 4 && x[0] === w[0] && !V.has(x) && edits(x, w, 1) < 2));
-  for (const k of K) if (k.neg === neg && (!b || k.w.length > b.w.length || (k.w.length === b.w.length && tier(k) < tier(b))) && k.w.every(has)) b = k;
+  const other = i => F && i >= 0 && t.some(x => F.has(x) && !p.a[i].some((a, j) => j !== 1 && words(a).map(stem).includes(x))); // "Tom Honnold" isn't Alex Honnold, if there's a Tom on the list
+  for (const k of K) if (k.neg === neg && (!b || k.w.length > b.w.length || (k.w.length === b.w.length && tier(k) < tier(b))) && k.w.every(has) && !other(k.i)) b = k;
   return b && b.i;
 }
 const ruled = (p, ws) => compile(p).X.has(keyStem(ws)) || compile(p).O.has(keyExact(ws));
@@ -291,12 +293,12 @@ async function ping(env, b) {
   if (!DAY_RE.test(b.d) || !near(b.d, b.e === 'left' ? 9 : 2)) return bad();
   if (b.e === 'start' || b.e === 'share') { await count(env, [[b.e, b.d, '']]); return { ok: 1 }; }
   if (b.e === 'left' && int(b.n, 0, 6)) { await count(env, [['left', b.d, b.n]]); return { ok: 1 }; }
-  if (b.e !== 'done' || !int(b.s, 0, 1000) || !int(b.k, 0, 9999) || !Array.isArray(b.t) || b.t.length !== 7 || !b.t.every(t => int(t, 0, 5))) return bad();
+  if (b.e !== 'done' || !int(b.s, 0, 1000) || !int(b.k, 0, 9999) || !Array.isArray(b.t) || b.t.length !== 7 || !b.t.every(t => int(t, 0, 5))) return bad(); const un = Array.isArray(b.u) ? b.u : []; // the moves that ended on an answer nobody could check: no points, but not a miss
   // Which listed answer was caught on each move, as a total for that prompt and day. Only names on the prompt's own list are counted, and the finish counts whether or not they can be checked.
   const said = []; if (Array.isArray(b.a) && b.a.length === 7) try { const B = await bank(env), D = dailyFor(B, b.d); b.a.forEach((n, i) => { const p = D && typeof n === 'string' && B.get(D.ids[i]); if (p && p.a.some(a => a[0] === n)) said.push(['said' + p.id, b.d, n]); }); } catch (e) { console.log('said', String(e)); }
-  await count(env, [...said, ['done', b.d, '', b.s], ['band', b.d, bandOf(b.s)], ['streak', b.d, b.k > 29 ? '30+' : b.k > 6 ? '7-29' : b.k > 1 ? '2-6' : '1'], ...b.t.map((t, i) => ['tier', b.d, i + ':' + t])]);
-  const { results } = await (await db(env)).prepare("SELECT a, n FROM counts WHERE kind = 'band' AND day = ?").bind(b.d).all();
-  const mine = bandOf(b.s); return { n: results.reduce((s, r) => s + r.n, 0), below: results.reduce((s, r) => s + (+r.a < mine ? r.n : 0), 0) }; // a tie on the same band isn't "beaten"
+  await count(env, [...said, ['done', b.d, '', b.s], ['band', b.d, bandOf(b.s)], ['score', b.d, b.s], ['streak', b.d, b.k > 29 ? '30+' : b.k > 6 ? '7-29' : b.k > 1 ? '2-6' : '1'], ...b.t.map((t, i) => ['tier', b.d, i + ':' + (!t && un.includes(i) ? 'u' : t)])]);
+  const { results } = await (await db(env)).prepare("SELECT kind, a, n FROM counts WHERE kind IN ('band', 'score') AND day = ?").bind(b.d).all(), sum = (k, f = () => 1) => results.reduce((s, r) => s + (r.kind === k && f(+r.a) ? r.n : 0), 0), n = sum('band');
+  return { n, below: sum('score') === n ? sum('score', a => a < b.s) : sum('band', a => a < bandOf(b.s)) }; // a tie isn't "beaten". Exact scores, except on the day this Worker went in, when some finishes only have a band
 }
 
 // ---- leaderboard ----
@@ -335,12 +337,12 @@ async function setName(env, key, name) { // returns {id, name} or {e}
   }
   return { e: 'Couldn’t find a free name. Try typing one.' };
 }
-// The score is worked out here from the answers, never taken from the player's word. a = seven of [name, 1 if the AI accepted it, typed] or null.
+// The score is worked out here from the answers, never taken from the player's word. {wait: 1} means a verdict isn't written down yet, because look() answers the player first. a = seven of [name, 1 if the AI accepted it, typed] or null.
 async function tally(env, d, a) {
   const B = await bank(env), day = dailyFor(B, d); if (!day || !Array.isArray(a) || a.length !== day.ids.length) return null; const x = await db(env); let score = 0; const out = [];
   for (let i = 0; i < a.length; i++) {
     const v = a[i]; if (v === null) { out.push(null); continue; } const p = B.get(day.ids[i]); if (!p || !Array.isArray(v) || typeof v[0] !== 'string' || v[0].length > 120) return null; let t = 0, shown = v[0];
-    if (v[1]) { shown = String(v[2] || v[0]).slice(0, 120); const q = await x.prepare('SELECT v, a FROM verdicts WHERE k = ?').bind(vkey(p, shown)).first(); if (q && q.v === 'new') { t = 3; shown = clean(words(q.a).join(' ')) ? q.a : 'Answer hidden'; } } // only text the AI and the rude-word filter have checked is ever shown to other players
+    if (v[1]) { shown = String(v[2] || v[0]).slice(0, 120); const q = await x.prepare('SELECT v, a FROM verdicts WHERE k = ?').bind(vkey(p, shown)).first(); if (!q) return { wait: 1 }; if (q.v === 'new') { t = 3; shown = clean(words(q.a).join(' ')) ? q.a : 'Answer hidden'; } } // only text the AI and the rude-word filter have checked is ever shown to other players
     else { const q = p.a.find(q => q[0] === v[0]); if (q) t = q[1]; }
     if (!t) return null; score += TIERS[t].p; out.push([shown, t]);
   }
@@ -349,6 +351,7 @@ async function tally(env, d, a) {
 async function join(env, b) {
   if (!DAY_RE.test(b.d) || !near(b.d, 1) || typeof b.key !== 'string' || !UUID.test(b.key)) return bad();
   const r = await tally(env, b.d, b.a); if (!r) return { e: 'Those answers don’t add up with today’s route. Reload the game and try again.' };
+  if (r.wait) return { e: 'We’re still checking one of your answers. Try again in a moment.', wait: 1 };
   const w = (await me(env, b.key)) || await setName(env, b.key, b.name); if (w.e) return w; // someone who already has a name keeps it: only /rename changes it
   const x = await db(env), old = !(await x.prepare("SELECT 1 AS y FROM counts WHERE kind = 'board' AND day = ? LIMIT 1").bind(b.d).first()); await x.batch([
     ...(old ? [x.prepare("INSERT INTO counts SELECT 'board', ?1, score, COUNT(*), 0, 0 FROM scores WHERE day = ?1 AND NOT EXISTS (SELECT 1 FROM counts WHERE kind = 'board' AND day = ?1) GROUP BY score").bind(b.d)] : []), // the first join of a day, in case the day began before scores were counted
@@ -402,13 +405,13 @@ async function admin(req, env, b, ip) {
 // ---- requests ----
 const bad = () => ({ e: 'bad request', status: 400 });
 const seen = new Map(); // shortcut: rate limits are per Worker instance; add a Cloudflare rate-limiting rule if someone floods it
-function limited(ip, kind, max) { const k = kind + ip, now = Date.now(), l = (seen.get(k) || []).filter(t => now - t < 6e4); if (seen.size > 5000) seen.clear(); l.push(now); seen.set(k, l); return l.length > max; }
+function limited(ip, kind, max) { const k = kind + ip, now = Date.now(), l = (seen.get(k) || []).filter(t => now - t < 6e4); if (seen.size > 5000) seen.clear(); if (l.length >= max) return Math.max(1, Math.ceil((l[l.length - max] + 6e4 - now) / 1000)); l.push(now); seen.set(k, l); return 0; } // 0, or how many seconds to wait. A refused request doesn't make the wait longer
 export default {
   async fetch(req, env, ctx) {
     const site = (() => { try { return new URL(env.SITE).origin; } catch (e) { return ''; } })(), from = req.headers.get('origin') || '', H = { 'access-control-allow-origin': site, vary: 'origin', 'cache-control': 'no-store', 'content-type': 'application/json' };
     const send = (v, s = 200) => new Response(JSON.stringify(v), { status: s, headers: H }), path = new URL(req.url).pathname;
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...H, 'access-control-allow-methods': 'POST', 'access-control-allow-headers': 'content-type' } });
-    if (req.method === 'GET') return send({ ok: 1, game: 'Crimpossible', version: '1.9.0', set: { SITE: !!site, DB: !!env.DB, ANTHROPIC_API_KEY: !!env.ANTHROPIC_API_KEY, ADMIN_KEY: String(env.ADMIN_KEY || '').trim().length > 11 } });
+    if (req.method === 'GET') return send({ ok: 1, game: 'Crimpossible', version: '1.10.0', set: { SITE: !!site, DB: !!env.DB, ANTHROPIC_API_KEY: !!env.ANTHROPIC_API_KEY, ADMIN_KEY: String(env.ADMIN_KEY || '').trim().length > 11 } });
     if (req.method !== 'POST') return send({ e: 'method' }, 405);
     if (!site || from !== site) return send({ e: 'origin' }, 403);
     if (!env.DB) return send({ e: 'no database' }, 503);
@@ -416,7 +419,7 @@ export default {
     let b; try { b = JSON.parse(raw); } catch (e) {} if (!b || typeof b !== 'object' || Array.isArray(b)) return send(bad(), 400);
     ctx.waitUntil(Promise.all([bank(env), db(env)]).catch(() => {})); // made ready together, and by the call a climb starts with, so the first check doesn't wait for them
     const ip = req.headers.get('cf-connecting-ip') || 'x', R = num(env.RATE_PER_MIN, D.RATE);
-    if (path === '/check' ? limited(ip, 'c', R) : limited(ip, 'o', 90)) return send({ v: 'off', e: 'Slow down a little.' }, 429);
+    const wait = path === '/check' ? limited(ip, 'c', R) : limited(ip, 'o', 90); if (wait) return send({ v: 'off', e: 'Slow down a little.', wait }, 429);
     try {
       if (path === '/admin') { const [v, s] = await admin(req, env, b, ip); return send(v, s || 200); }
       const f = { '/': () => ({ ok: 1 }), '/check': () => check(env, ctx, b), '/ping': () => ping(env, b), '/join': () => join(env, b), '/board': () => board(env, b), '/compare': () => compare(env, b), '/leave': () => leave(env, b), '/report': () => report(env, b),

@@ -6,7 +6,7 @@
 // Flags: * = good opener (every Daily starts with one), ! = complete list (never sent to the AI), p = people (surname is enough), s = needs a climber's knowledge, like naming routes (one to a Daily at most).
 'use strict';
 const fs = require('fs'), path = require('path'), E = require('../engine.js');
-const ROOT = path.resolve(__dirname, '..'), at = f => path.join(ROOT, f), VERSION = '1.0', DAYS = 730;
+const ROOT = path.resolve(__dirname, '..'), at = f => path.join(ROOT, f), VERSION = '1.0';
 const REST = 28, FIXED = '2027-01-05'; // days before a prompt can come back; the last day that was already settled when the prompts of January 2027 were added
 const LATER = { 303: '2027-01-14', 404: '2027-01-14', 406: '2027-01-14' }; // not in a Daily before this day: their answers were shown on Reddit
 const topics = [], prompts = [], ids = new Set(), warn = []; let cut = 0;
@@ -55,8 +55,9 @@ let sch = !startArg && fs.existsSync(at('schedule.json')) ? JSON.parse(fs.readFi
 const pool = prompts.map(p => p.id).sort((a, b) => a - b).join();
 if (startArg && !/^\d{4}-\d\d-\d\d$/.test(startArg)) throw Error('--start needs a date like 2027-01-15');
 if (!sch) sch = { start: startArg || E.dayKey(Date.now()), pool: '', days: [] };
+const DAYS = Math.max(730, E.dayNo(sch.start, E.dayKey(Date.now())) + 400); // always more than a year ahead, so the list never has to start again
 if (sch.pool !== pool || sch.days.length < DAYS) {
-  const keep = startArg ? 0 : Math.max(0, Math.min(sch.days.length, Math.max(E.dayNo(sch.start, E.dayKey(Date.now())) + 1, E.dayNo(sch.start, FIXED)))); // today and tomorrow are fixed
+  const keep = startArg ? 0 : sch.pool === pool ? sch.days.length : Math.max(0, Math.min(sch.days.length, Math.max(E.dayNo(sch.start, E.dayKey(Date.now())) + 1, E.dayNo(sch.start, FIXED)))); // today and tomorrow are fixed
   const days = sch.days.slice(0, keep), last = new Map();
   days.forEach((d, i) => d.forEach(id => last.set(id, i)));
   for (let i = days.length; i < DAYS; i++) {
