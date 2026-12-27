@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.13.2
+
+The Worker doesn't need pasting in.
+
+- Every answer waiting in the AI checker's list on 27 December was read: 506 of them. 92 new answers and about 90 new wordings came out of it, such as "Dry fire" for a reason to fall off, the 2026 films Tenzing and Apex, "Trad" as an abbreviation, and "Covid" for climbing outdoors.
+- Answers the checker had put under the wrong name now have their own: Pine needles were Leaves, oatmeal was Muesli, and Fall 2 was Fall.
+- Everything typed that now counts is in `tests/answers/checker.txt`.
+
 ## 1.13.1
 
 The Worker doesn't need pasting in.

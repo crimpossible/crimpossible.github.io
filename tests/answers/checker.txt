@@ -1,0 +1,268 @@
+@102
+Holds = chossy looking jugs
+@103
+Wave-cut notch = wave cut notch
+@104
+Vermilion = vermillion
+@111
+Eyes = eyes
+Safety gear = gear
+Climbing shoes = slippers
+@112
+Brush = rubber brush
+@115
+Erosion resistant = erosion resistant
+@117
+Nature Climbing = nature climbing
+Silly Goat = silly goat
+@121
+Cube = hectaxedron
+Pyramid = irregular pyramid
+@122
+Cat = cat
+@132
+Climbing balm = climb on
+@202
+Ghost step = ghodt step, ghost step
+@206
+Dry fire = deyfire, dry fire
+Headache = headache
+Inexperience = low skill, they suck
+Stomach ache = stomachache
+Throwing up = throw up
+Injury = toe tweak
+! they fell, fire
+@215
+Flag = back flag
+Dyno = dino
+Figure four = figure 4ing
+Heel-toe cam = heel toe cam
+Step = step through
+@218
+Cough = cough
+Rose move = rose move
+@220
+Needing the toilet = bathroom, poop
+Weather = condiotjn
+Coordination moves = coordo
+Dual texture = no tex
+Elvis leg = sewing machine leg wobbles
+Distractions = someone on the climb
+Pressure = spectators
+Overhang = wall anglw
+! cat
+@223
+No stopping = no hesitating
+T-rex arms = t rex arms
+@227
+Backflip = backflip, flip
+@231
+Like a comp kid = comp kid
+Beginner = gumby
+Try-hard = tryhard
+@303
+Double bowline = doubled up bowliner
+! grinner
+@305
+! geko
+@308
+Plaster = gauze
+@311
+Bite your nails = chew nails
+Set fire to the rope = set fire to rope
+@316
+Not used any more = dont need it
+Blunt = dull
+Pooed on = got poop, poop
+@321
+Belay device = click up
+Climber = climber
+Bag clip = snack clip
+Twitch = streams, trwitch chat
+@322
+Bolt hanger = bolt hanger
+Charging cable = charging cable
+Food = cliff bar
+Fan = fan
+Lantern = lamp
+Leaf blower = leafblower
+Millipede = millapead
+Pine needles = pine needle, pine needlke
+Graffiti = spray paint
+Wallet = wallet
+Weeds = weeds
+! belt, overhang
+@325
+Skin file = skin file
+@333
+Fruit = fruit
+Train ticket = train tivcket
+@401
+Cat = cat
+@402
+Greasy holds = greasing up holds
+@411
+Crickets = grubs, krickets
+Meat = ham, meat
+Energy bar = nature valley maple syrup, tribe bar
+Fizzy drink = rubicon
+Spirulina = spirulina
+Energy drink = tenzig, tenzing
+Pastry = yum yums
+@413
+Boot Bananas = boot bananas
+Creatine = ceatine
+Finger massager = finger massager
+Pinch block = pinch block
+Sauna = sauna
+@414
+Quiet section = quiet section
+@417
+Banned from the gym = banned from gym
+Wee behind a bush = can pee behind bush
+Bragging rights = clout, notoriety
+Covid = covid, pandemic
+No gym nearby = no gym nearby
+Gym hasn't reset = no new set at gym
+Fresh air = oxygen flow
+Quiet = scared of people
+Smaller holds = smaller holds
+! dyno
+@422
+Cry = cry
+Play video games = fortnite, play fortnite
+Hangboard = partial static hangs
+Eat = protein
+Drink water = tenzing
+@427
+Shoes = one climbing show
+@504
+Sweets = gummy worms
+Collagen = kollagen
+Energy drink = tenzing
+@506
+Grief = grief
+@509
+Pecs = peca
+@513
+Knots = bowline
+Holding a wee = holding a pee
+Flagging = inside flag
+Dynos = pogos
+Smearing = smearing
+Flexibility = splits
+Vascularity = veins
+@514
+Pulleys = a1 pulley
+@515
+Food = macros
+@516
+Flexibility = mobility, monile ankles, monility
+! mobile phone
+@519
+Boxing = fighting
+@520
+Despair = dispair
+@523
+PE teacher = gym teacher
+Personal trainer = personal trainer
+@524
+Porridge = oatmeal
+@604
+Beer = beer
+Climbing gear = belay glasses
+Bin = bin
+Sandals = chacos
+Crocs = crocs
+Lighter = lighter
+Insects = millipede
+Poison ivy = poison ivy
+Spare underwear = spare underwear
+Drinks = tenzing
+Via ferrata = via ferrata
+! smoking, jugs
+@606
+Cademan Woods = cademan woods
+@607
+Joshua Tree = jt
+@609
+Climbers = alex honold
+@614
+Human waste = diarrhea
+@616
+Beta discussions = beta notes
+@625
+Watchtower = watchtower
+@627
+! pen y fan
+@630
+Gollum = golem
+@704
+Zoe Peetermans = zoe petermans
+@705
+Brain Rot = brain rot
+El Capitan = climbing el capitan, el capitain
+La Rage d'Adam = la rage de adam
+Mount Fuji = mt fuji
+Spots of Time = spots of time
+@707
+Apex = apex
+Free Solo = el capitan documentary
+Fall 2: Deadpoint = fall 2
+First Blood = rambo
+Rocky IV = rocky
+Tenzing = tenzing
+! rocky 3, law and order, greys anatomy
+@708
+Andrew MacFarlane = andrew mcfarlane
+@709
+Wrong start = french start
+@713
+Relays = relay
+! relaxed
+@714
+Bar work = bartender
+TV appearances = climbing taipei 101
+@715
+Extra footholds = add foot holds
+Cover the bolt holes = bolt hole covered
+Copy an outdoor climb = imitate a real climb
+Balance moves = make positions unstable
+Dual texture holds = no tex
+@724
+Sudden death = climb off
+@727
+Do you want a power spot = do you want a powerspot
+@728
+Work = second job
+@737
+Don't film their send = dont record attempt when asked
+Hide their brush = steal brush
+@738
+Finding a yeti = hunting a yeti, yeti
+@739
+Can I come = can i join in
+You'll have someone's eye out = youll take someones eye out
+@808
+Boring = boring
+Jug haul = jung
+@813
+Cam = cam
+Condis = condi, condis
+Dual tex = dual tex
+Dyno = dyno
+Mono = mono
+Trad = trad
+! beta, crux, slab, bro
+@816
+The Climb = its the climb
+We Go Up = we go up
+! camp rock
+@818
+Stone Age = stone age
+! stoned
+@822
+! climax
+@828
+Ambition = ambitions
+Escalator = travelator
