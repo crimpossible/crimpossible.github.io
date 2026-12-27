@@ -73,5 +73,5 @@ It's a game, not a lesson: no Class mode, no study material. Look: a climbing gy
 - A move that couldn't be checked is marked `u` in the saved result. It scores nothing, but it's never counted as a fall, in the averages, the trophies or the Worker's counts.
 - `targets()` changed how it picks on 1 January 2027. Weeks before that keep the old way, so finished targets stay finished.
 - The Worker answers `{wait}` when it can't do something yet (a verdict not written down, too many checks). The game waits and tries again, or says so.
-- Kit and trophies come from playing only. Nothing is for sale.
+- Kit and trophies come from playing only. Nothing is for sale. The one exception is Noah's own: “Unlock all kit” on `stats.html` tops up the chalk in that browser's save, and does nothing on the `#demo` page.
 - Launch day: `node tools/build.cjs --start YYYY-MM-DD` sets Daily #1. Never use `--start` after launch.
