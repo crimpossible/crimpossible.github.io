@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.13.1
+
+The Worker doesn't need pasting in.
+
+- Shapes 2 and 4 have a flat chest, and shape 2 a straighter waist. All four shapes used to have a bust, because they were all made from one woman's body. Shapes 1 and 3 haven't changed.
+- The pictures of the four shapes in the locker are turned to the side, so it's easier to tell them apart.
+
 ## 1.13.0
 
 The wardrobe. The Worker doesn't need pasting in.

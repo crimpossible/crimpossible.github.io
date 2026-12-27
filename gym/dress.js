@@ -23,6 +23,12 @@ export const colours = LOOK => { // the skin, hair and shoes are painted in the 
 export const FIG = `uniform vec4 uSkin, uHair, uShoe, uTrim, uHat, uKit, uTopLook, uLegLook; uniform vec3 uDye[6]; uniform sampler2D uFlat, uFold; varying vec3 vR; varying vec2 vF;
 bool under(vec3 r){ return uKit.x>.5 && r.y>2.800-.30*r.z; } // hair a hat covers
 `;
+// Every shape was made from a woman's body, chest and all. Shapes 2 and 4 get a flat chest here, and 2 a straighter waist, once, when kit.bin arrives. The front only ever moves back, away from the wall
+const step = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); }, FRONT = [[1.6, -.226], [1.9, -.232], [2.08, -.243], [2.2, -.243], [2.3, -.216], [2.4, -.175], [2.5, -.13]];
+const flatten = (body, kit) => { kit.h.flat = 1; const D = kit.h.D = Float32Array.from(kit.h.D), s = kit.h.ds;
+  for (const [p, skip] of [[kit, 0], [body, kit.h.v]]) { const P = p.g.attributes.position.array; for (let i = 0; i < P.length / 3; i++) { const y = P[i * 3 + 1]; if (y < 1.66 || y > 2.5 || Math.abs(P[i * 3]) > .30) continue; const at = FRONT.findIndex(q => q[0] >= y), [y0, z0] = FRONT[at - 1], [y1, z1] = FRONT[at];
+    for (const b of [0, 2]) { const o = (skip + i) * 9 + b * 3, x = P[i * 3] + D[o] * s, over = z0 + (z1 - z0) * (y - y0) / (y1 - y0) + 1.5 * x * x + .025 - P[i * 3 + 2] - D[o + 2] * s; // how far it sticks out past a flat front
+      if (over > 0) D[o + 2] += (over - .025 * (1 - Math.exp(-over / .025)) - .12 * over) * step(1.66, 1.84, y) * (1 - step(2.3, 2.5, y)) * (1 - step(.13, .28, Math.abs(P[i * 3]))) / s; if (!b) D[o] += x * .09 * step(1.66, 1.82, y) * (1 - step(1.9, 2.12, y)) / s; } } } };
 // packs: climber.bin, and kit.bin once it's here. Gives a model of just what this climber has on
 export function makeWardrobe(packs) {
   const smooth = (P, I) => { // which way the surface faces, worked out afresh for another shape
@@ -31,7 +37,7 @@ export function makeWardrobe(packs) {
   };
   return look => {
     const l = { ...look }, find = n => { for (const p of packs) { const g = p.h.groups.find(q => q[0] === n); if (g) return { p, g, n }; } return null; }; let list = pieces(l).map(find); if (list.includes(null)) { Object.assign(l, { hair: 1, cut: 0, fit: 0, hat: 0, face: 0 }); list = pieces(l).map(find).filter(Boolean); } // the rest hasn't arrived yet
-    list.sort((a, b) => CARDS.includes(a.n) - CARDS.includes(b.n)); const kit = packs.find(p => p.h.D), build = kit ? l.build : 0, span = ({ p, g }) => { const I = p.g.index.array, [, a, n] = g; let lo = 1e9, hi = 0; for (let i = a; i < a + n; i++) { lo = Math.min(lo, I[i]); hi = Math.max(hi, I[i]); } return [lo, hi]; };
+    list.sort((a, b) => CARDS.includes(a.n) - CARDS.includes(b.n)); const kit = packs.find(p => p.h.D), build = kit ? l.build : 0; if (kit && !kit.h.flat) flatten(packs[0], kit); const span = ({ p, g }) => { const I = p.g.index.array, [, a, n] = g; let lo = 1e9, hi = 0; for (let i = a; i < a + n; i++) { lo = Math.min(lo, I[i]); hi = Math.max(hi, I[i]); } return [lo, hi]; };
     // cloth as loose points, on this climber's body, for clothes.mjs to cut
     const take = n => { const o = find(n), [lo, hi] = span(o), a = o.p.g.attributes, I = o.p.g.index.array, V = []; for (let i = lo; i <= hi; i++) { const p = [0, 1, 2].map(k => a.position.array[i * 3 + k] + (build ? kit.h.D[((o.p === kit ? 0 : kit.h.v) + i) * 9 + (build - 1) * 3 + k] * kit.h.ds : 0)), w = []; for (let k = 0; k < 4; k++) if (a.bw.array[i * 4 + k]) w.push([a.bi.array[i * 4 + k], a.bw.array[i * 4 + k] / 255]); V.push({ p, uv: [a.uv.array[i * 2] / 65535, a.uv.array[i * 2 + 1] / 65535], a: a.ao.array[i * 4], m: a.ao.array[i * 4 + 1], w, k: 0, r: 0 }); } return { V, T: Array.from(I.subarray(o.g[1], o.g[1] + o.g[2]), i => i - lo) }; };
     const M = outfit(l, take, packs[0].h, W()), cn = M.V.length; let nv = 0, ni = 0; const cards = list.find(o => CARDS.includes(o.n)); let ca = 0, cf = 0; for (const o of list) { if (o === cards) { ca = nv; cf = ni; nv += cn; ni += M.T.length; } const [lo, hi] = span(o); Object.assign(o, { lo, hi, at: nv, from: ni }); nv += hi - lo + 1; ni += o.g[2]; } if (!cards) { ca = nv; cf = ni; nv += cn; ni += M.T.length; }
