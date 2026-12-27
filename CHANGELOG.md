@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.13.0
+
+The wardrobe. The Worker doesn't need pasting in.
+
+- 20 tops (there were 4) and 17 kinds of legs (there were 4), each its own shape: raglan, racerback, quarter-zip fleece, flannel over a tee, down jacket, big-wall suit, cargos, rolled jeans, breeches and socks, dungarees and more. The hoodie and joggers are redrawn.
+- 33 patterns for tops (there were 4), and 23 for legs, which had none. They're drawn on the cloth, so they bend with it and keep its folds and shade.
+- 46 colours (there were 16). The second colour and the accent can each be picked. Left alone, they match the main colour.
+- The locker is new: a picture of everything, colours in families, a turn-round button, Random outfit, Undo changes, and up to five saved outfits. Locked kit can still be tried on.
+- Six tops, five kinds of legs, 7 top patterns, 3 leg patterns and 12 colours are open from the first day. The last thing unlocks at 25,000 chalk.
+- Everything unlocked before is still unlocked, at the same chalk or less, and everyone keeps the outfit they had on. Stripes and tape on a pale top are navy unless another second colour is picked.
+
 ## 1.12.1
 
 The Worker doesn't need pasting in.

@@ -1,8 +1,8 @@
 // Works offline: fresh files when there's a connection, saved ones when there isn't.
 // CORE is what it takes to play. It's saved all together or not at all, and stays as it was saved, so it's always one matching set. ART is the 3D gym: each file is saved by itself, once the game says this device can draw it, so a missing picture never stops the rest.
-const PREFIX = 'crimpossible-', CACHE = PREFIX + '1.12.1', V = CACHE.slice(PREFIX.length);
-const CORE = ['./', 'index.html', 'styles.css', 'prompts.js', 'bank.js', 'engine.js', 'glossary.js', 'art.js', 'config.js', 'game.js', 'how-to-play.html', 'privacy.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'fonts/londrina-solid-latin-900-normal.woff2', 'fonts/figtree-latin-wght-normal.woff2'];
-const ART = ['gym.js', ...['climber.bin', 'kit.bin', 'hall.bin', 'folk.bin', 'think.js', 'wait.webp', 'fig.webp', 'fig_n.webp', 'fig_s.webp', 'mop.webp', 'mop_s.webp', 'wall.webp', 'wall_s.webp', 'hall.webp', 'folk.webp'].map(f => 'gym/files/' + f)];
+const PREFIX = 'crimpossible-', CACHE = PREFIX + '1.13.0', V = CACHE.slice(PREFIX.length);
+const CORE = ['./', 'index.html', 'styles.css', 'prompts.js', 'bank.js', 'engine.js', 'glossary.js', 'art.js', 'wardrobe.js', 'config.js', 'game.js', 'how-to-play.html', 'privacy.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'fonts/londrina-solid-latin-900-normal.woff2', 'fonts/figtree-latin-wght-normal.woff2'];
+const ART = ['gym.js', ...['climber.bin', 'kit.bin', 'hall.bin', 'folk.bin', 'think.js', 'wait.webp', 'fig.webp', 'fig_n.webp', 'fig_s.webp', 'mop.webp', 'mop_s.webp', 'wall.webp', 'wall_s.webp', 'hall.webp', 'folk.webp', 'rack.webp'].map(f => 'gym/files/' + f)];
 const full = f => new URL(f, self.registration.scope).href;
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(a => new Request(a, { cache: 'no-cache' })))).then(() => self.skipWaiting()))); // no-cache checks with the server but reuses what the page has just downloaded
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith(PREFIX) && x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())));

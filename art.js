@@ -31,19 +31,6 @@ function routeSpots(n, w, h, seed, top = 60, bottom = 70) {
   const r = rnd(seed * 7919 + 13), cx = w / 2, gap = n > 1 ? (h - top - bottom) / (n - 1) : 0; r(); r();
   return Array.from({ length: n }, (_, i) => [f1(cx + (i % 2 ? 1 : -1) * (26 + r() * Math.min(48, w * .13)) + (r() - .5) * 20), f1(h - bottom - i * gap + (r() - .5) * gap * .25), Math.round((r() - .5) * 50), 2 + Math.floor(r() * 40)]);
 }
-// ---- what the climber can wear ----
-const LOOK = {
-  skin: ['#f6d2b5', '#e3a77c', '#c07a4d', '#8a4b2c', '#5a301d'], hairc: ['#1b1440', '#5a2e16', '#b4552a', '#e9b949', '#c9cdd6', '#f0438f', '#19b89a'],
-  hair: ['Short', 'Ponytail', 'Bun', 'Curls', 'Long', 'Buzz cut', 'Hijab'],
-  // new choices go on the end of a list, so saved climbers keep their look
-  build: ['Shape 1', 'Shape 2', 'Shape 3', 'Shape 4'], face: ['Plain', 'Freckles', 'Beard', 'Glasses'], cut: ['T-shirt', 'Vest', 'Long sleeve', 'Hoodie'], print: ['Plain', 'Stripes', 'Block', 'Tape'], fit: ['Trousers', 'Shorts', 'Leggings', 'Joggers'],
-  // unlockable: [name, colour, chalk needed]
-  top: [['Tomato', '#ff4b3a', 0], ['Navy', '#2c3f8f', 0], ['Chalk', '#f5f3ec', 300], ['Moss', '#4d7a35', 700], ['Lilac', '#b69cff', 1200], ['Marigold', '#f7a61e', 2000], ['Hot pink', '#f0438f', 3500], ['Teal', '#0f8f83', 6000], ['Midnight', '#1b1440', 9000], ['Gold', '#d9a400', 20000]],
-  legs: [['Ink', '#1b1440', 0], ['Denim', '#3f6db3', 0], ['Khaki', '#a08555', 500], ['Berry', '#8a0c49', 1600], ['Forest', '#04604f', 3000], ['Sherbet', '#ff9a5c', 7500]],
-  shoes: [['Yellow', '#f7c51e', 0], ['Red', '#e2372a', 400], ['Mint', '#6fe0c5', 1500], ['White', '#ffffff', 4500], ['Violet', '#7f55ff', 12000]],
-  hat: [['Nothing', '', 0], ['Beanie', '#f7c51e', 250], ['Cap', '#e2372a', 1000], ['Bandana', '#19b89a', 2500], ['Helmet', '#ffffff', 5000], ['Party hat', '#f0438f', 15000]],
-};
-const LOOK0 = { skin: 3, hairc: 0, hair: 1, top: 0, legs: 1, shoes: 0, hat: 0, build: 0, face: 0, cut: 0, print: 3, fit: 0 };
 // ---- a wall with holds on it ----
 const STAR = 'M' + Array.from({ length: 26 }, (_, i) => { const r = i % 2 ? 40 : i % 4 ? 66 : 57; return f1(Math.cos(i * .24166) * r) + ',' + f1(Math.sin(i * .24166) * r); }).join('L') + 'Z';
 // Behind the route: plywood panels, a few quiet holds on other climbs, and one wooden volume, kept to the sides where no route, starburst included, ever goes (a test measures it). The panels run on past the edges, to fill any screen. Holds in .far are only there when it's wide.
@@ -63,4 +50,4 @@ const EGGART = {
   note: `<svg viewBox="0 0 60 84" aria-hidden="true"><path d="M30,16V8q0,-5 5,-5" fill="none" ${INKY} stroke-width="3.5"/><path d="M6,18H54V80H6Z" fill="#f58d6c" ${INKY} stroke-width="3.5"/><path d="M12,28H48V74H12Z" fill="#fff" ${INKY} stroke-width="2.5"/><path d="M20,12H40V24H20Z" fill="#fff" ${INKY} stroke-width="3"/><path d="M18,38H42M18,47H40M18,56H42M18,65H32" ${INKY} stroke-width="3"/></svg>`,
   bag: `<svg viewBox="0 0 90 120" aria-hidden="true">${wash('bagp', '#7d2d3a', .5)}<path d="M45,34V16q0,-9 9,-9" fill="none" ${INKY} stroke-width="4"/><path d="M14,40V100q0,14 31,14q31,0 31,-14V40Z" fill="#f58d6c" ${INKY} stroke-width="4"/><path d="M56,44H74V101q0,8 -18,11Z" fill="url(#bagp)"/><path d="M8,42q0,-12 37,-12q37,0 37,12q0,12 -37,12q-37,0 -37,-12Z" fill="#ffe9c9" ${INKY} stroke-width="4"/><path d="M22,42q0,-5 23,-5q23,0 23,5q0,5 -23,5q-23,0 -23,-5Z" fill="#1b1440"/><path d="M20,66H70M31,66v14" fill="none" ${INKY} stroke-width="3"/><circle cx="31" cy="83" r="5" fill="#fff" ${INKY} stroke-width="3"/></svg>`,
 };
-if (typeof module !== 'undefined') module.exports = { hold, blob, tape, TORN, wallSvg, routeSvg, LOOK, LOOK0 };
+if (typeof module !== 'undefined') module.exports = { hold, blob, tape, TORN, wallSvg, routeSvg };

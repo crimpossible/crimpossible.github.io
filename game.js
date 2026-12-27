@@ -1,6 +1,6 @@
 // Crimpossible: screens, rounds and saved progress. The rules live in engine.js, the pictures in art.js.
 'use strict';
-const VERSION = '1.12.1', KEY = 'crimpossible.v1', B = typeof PROMPTS === 'undefined' ? BANK : PROMPTS, N = 7;
+const VERSION = '1.13.0', KEY = 'crimpossible.v1', B = typeof PROMPTS === 'undefined' ? BANK : PROMPTS, N = 7;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], app = $('#app');
 // The bank keeps plain quote marks, because changing a prompt's wording wipes its saved AI verdicts, so they turn curly here, as they're drawn.
 const curl = s => String(s == null ? '' : s).replace(/(^|[\s(])"/g, '$1“').replace(/"/g, '”').replace(/(^|[\s(])'(?=[a-z]{3})/gi, '$1‘').replace(/'/g, '’');
@@ -11,14 +11,15 @@ const say = t => { const l = $('#live'); l.textContent = ''; setTimeout(() => { 
 let toastT; const toast = t => { const e = $('#toast'); e.textContent = t; e.className = 'on'; clearTimeout(toastT); toastT = setTimeout(() => { e.className = ''; }, 3800); };
 
 // ---------------- saved progress ----------------
-const blank = () => ({ v: 1, days: {}, open: {}, runs: [], best: {}, c: { moves: 0, tiers: [0, 0, 0, 0, 0, 0], ai: 0, boulders: 0, projects: 0, clean: 0, shares: 0, un: 0 }, tp: {}, chalk: 0, tg: { d: '', done: [] }, tr: {}, eggs: [], look: { ...LOOK0 }, set: { snd: 0, rm: 0, mute: 0, flat: 0, still: 0 }, gear: 0, lb: null, auto: null, seen: {}, first: '' });
+const blank = () => ({ v: 1, days: {}, open: {}, runs: [], best: {}, c: { moves: 0, tiers: [0, 0, 0, 0, 0, 0], ai: 0, boulders: 0, projects: 0, clean: 0, shares: 0, un: 0 }, tp: {}, chalk: 0, tg: { d: '', done: [] }, tr: {}, eggs: [], look: { ...LOOK0 }, fits: [], set: { snd: 0, rm: 0, mute: 0, flat: 0, still: 0 }, gear: 0, lb: null, auto: null, seen: {}, first: '' });
 let store = null; try { store = window.localStorage; store.getItem(KEY); } catch (e) { store = null; }
 let warned = false;
 const isSave = o => o && typeof o === 'object' && o.v === 1 && o.days && typeof o.days === 'object' && !Array.isArray(o.days);
 let kept = null; // the save as this tab last read or wrote it. If the one in the browser is different, another tab has saved since
+const FITS = 5, whole = l => { const o = { ...l }; for (const k in LOOK0) if (!Number.isInteger(o[k]) || !LOOK[k][o[k]]) o[k] = LOOK0[k]; return o; }; // an outfit with every part there. One saved before a part existed gets the plain one
 function read() {
   const base = blank(); let raw = null;
-  try { raw = kept = store && store.getItem(KEY); if (!raw) return base; const o = JSON.parse(raw); if (!isSave(o)) throw 0; if (o.gear == null && o.set) o.set.still = 0; /* before 1.9 a slow phone turned this on for good. Everybody gets a fresh try */ for (const k in base) if (o[k] == null) o[k] = base[k]; else if (base[k] && base[k].constructor === Object) o[k] = { ...base[k], ...o[k] }; for (const k in LOOK0) if (!Number.isInteger(o.look[k]) || !LOOK[k][o.look[k]]) o.look[k] = LOOK0[k]; Object.values(o.open).forEach(mend); return o; }
+  try { raw = kept = store && store.getItem(KEY); if (!raw) return base; const o = JSON.parse(raw); if (!isSave(o)) throw 0; if (o.gear == null && o.set) o.set.still = 0; /* before 1.9 a slow phone turned this on for good. Everybody gets a fresh try */ for (const k in base) if (o[k] == null) o[k] = base[k]; else if (base[k] && base[k].constructor === Object) o[k] = { ...base[k], ...o[k] }; o.look = whole(o.look); o.fits = (Array.isArray(o.fits) ? o.fits : []).filter(l => l && typeof l === 'object').slice(0, FITS).map(whole); Object.values(o.open).forEach(mend); return o; }
   catch (e) { try { if (raw) store.setItem(KEY + '.broken', raw); } catch (_) {} return base; }
 }
 // The parts of an unfinished climb that it can do without are made again if they're missing or broken.
@@ -197,7 +198,7 @@ function complete(r, at) {
   if (r.res.every(x => x.t) && r.res.length >= N) S.c.clean++;
   const got = { chalk: daily ? score : Math.round(score / 4), from: S.chalk, tg: checkTargets(rec), pb: daily && dayRecs().length > 1 && 100 * score / max > bestBefore };
   got.base = got.chalk; got.chalk += got.tg.length * 50; S.chalk += got.chalk;
-  got.tr = checkTrophies(rec); got.unl = ['top', 'legs', 'shoes', 'hat'].flatMap(k => LOOK[k].filter(o => o[2] > got.from && o[2] <= S.chalk).map(o => `${o[0]} ${{ top: 'top', legs: 'trousers', shoes: 'shoes', hat: '' }[k]}`.trim()));
+  got.tr = checkTrophies(rec); got.unl = unlocked(got.from, S.chalk);
   got.lvl = level(S.chalk) !== level(got.from) ? level(S.chalk) : ''; got.up = streak().now > wasStreak;
   r.fin = rec.at; r.got = got; save();
   if (daily) {
@@ -298,10 +299,6 @@ function place(draw = true) {
     const b = box(g); gym.look(v, { ...b, w: Math.max(110, b.w), h: Math.max(110, b.h) }, $$('.tape, .egg, .sheet', app).map(box).filter(r => r.w && r.y < c.height));
     if (cur.s === 'home') for (const [k, u] of [['nut', 170], ['note', 95]]) { const r = box($('.e-' + k)); if (r.w) gym.put(k, r.x + r.w / 2, r.y + r.h / 2, u); }
     if (draw && (cur.s !== 'result' || !moving())) gym.still();
-  }
-  const l = $$('.pair'); if (l.length) { // each pair of arrows sits level with its part of the climber, but never on top of the next pair, or over the dark mat
-    const n = l.length, low = c ? gym.where([0, 0, 0])[1] + c.top - a.top : a.height, h = Math.max(l[0].offsetHeight, Math.min(l[0].offsetHeight + 4, low / n)), y = RACK[rack].map(x => (c ? gym.where([0, 2.9 * (1 - x[2]), 1.75])[1] + c.top - a.top : a.height * (.08 + .86 * x[2])));
-    for (let i = 0; i < n; i++) y[i] = Math.max(y[i], i ? y[i - 1] + h : h / 2); for (let i = n - 1; i >= 0; i--) y[i] = Math.min(y[i], i < n - 1 ? y[i + 1] - h : low - h / 2); l.forEach((e, i) => { e.style.top = Math.round(y[i]) + 'px'; });
   }
   if (c && cur.s === 'home') for (const [id, p] of [['#at-jug', 0], ['#at-climber', 'climber']]) { const e = $(id); if (e) { const q = gym.where(p), o = e.offsetParent.getBoundingClientRect(); e.style.left = Math.min(q[0] + c.left, innerWidth - e.offsetWidth / 2) - o.left + 'px'; e.style.top = q[1] + c.top - o.top + 'px'; } }
 }
@@ -445,11 +442,9 @@ const screens = {
       ${all().length ? `<section><h2>Recent climbs</h2><ul class="arch">${all().sort((a, b) => b.at - a.at).slice(0, 8).map(r => `<li>${btn(`<b>${r.day ? 'Route ' + r.n : r.m === 'project' ? 'Projects' : 'Boulders'}</b><span class="dots">${dots(r.res)}</span><i>${recGrade(r)}</i>`, 'rec:' + r.at, 'arow')}</li>`).join('')}</ul></section>` : ''}</div>`;
   },
   locker() {
-    trying = { ...S.look }; const seg = (k, t) => btn(t, 'rack:' + k, rack === k ? 'on' : '', `aria-pressed="${rack === k}"`), side = (k, d) => `<button type="button" data-act="wear:${k}:${d}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d < 0 ? 'M15 4L8 12l7 8' : 'M9 4l7 8-7 8'}"/></svg>`;
-    app.innerHTML = `<div class="fit">${bar('Locker')}${flat() ? `<div class="sheet rack"><p>Pick your climber’s kit here. You’ll see it on when the 3D gym can show.</p><ul class="flatfit">${RACK[rack].map(([k]) => `<li data-k="${k}"><b class="what"></b>${side(k, -1)}</button><span class="now"></span>${side(k, 1)}</button></li>`).join('')}</ul>`
-      : `<div class="mirror" id="mirror"><div class="gap" id="gap"></div>${RACK[rack].map(([k], i) => `<div class="pair" data-k="${k}">${side(k, -1)}<small class="what e${i % 4}"></small></button>${side(k, 1)}<small class="now e${(i + 2) % 4}"></small></button></div>`).join('')}</div><div class="sheet rack">`}
-      <p class="fitnote" id="fitnote"></p><div class="fitbar"><div class="tabs" role="group" aria-label="What the arrows change">${seg('style', 'Style')}${seg('colour', 'Colour')}</div>${link('Surprise me', 'surprise')}${flat() ? '' : btn(TURN, 'turn', 'ico', 'aria-label="Turn round"')}</div></div></div>`;
-    showFit();
+    trying = { ...S.look }; cameIn = { ...S.look }; const tab = (k, t) => btn(t, 'rack:' + k, rack === k ? 'on' : '', `aria-pressed="${rack === k}"`);
+    app.innerHTML = `<div class="fit">${bar('Locker')}${flat() ? '' : `<div class="mirror" id="mirror"><div class="gap" id="gap"></div>${btn(TURN, 'turn', 'ico', 'aria-label="Turn round"')}</div>`}<div class="sheet rack"><div class="tabs" role="group" aria-label="What to change">${Object.entries(RACK).map(([k, r]) => tab(k, r.name)).join('')}</div><div id="shelf"></div><p class="fitnote" id="fitnote"></p><div class="links">${link('Random outfit', 'surprise')}${link('Undo changes', 'undo')}</div></div></div>`;
+    shelf(); showFit();
   },
   board(d) {
     if (!API) return go('home', null, true); d = d || today(); const t = today();
@@ -495,23 +490,50 @@ function topo(l) {
 const again = (r, t) => r.res.filter(x => x.t === t && !x.u && promptOf(B, x.id)).map(x => x.id);
 const targetRows = () => { const d = today(), done = hitOn(d); return `<ul class="targets">${targets(d).map(t => `<li class="${done.includes(t[0]) ? 'done' : ''}"><span class="${done.includes(t[0]) ? 'ticked' : ''}" aria-hidden="true"></span><span>${t[1]}<span class="sr">${done.includes(t[0]) ? ', done' : ', not done'}</span></span></li>`).join('')}</ul><p class="hint">Any climb counts today. Each one earns 50 chalk.</p>`; }, targetList = () => (daily() ? `<section><h2>Today’s targets</h2>${targetRows()}</section>` : '');
 const projIds = lim => Object.entries(S.best).filter(([id, b]) => b[1] <= lim && (b[1] || b[3] !== 0) && promptOf(B, +id)).sort((a, b) => a[1][1] - b[1][1] || (a[1][2] < b[1][2] ? -1 : 1)).map(x => +x[0]);
-const rewards = g => `<p>You earned <b>${g.chalk} chalk</b>${g.tg.length ? `: ${g.base} for the climb and ${g.tg.length * 50} for hitting ${plural(g.tg.length, 'target')}` : ''}${g.lvl ? `, which makes you a <b>${g.lvl.toLowerCase()}</b>` : ''}.${g.tr.length ? ` New ${g.tr.length > 1 ? 'trophies' : 'trophy'}: <b>${g.tr.map(t => t[1]).join(', ')}</b>.` : ''}${g.unl.length ? ` New kit: <b>${g.unl.join(', ')}</b>.` : ''}</p>${g.unl.length ? link('Open your locker', 'go:locker') : ''}`;
-// ---- the locker. Body, hair and styles are free; colours, shoes and hats unlock with chalk.
-let rack = 'style', trying = null; // trying: what the climber in the mirror has on, which can include kit that's still locked
-const RACK = { // [part, label, how far down the body: 0 is the top of the head, 1 the feet, and past .82 the mat is behind it]
-  style: [['hat', 'Headwear', -.03], ['hair', 'Hair', .08], ['face', 'Face', .19], ['cut', 'Top', .33], ['print', 'Pattern', .47], ['fit', 'Legs', .68], ['build', 'Shape', .82]],
-  colour: [['hairc', 'Hair', .06], ['skin', 'Skin', .19], ['top', 'Top', .37], ['legs', 'Legs', .66], ['shoes', 'Shoes', .82]] };
-const HAIRC = ['Ink', 'Brown', 'Copper', 'Blonde', 'Silver', 'Pink', 'Green'];
-const kit = (k, i = trying[k]) => { const o = LOOK[k][i] || LOOK[k][0], col = k === 'skin' || k === 'hairc' ? o : Array.isArray(o) && k !== 'hat' ? o[1] : ''; return { n: k === 'skin' ? 'Tone ' + (i + 1) : k === 'hairc' ? HAIRC[i] : Array.isArray(o) ? o[0] : o, col, need: Array.isArray(o) ? o[2] : 0 }; };
-function showFit(k) {
-  const shut = [];
-  for (const [id, t] of RACK[rack]) { const o = kit(id), lock = o.need > S.chalk, w = id === 'hairc' && trying.hair === 6 ? 'Hijab' : t, row = $(`[data-k=${id}]`), [a, b] = $$('button', row); a.setAttribute('aria-label', `Previous ${w.toLowerCase()}`); $('.what', row).textContent = w; b.setAttribute('aria-label', `Next ${w.toLowerCase()}, now ${o.n}${lock ? ', locked' : ''}`); $('.now', row).innerHTML = (o.col ? `<i style="background:${o.col}"></i>` : '') + o.n; b.className = lock ? 'lock' : ''; if (id === k) say(`${w}: ${o.n}${lock ? `. Locked until ${o.need.toLocaleString('en-GB')} chalk` : ''}`); }
-  for (const id of ['hat', 'top', 'legs', 'shoes']) if (kit(id).need > S.chalk) shut.push([id, kit(id)]);
-  const s = shut.find(x => x[0] === k) || shut[0], what = { hat: '', top: ' top', legs: ' legs', shoes: ' shoes' };
-  $('#fitnote').innerHTML = s ? `Just trying on. <b>${s[1].n}${what[s[0]]}</b> unlocks at ${s[1].need.toLocaleString('en-GB')} chalk. You have ${S.chalk.toLocaleString('en-GB')}.` : `You have <b>${S.chalk.toLocaleString('en-GB')} chalk</b>. Climb to earn more. It unlocks kit and is never spent.`;
-  if (!flat()) dressSoon();
+const rewards = g => `<p>You earned <b>${g.chalk} chalk</b>${g.tg.length ? `: ${g.base} for the climb and ${g.tg.length * 50} for hitting ${plural(g.tg.length, 'target')}` : ''}${g.lvl ? `, which makes you a <b>${g.lvl.toLowerCase()}</b>` : ''}.${g.tr.length ? ` New ${g.tr.length > 1 ? 'trophies' : 'trophy'}: <b>${g.tr.map(t => t[1]).join(', ')}</b>.` : ''}${g.unl.length ? ` New kit: <b>${g.unl.slice(0, 4).join(', ')}</b>${g.unl.length > 4 ? ` and ${g.unl.length - 4} more` : ''}.` : ''}</p>${g.unl.length ? link('Open your locker', 'go:locker') : ''}`;
+// ---- the locker. Body and hair are free, and so is plenty to wear. The rest unlocks with chalk (wardrobe.js says when).
+let rack = 'top', trying = null, cameIn = null; // trying: what the climber in the mirror has on, which can include kit that's still locked. cameIn: what they had on when the locker opened
+// each tab: its parts, as [what it changes, its name], and which one is showing
+const RACK = {
+  top: { name: 'Top', parts: [['cut', 'Style'], ['print', 'Pattern'], ['top', 'Main'], ['top2', 'Second'], ['top3', 'Accent']], at: 0 }, legs: { name: 'Legs', parts: [['fit', 'Style'], ['lprint', 'Pattern'], ['legs', 'Main'], ['legs2', 'Second'], ['legs3', 'Accent']], at: 0 },
+  kit: { name: 'Extras', parts: [['hat', 'Headwear'], ['shoes', 'Shoes']], at: 0 }, body: { name: 'Climber', parts: [['hair', 'Hair'], ['hairc', 'Colour'], ['face', 'Face'], ['skin', 'Skin'], ['build', 'Shape']], at: 0 }, saved: { name: 'Saved', parts: [], at: 0 } };
+const HAIRC = ['Ink', 'Brown', 'Copper', 'Blonde', 'Silver', 'Pink', 'Green'], WHAT = { cut: 'top', print: 'top pattern', top: 'top colour', top2: 'second top colour', top3: 'top accent', fit: 'legs', lprint: 'leg pattern', legs: 'leg colour', legs2: 'second leg colour', legs3: 'leg accent', hat: 'headwear', shoes: 'shoes', hair: 'hair', hairc: 'hair colour', face: 'face', skin: 'skin', build: 'shape' };
+const PICS = ['cut', 'fit', 'hat', 'hair', 'face', 'build'], CLOTHES = Object.keys(WHAT).slice(0, 12), comma = n => n.toLocaleString('en-GB');
+// a choice: its name, its colour if it has one, and the chalk it takes. A second or accent colour left on Matched shows the one that goes with the main colour
+const kit = (k, i = trying[k]) => { const o = LOOK[k][i] || LOOK[k][0], row = Array.isArray(o), mate = /[23]$/.test(k) && !i; return { n: k === 'skin' ? 'Tone ' + (i + 1) : k === 'hairc' ? HAIRC[i] : row ? o[0] : o, col: mate ? WARDROBE.pal({ ...trying, [k]: 0 }, k.slice(0, -1))[k.endsWith('2') ? 'B' : 'C'] : k === 'skin' || k === 'hairc' ? o : row && k !== 'hat' ? o[1] : '', need: row ? o[2] : 0 }; };
+const has = (k, i) => kit(k, i).need <= S.chalk;
+// what this much more chalk opened up. A colour opens for tops and legs together, so it's only named once
+const unlocked = (from, to) => ['cut', 'fit', 'print', 'lprint', 'hat', 'shoes', 'top'].flatMap(k => LOOK[k].filter(o => o[2] > from && o[2] <= to).map(o => o[0] + ({ print: ' pattern', lprint: ' pattern for legs', shoes: ' shoes', top: ' dye' }[k] || '')));
+const nextKit = () => ['cut', 'fit', 'print', 'lprint', 'hat', 'shoes', 'top'].flatMap(k => LOOK[k].map(o => [o[2], o[0] + ({ print: ' pattern', lprint: ' pattern for legs', shoes: ' shoes', top: ' dye' }[k] || '')])).filter(x => x[0] > S.chalk).sort((a, b) => a[0] - b[0])[0];
+// colours sit in families, so neighbours look right together. The rest is in the order it unlocks
+const order = k => { const l = LOOK[k].map((_, i) => i), F = WARDROBE.FAMILIES; return /^(top|legs)/.test(k) ? l.sort((a, b) => F.indexOf(LOOK[k][a][3]) - F.indexOf(LOOK[k][b][3]) || a - b) : PICS.includes(k) || /print/.test(k) ? l.sort((a, b) => kit(k, a).need - kit(k, b).need || a - b) : l; };
+const LOCK = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 6V4a2.5 2.5 0 0 1 5 0v2" fill="none"/><path d="M1.5 5.5h9V12h-9z"/></svg>', TICK = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.5l3 3L10.500 3" fill="none"/></svg>', short = n => (n >= 1000 ? +(n / 1000).toFixed(1) + 'k' : n);
+const pics = () => (window.GYM_FILES ? 'data:image/webp;base64,' + GYM_FILES['rack.webp'] : 'gym/files/rack.webp?v=' + VERSION);
+// the choices for one part: pictures of clothes, squares of pattern, or colours
+function shelf() {
+  const r = RACK[rack], el = $('#shelf'); if (!el) return; if (rack === 'saved') return savedFits(el); const [k] = r.parts[r.at], n = k === 'hairc' || k === 'skin' || k === 'shoes' || /^(top|legs)/.test(k);
+  el.innerHTML = `<div class="parts" role="group" aria-label="Which part">${r.parts.map(([p, t], i) => btn((/^(top|legs)/.test(p) ? `<i data-c="${p}"></i>` : '') + (p === 'hairc' && trying.hair === 6 ? 'Hijab colour' : t), 'part:' + i, i === r.at ? 'on' : '', `aria-pressed="${i === r.at}"`)).join('')}</div><div class="shelf ${n ? 'dyes' : 'tiles'}" data-k="${k}">${order(k).map(i => { const o = kit(k, i), shut = !has(k, i), row = PICS.indexOf(k); return `<button type="button" data-act="pick:${k}:${i}" aria-label="${o.n}${shut ? `, locked until ${comma(o.need)} chalk` : ''}">${n ? `<i style="background:${o.col}">${/[23]$/.test(k) && !i ? 'Auto' : ''}</i>` : `${row < 0 ? '<canvas width="112" height="112"></canvas>' : `<i style="background-image:url(${pics()});background-position:${i % 10 * 100 / 9}% ${(SHEET[k] + Math.floor(i / 10)) * 100 / (SHEET.rows - 1)}%"></i>`}<span>${o.n}</span>`}<em>${shut ? LOCK + short(o.need) : TICK}</em></button>`; }).join('')}</div>`;
+  $$('canvas', el).forEach((c, j) => WARDROBE.swatch(c, trying, k === 'print' ? 'top' : 'legs', order(k)[j]));
 }
-const keepFit = () => { for (const k in LOOK) if (kit(k).need <= S.chalk) S.look[k] = trying[k]; save(); };
+const SHEET = { cut: 0, fit: 2, hat: 4, hair: 5, face: 6, build: 7, rows: 8 }; // which row of rack.webp each part starts on, ten to a row. tools/rack.cjs makes it
+// up to five whole outfits, kept with the save
+function savedFits(el) {
+  const l = S.fits, free = l.length < FITS; el.innerHTML = `<div class="shelf fits">${l.map((f, i) => `<div><button type="button" data-act="fit:${i}" aria-label="Wear outfit ${i + 1}: ${kit('cut', f.cut).n}, ${kit('fit', f.fit).n}"><canvas width="168" height="240"></canvas></button>${link('Remove', 'unfit:' + i)}</div>`).join('')}${free ? btn('<b>+</b><span>Save this outfit</span>', 'savefit', 'add') : ''}</div>`;
+  $$('canvas', el).forEach((c, i) => { const f = l[i], g = c.getContext('2d'), T = WARDROBE.pal(f, 'top'), L = WARDROBE.pal(f, 'legs'); [T.A, T.B, T.C, L.A, L.B, L.C].forEach((h, j) => { g.fillStyle = h; g.fillRect(0, [0, 80, 100, 120, 200, 220][j], 168, [80, 20, 20, 80, 20, 20][j]); }); });
+  if (gym) requestAnimationFrame(() => setTimeout(() => { try { $$('.fits canvas').forEach((c, i) => { if (S.fits[i]) { gym.wear(S.fits[i]); gym.snap(c.getContext('2d'), 168, 240, 'dress', { x: 0, y: 4, w: 168, h: 232 }); } }); worn = ''; dressGym(); } catch (e) { lostGym(); } }));
+}
+function showFit(k) {
+  const el = $('#fitnote'); if (!el) return;
+  for (const b of $$('.shelf [data-act^="pick:"]')) { const [, p, i] = b.dataset.act.split(':'), on = trying[p] === +i; b.classList.toggle('on', on); b.classList.toggle('shut', !has(p, +i)); b.setAttribute('aria-pressed', on); }
+  if (!k) { const s = $('.shelf'), on = $('.shelf > .on'); if (on) { const a = s.getBoundingClientRect(), b = on.getBoundingClientRect(); s.scrollLeft += b.left + b.width / 2 - a.left - a.width / 2; s.scrollTop += b.top + b.height / 2 - a.top - a.height / 2; } } // a shelf opens at what's being worn
+  for (const i of $$('.parts i')) i.style.background = kit(i.dataset.c).col; const auto = $('.dyes [data-act$="2:0"] i, .dyes [data-act$="3:0"] i'), d = auto && kit($('.dyes').dataset.k, 0).col; if (d) { auto.style.background = d; }
+  const shut = Object.keys(WHAT).filter(p => !has(p)), p = shut.includes(k) ? k : shut[0], o = p && kit(p), nx = nextKit();
+  el.innerHTML = p ? `Just trying on. <b>${o.n}</b> (${WHAT[p]}) unlocks at ${comma(o.need)} chalk. You have ${comma(S.chalk)}.` : `<b>${comma(S.chalk)} chalk.</b> ${nx ? `Next: ${nx[1]} at ${comma(nx[0])}.` : 'Everything is unlocked.'} It’s never spent.`;
+  if (k) { const o = kit(k); say(`${WHAT[k]}: ${o.n}${has(k) ? '' : `. Locked until ${comma(o.need)} chalk`}`); } if (!flat()) dressSoon();
+}
+const keepFit = () => { for (const k in LOOK) if (has(k)) S.look[k] = trying[k]; save(); };
+// a random outfit that somebody might really wear: one loud thing at a time, and mostly the colours that go together
+const LOUD = 850, randomFit = () => { const one = l => l[Math.floor(Math.random() * l.length)], any = (k, f = () => 1) => one(LOOK[k].map((_, i) => i).filter(i => has(k, i) && f(LOOK[k][i], i))), o = { ...trying }; for (const k of CLOTHES) o[k] = any(k); const loud = Math.random(); o.print = loud < .5 ? any('print', x => x[0] !== 'Plain') : loud < .7 ? 0 : any('print', x => x[2] < LOUD); o.lprint = loud < .5 ? (Math.random() < .7 ? 0 : any('lprint', x => x[2] < LOUD)) : loud < .8 ? any('lprint') : 0; for (const k of ['top2', 'top3', 'legs2', 'legs3']) if (Math.random() < .7) o[k] = 0; if (Math.random() < .5) o.hat = 0; return o; };
 const dogArt = () => btn(`<svg viewBox="100 20 230 90" aria-hidden="true">${wash('dogp', '#8a4f1f', .5)}<g id="dog" stroke="#1b1440" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M158,62q-20,3 -26,-9q-2,-6 5,-5q8,7 22,2Z" fill="#e8a85c" class="tail"/><path d="M150,68q-5,-29 28,-31q24,-2 40,4q16,8 14,27Z" fill="#e8a85c"/><path d="M152,67q0,-9 5,-15q30,18 72,4q3,5 3,11Z" fill="url(#dogp)" stroke="none"/><path d="M160,68q2,-15 18,-15q15,1 16,15Z" fill="#e8a85c"/><path d="M206,68q0,-7 8,-7h22q7,0 7,7Z" fill="#fff3e0"/><path d="M222,55q-3,-25 20,-26q20,0 24,15q12,1 12,11q-1,11 -14,11h-26q-14,0 -16,-11Z" fill="#e8a85c"/><path d="M262,45q16,-1 16,10q-1,11 -14,11h-12q-3,-17 10,-21Z" fill="#fff3e0"/><path d="M230,32q-13,3 -11,24q9,5 15,-6q4,-10 2,-17Z" fill="#b8743a"/><path d="M244,48q4,4 9,0M262,59q5,2 9,-1" fill="none"/><ellipse cx="274" cy="49" rx="4.4" ry="3.6" fill="#1b1440"/></g><path d="M284,38h9l-9,10h9M298,24h12l-12,13h12" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>`, 'egg:dog', 'dog', 'aria-label="A dog asleep on the crash mat"');
 
 // ---- week summary: the last full Monday to Sunday ----
@@ -658,9 +680,10 @@ const acts = {
   board: d => go('board', d), cmp: (d, id) => compare(d, id), badname: async id => { const m = $('#bnm'); m.textContent = 'Sending…'; const v = await call('/badname', { id: +id }); if (!m.isConnected) return; if (!v || !v.ok) { m.textContent = 'Couldn’t send that. Try again.'; return; } $('#dlg').close(); toast('Thanks. We’ll look at that name.'); },
   share: () => share(shareText(last.rec)), picture: () => { const r = last.rec; picture([['Crimpossible', 'k', 70], [r.day ? `Route ${r.n}` : r.m === 'project' ? 'Projects' : 'Bouldering', 'w'], [recGrade(r), '', 270], [plural(r.score, 'point'), 'w'], ...caught(t => r.res.filter(x => x.t === t).length)], r.res, r.n || 3, `crimpossible-${r.n || (r.m === 'project' ? 'projects' : 'boulders')}.png`); },
   weekpic: () => { const W = week(); picture([['Crimpossible', 'k', 70], ['My week on the wall', 'w', 48], [W.best, '', 270], [`${W.pts.toLocaleString('en-GB')} points`, 'w'], [`${W.n} of 7 routes`, 'w'], ...caught(t => W.tiers[t]), [`Here: ${niceDay(W.hard.d)}`, 'w', 44]], W.hard.res, W.hard.n || 3, 'crimpossible-week.png'); },
-  rack: k => { rack = k; const on = trying; screens.locker(); trying = on; showFit(); aside(); place(); $(`[data-act="rack:${k}"]`).focus({ preventScroll: true }); }, turn: () => { if (gym) { gym.turn(Math.PI); if (!moving()) gym.still(); } },
-  wear: (k, d) => { const n = LOOK[k].length; trying[k] = (trying[k] + +d + n) % n; keepFit(); showFit(k); },
-  surprise: () => { for (const k in LOOK) { const l = LOOK[k].map((_, i) => i).filter(i => kit(k, i).need <= S.chalk); trying[k] = l[Math.floor(Math.random() * l.length)]; } keepFit(); showFit(); say(`New climber: ${['hair', 'cut', 'fit'].map(k => kit(k).n.toLowerCase()).join(', ')}.`); },
+  rack: k => { rack = k; for (const b of $$('.rack > .tabs button')) { const on = b.dataset.act === 'rack:' + k; b.className = on ? 'on' : ''; b.setAttribute('aria-pressed', on); } shelf(); showFit(); }, part: i => { RACK[rack].at = +i; shelf(); showFit(); $(`[data-act="part:${i}"]`).focus({ preventScroll: true }); }, turn: () => { if (gym) { gym.turn(Math.PI); if (!moving()) gym.still(); } },
+  pick: (k, i) => { trying[k] = +i; keepFit(); showFit(k); },
+  surprise: () => { trying = randomFit(); keepFit(); shelf(); showFit(); say(`New outfit: ${kit('cut').n}, ${kit('fit').n}.`); }, undo: () => { trying = { ...cameIn }; keepFit(); shelf(); showFit(); say('Back to what you came in wearing.'); },
+  savefit: () => { if (S.fits.length < FITS) S.fits.push({ ...S.look }); save(); shelf(); say('Outfit saved.'); const b = $(`[data-act="fit:${S.fits.length - 1}"]`); if (b) b.focus({ preventScroll: true }); }, fit: i => { trying = whole(S.fits[i]); keepFit(); showFit(); say(`Wearing outfit ${+i + 1}.`); }, unfit: i => { S.fits.splice(+i, 1); save(); shelf(); say('Outfit removed.'); const b = $('.fits button'); if (b) b.focus({ preventScroll: true }); },
   report: () => { const r = run(), p = prompt(r), l = [...new Set([...r.rej.map(x => x[0]), r.res[r.i].t ? '' : r.res[r.i].g].filter(Boolean))]; dialog('Which one should have counted?', `<p>${esc(p.q)}</p><div class="opts one">${l.map((a, i) => `<label><input type="radio" name="rep" value="${i}" ${i ? '' : 'checked'}>${esc(a)}</label>`).join('')}</div><p id="repm" role="status"></p>`, async () => { const m = $('#repm'), a = l[+$('#dlg [name=rep]:checked').value]; const v = await call('/report', { id: p.id, a }); if (!v || !v.ok) { m.textContent = 'Couldn’t send that. Try again.'; return false; } toast('Thanks. We’ll take a look.'); }, 'Send', 'Cancel'); },
   rename: () => dialog('Change your name', '<p>Up to 18 letters or numbers. Leave it blank for a random one. Please don’t use your real name.</p><label class="sr" for="nn">New name</label><input id="nn" maxlength="18" autocomplete="off"><p id="nnm" role="status"></p>', async () => { const v = await call('/rename', { key: S.lb.key, name: $('#nn').value.trim() }); if (v && v.name && S.lb) { S.lb.name = v.name; save(); render(); toast(`You’re now ${v.name}.`); } else { $('#nnm').textContent = v && v.e ? v.e : 'The leaderboard isn’t answering.'; return false; } }, 'Change', 'Cancel'),
   list: d => list(d),
