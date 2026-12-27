@@ -1356,11 +1356,10 @@ Fear = fear of falling, scared of falling
 ! falling, falling off, a fall
 Bad holds = bad holds, poor holds, bad hand holds, worse holds, proper manky holds mate, manky holds, holds are bad
 Loose rock = shaky holds, a shaky hold, loose holds
-Overhang = wall anglw, wall angle
+Wall angle = wall anglw, wall angle
 Weather = condiotjn, conditions
 Injury = pulley, pulleys, a2 pulley injury
-Dual texture = no tex, no tex holds
-Lack of friction = no texture
+Lack of friction = no texture, no tex, no tex holds
 Needing the toilet = bathroom, poop, needing the bathroom
 Birds = bird poo
 Coordination moves = coordo, coordination moves

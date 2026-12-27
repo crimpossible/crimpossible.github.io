@@ -6,7 +6,7 @@ Wave-cut notch = wave cut notch
 Vermilion = vermillion
 @111
 Eyes = eyes
-Safety gear = gear
+Tools = gear
 Climbing shoes = slippers
 @112
 Brush = rubber brush
@@ -16,7 +16,7 @@ Erosion resistant = erosion resistant
 Nature Climbing = nature climbing
 Silly Goat = silly goat
 @121
-Cube = hectaxedron
+Hexahedron = hectaxedron
 Pyramid = irregular pyramid
 @122
 Cat = cat
@@ -28,6 +28,7 @@ Ghost step = ghodt step, ghost step
 Dry fire = deyfire, dry fire
 Headache = headache
 Inexperience = low skill, they suck
+Equipment failure = pas fail
 Stomach ache = stomachache
 Throwing up = throw up
 Injury = toe tweak
@@ -36,6 +37,7 @@ Injury = toe tweak
 Flag = back flag
 Dyno = dino
 Figure four = figure 4ing
+Ghost step = ghost step
 Heel-toe cam = heel toe cam
 Step = step through
 @218
@@ -45,20 +47,21 @@ Rose move = rose move
 Needing the toilet = bathroom, poop
 Weather = condiotjn
 Coordination moves = coordo
-Dual texture = no tex
+Lack of friction = no tex
 Elvis leg = sewing machine leg wobbles
 Distractions = someone on the climb
 Pressure = spectators
-Overhang = wall anglw
+Wall angle = wall anglw
 ! cat
 @223
 No stopping = no hesitating
 T-rex arms = t rex arms
 @227
-Backflip = backflip, flip
+Flip = backflip, flip
 @231
 Like a comp kid = comp kid
 Beginner = gumby
+Jerky = riged
 Try-hard = tryhard
 @303
 Double bowline = doubled up bowliner
@@ -66,7 +69,7 @@ Double bowline = doubled up bowliner
 @305
 ! geko
 @308
-Plaster = gauze
+Gauze or dressing = gauze, holding gauze on, dressing
 @311
 Bite your nails = chew nails
 Set fire to the rope = set fire to rope
@@ -74,6 +77,7 @@ Set fire to the rope = set fire to rope
 Not used any more = dont need it
 Blunt = dull
 Pooed on = got poop, poop
+Old = time
 @321
 Belay device = click up
 Climber = climber
@@ -86,7 +90,7 @@ Food = cliff bar
 Fan = fan
 Lantern = lamp
 Leaf blower = leafblower
-Millipede = millapead
+Millipede = millapead, milliped
 Pine needles = pine needle, pine needlke
 Graffiti = spray paint
 Wallet = wallet
@@ -102,7 +106,7 @@ Cat = cat
 @402
 Greasy holds = greasing up holds
 @411
-Crickets = grubs, krickets
+Edible insects = grubs, krickets
 Meat = ham, meat
 Energy bar = nature valley maple syrup, tribe bar
 Fizzy drink = rubicon
@@ -119,21 +123,26 @@ Sauna = sauna
 Quiet section = quiet section
 @417
 Banned from the gym = banned from gym
+Gym hasn't reset = bo nee set at gym, no new set at gym
 Wee behind a bush = can pee behind bush
+Climb barefoot = climb without shoes, no shoe
 Bragging rights = clout, notoriety
-Covid = covid, pandemic
+Pandemic = covid, pandemic
 No gym nearby = no gym nearby
-Gym hasn't reset = no new set at gym
 Fresh air = oxygen flow
-Quiet = scared of people
+Avoiding people = scared of people
 Smaller holds = smaller holds
 ! dyno
 @422
+Bolt a route = bolt
 Cry = cry
+Weights = curls
 Play video games = fortnite, play fortnite
 Hangboard = partial static hangs
 Eat = protein
-Drink water = tenzing
+Have an energy drink = tenzing
+@425
+Life = life
 @427
 Shoes = one climbing show
 @504
@@ -146,7 +155,6 @@ Grief = grief
 Pecs = peca
 @513
 Knots = bowline
-Holding a wee = holding a pee
 Flagging = inside flag
 Dynos = pogos
 Smearing = smearing
@@ -160,7 +168,7 @@ Food = macros
 Flexibility = mobility, monile ankles, monility
 ! mobile phone
 @519
-Boxing = fighting
+Fighting = fighting
 @520
 Despair = dispair
 @523
@@ -175,7 +183,7 @@ Bin = bin
 Sandals = chacos
 Crocs = crocs
 Lighter = lighter
-Insects = millipede
+Millipede = millipede
 Poison ivy = poison ivy
 Spare underwear = spare underwear
 Drinks = tenzing
@@ -190,13 +198,13 @@ Climbers = alex honold
 @614
 Human waste = diarrhea
 @616
-Beta discussions = beta notes
+Beta notes = beta notes
 @625
 Watchtower = watchtower
 @627
 ! pen y fan
 @630
-Gollum = golem
+Golem = golem
 @704
 Zoe Peetermans = zoe petermans
 @705
@@ -206,8 +214,9 @@ La Rage d'Adam = la rage de adam
 Mount Fuji = mt fuji
 Spots of Time = spots of time
 @707
+The Amazing World of Gumball = Amazing world of gumball
 Apex = apex
-Free Solo = el capitan documentary
+El Capitan = el capitan documentary
 Fall 2: Deadpoint = fall 2
 First Blood = rambo
 Rocky IV = rocky
@@ -228,7 +237,7 @@ Extra footholds = add foot holds
 Cover the bolt holes = bolt hole covered
 Copy an outdoor climb = imitate a real climb
 Balance moves = make positions unstable
-Dual texture holds = no tex
+Slippery holds = no tex
 @724
 Sudden death = climb off
 @727
@@ -236,7 +245,7 @@ Do you want a power spot = do you want a powerspot
 @728
 Work = second job
 @737
-Don't film their send = dont record attempt when asked
+Don't film their send = dont record attempt when asked, take selfie insteadnif filming
 Hide their brush = steal brush
 @738
 Finding a yeti = hunting a yeti, yeti
@@ -251,18 +260,42 @@ Cam = cam
 Condis = condi, condis
 Dual tex = dual tex
 Dyno = dyno
+Grit = grit
 Mono = mono
 Trad = trad
 ! beta, crux, slab, bro
 @816
+Crying at the Climbing Gym = crying at the climbing gym
+I Believe in Rock and Roll = i believenin rock and roll
 The Climb = its the climb
+Mountain Top = mountain top
+Red Rocks = red rocks
 We Go Up = we go up
 ! camp rock
 @818
 Stone Age = stone age
 ! stoned
+@819
+Rock enthusiast = enthusiast
 @822
 ! climax
+@823
+Carreg = careg
 @828
 Ambition = ambitions
-Escalator = travelator
+Travelator = travelator
+@417
+Quiet = no crowds
+Pandemic = lockdown
+@604
+Centipede = centipede
+@630
+Gollum = gollum
+@121
+Cube = cube
+@828
+Escalator = escalator
+@816
+Rocks = rocks
+Mountains = mountains
+Rock and Roll = rock and roll
