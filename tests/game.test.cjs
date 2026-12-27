@@ -14,7 +14,7 @@ const srv = http.createServer((q, r) => { const u = q.url.split('?')[0], sick = 
     await p.clock.install({ time: o.at || noon(4) }); p.calls = [];
     await p.route('**/config.js*', r => r.fulfill({ contentType: 'text/javascript', body: `'use strict';const API='${o.api ? 'https://api.test' : ''}';` })); // never the real Worker
     if (o.api) { await p.route('https://api.test/**', async r => { const pa = new URL(r.request().url()).pathname, b = JSON.parse(r.request().postData()); p.calls.push([pa, b]); const v = o.api(pa, b); if (v === 'hang') return; if (v === 'fail') return r.abort(); r.fulfill({ json: v, headers: { 'access-control-allow-origin': '*' } }); }); }
-    if (o.save) await p.addInitScript(s => { if (!localStorage.getItem('crimpossible.v1')) localStorage.setItem('crimpossible.v1', s); }, JSON.stringify(o.save)); await p.goto(U + (o.q || ''), { waitUntil: o.until || 'load' }); return p;
+    if (o.save) await p.addInitScript(s => { if (!localStorage.getItem('crimpossible.v1')) localStorage.setItem('crimpossible.v1', s); }, JSON.stringify(o.save)); await p.goto(U + (o.q || ''), { waitUntil: o.until || 'load' }); if (!o.until && !o.ctx) await p.waitForFunction(() => ready()); /* a busy computer can be slow to load the answers */ return p;
   }
   const txt = (p, s = '#app') => p.locator(s).innerText(), st = p => p.evaluate(() => JSON.parse(localStorage.getItem('crimpossible.v1'))), start = async p => { await p.click('[data-act=daily]'); if (await p.locator('#dlg[open]').count()) await p.click('[data-act=dlg-ok]'); await p.waitForSelector('#guess'); };
   const until = async (p, re, s = '#msg') => { for (let i = 0; i < 60; i++) { if (re.test(await txt(p, s).catch(() => ''))) return true; await p.waitForTimeout(25); } return false; };
