@@ -1,6 +1,6 @@
 // Crimpossible: screens, rounds and saved progress. The rules live in engine.js, the pictures in art.js.
 'use strict';
-const VERSION = '1.12.0', KEY = 'crimpossible.v1', B = typeof PROMPTS === 'undefined' ? BANK : PROMPTS, N = 7;
+const VERSION = '1.12.1', KEY = 'crimpossible.v1', B = typeof PROMPTS === 'undefined' ? BANK : PROMPTS, N = 7;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], app = $('#app');
 // The bank keeps plain quote marks, because changing a prompt's wording wipes its saved AI verdicts, so they turn curly here, as they're drawn.
 const curl = s => String(s == null ? '' : s).replace(/(^|[\s(])"/g, '$1“').replace(/"/g, '”').replace(/(^|[\s(])'(?=[a-z]{3})/gi, '$1‘').replace(/'/g, '’');
@@ -181,8 +181,8 @@ function land(t, name, typed, ai, why, at = slot) {
   const b = S.best[p.id]; S.best[p.id] = [(b ? b[0] : 0) + 1, Math.max(b ? b[1] : 0, t), today(), (!t && !why) || (b && b[3] !== 0) ? 1 : 0]; // the last part: 0 means it has never been a real try. Saves from before 1.10 don't have it
   if (!why) { const tp = S.tp[p.t] || [0, 0]; S.tp[p.t] = [tp[0] + 1, tp[1] + TIERS[t].p]; }
   if (r.res.length === r.ids.length) complete(r, at); // saved now, so nothing can be lost between the last hold and Top out
-  save(); if (!on) return; // the sound comes with the hold, the tape goes up when the hand is on it, and only then does the score change
-  landing = { hit: () => { t ? sfx.clack(t) : sfx.miss(); if (t === 5) buzz(); }, show: () => { const g = $('.got.wait'), e = $('#pts'); if (g) g.classList.remove('wait'); if (e) setTimeout(() => { e.textContent = scoreOf(r); }, 350); } };
+  save(); if (!on) return; // the sound comes with the hold, the tape goes up when the hand is on it, and the score changes with it
+  landing = { hit: () => { t ? sfx.clack(t) : sfx.miss(); if (t === 5) buzz(); }, show: () => { const g = $('.got.wait'), e = $('#pts'); if (g) g.classList.remove('wait'); if (e) e.textContent = scoreOf(r); } };
   go('play', null, true);
   say(t ? `${name}. ${TIERS[t].n}, ${plural(pts, 'point')}.` : `No hold. ${why || 'You came off that move.'} No points.`);
 }

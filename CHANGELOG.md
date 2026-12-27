@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.12.1
+
+The Worker doesn't need pasting in.
+
+- The total at the top changes at the same moment as the points for a catch appear. It used to be a third of a second behind. Scoring hasn't changed.
+
 ## 1.12.0
 
 The answer bank, after an outside audit of every prompt. The Worker works as it is, but paste in the new one (step 3, number 2 of `SETUP.md`) when convenient, so it reads grades and block lists the same way as the game.

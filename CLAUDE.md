@@ -14,7 +14,7 @@ It's a game, not a lesson: no Class mode, no study material. Look: a climbing gy
 - **The climb is kept clear.** No background hold or volume comes within a starburst's reach of any place a route can go, in the 3D gym or the flat wall, on any day of the schedule (tests measure both). At least half of every caught hold shows past the climber.
 - The camera leans to one side (`peek()` in `scene.js`) when that's what it takes to show half of the hold just caught.
 - Flat drawings in `art.js` are painted the same way: `wash()` for shade, ink outlines, the pale wall with blue shade across it.
-- The catch goes: the hold and its starburst, the hand, the tape, then the score (`reach()` in `game.js`). The score never changes early.
+- The catch goes: the hold and its starburst, the hand, then the tape and the new score together (`reach()` in `game.js`). The score never changes early.
 - **Slow devices** step down one gear at a time, only between moves (`slower()` in `game.js`, `softer()` in `scene.js`): a slower crowd, a smaller picture, a smaller one again, and last of all still pictures of the same gym (the reach, then the catch). `S.gear` remembers it, and every visit starts one gear better, so stills are never for good. That's separate from the Settings switch, `S.set.still`, which only the player touches. Never swap to other art, and never say anything about it.
 - Quotes and apostrophes are curled as they're drawn (`curl()`), never in the bank: changing a prompt's wording wipes its AI verdicts.
 
