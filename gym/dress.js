@@ -3,23 +3,24 @@
 import * as T from 'three';
 import { outfit } from './clothes.mjs';
 import { key } from './tailor.mjs';
+import { shoeFlat } from './extras.mjs';
 const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255), lum = c => c[0] * .3 + c[1] * .59 + c[2] * .11, mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), W = () => WARDROBE; // wardrobe.js, on the page
 // the skin, hair and hats that show: names in the two files, in the same order as LOOK in wardrobe.js. Clothes are cut by clothes.mjs
 export function pieces(l) {
-  const scarf = l.hair === 6, hat = l.hat > 0 && l.hat < 5, hair = [['short'], ['hair'], hat ? ['buncap'] : ['buncap', 'bunball', 'tie'], ['curls'], ['long'], [], ['hijab']][l.hair], top = W().TOPS[l.cut][2], low = W().BOTTOMS[l.fit][2];
-  return ['head', 'torso', 'arms', 'hands', 'shoeL', 'shoeR', 'bag', 'eyes', low.skin ? 'legs' : 'ankle', ...(top.bare ? ['upper'] : []), ...[[], ['beanie'], ['cap'], ['bandana'], ['helmet'], ['party']][l.hat], ...(l.face === 2 && !scarf ? ['beard'] : []), ...(l.face === 3 ? ['glasses'] : []), 'brows', ...hair];
+  const scarf = l.hair === 6, own = W().HATS[l.hat][2], hat = own.cover, hair = [['short'], ['hair'], hat ? ['buncap'] : ['buncap', 'bunball', 'tie'], ['curls'], ['long'], [], ['hijab']][l.hair], top = W().TOPS[l.cut][2], low = W().BOTTOMS[l.fit][2];
+  return ['head', 'torso', 'arms', 'hands', 'shoeL', 'shoeR', ...(W().ownBag(l) ? ['bag'] : []), 'eyes', low.skin ? 'legs' : 'ankle', ...(top.bare ? ['upper'] : []), ...(own.piece ? [own.piece] : []), ...(l.face === 2 && !scarf ? ['beard'] : []), ...(l.face === 3 ? ['glasses'] : []), 'brows', ...hair];
 }
 const CARDS = ['brows', 'hair', 'short', 'buncap', 'long']; // drawn with see-through edges, so they come last
 const START = { cut: 0, fit: 0, hat: 0, build: 0, hair: 1 }; export const needsKit = l => l.face > 1 || Object.keys(START).some(k => l[k] !== START[k]); // anything but what a new player starts in
 export const colours = LOOK => { // the skin, hair and shoes are painted in the colours a new player starts with. These turn them into the others. Clothes have a picture of their own
-  const v4 = () => ({ value: new T.Vector4() }), u = { uSkin: v4(), uHair: v4(), uShoe: v4(), uKit: v4(), uTopLook: v4(), uLegLook: v4(), uDye: { value: Array.from({ length: 6 }, () => new T.Vector3()) } };
+  const v4 = () => ({ value: new T.Vector4() }), u = { uSkin: v4(), uHair: v4(), uShoe: v4(), uTrim: v4(), uHat: v4(), uKit: v4(), uTopLook: v4(), uLegLook: v4(), uDye: { value: Array.from({ length: 6 }, () => new T.Vector3()) } };
   return { u, set(l) {
     const s = hex(LOOK.skin[l.skin]), h = l.hairc ? mix(hex(LOOK.hairc[l.hairc]), [.25, .2, .3], .12) : [.173, .137, .278], put = (k, c, w = 0) => u[k].value.set(...c, w);
-    put('uSkin', l.skin === 3 ? [.376, .18, .125] : s.map(v => v ** 1.35 * (.66 - .12 * lum(s))), l.skin === 3 ? 1 : 1.0 - .55 * lum(s)); put('uHair', h, l.hairc ? 0 : 1); put('uShoe', hex(LOOK.shoes[l.shoes][1]), l.shoes === 0 ? 1 : 0); put('uKit', [l.hat > 0 && l.hat < 5 ? 1 : 0, l.face === 1 ? 1 : 0, l.hair === 6 ? 1 : 0]);
+    put('uSkin', l.skin === 3 ? [.376, .18, .125] : s.map(v => v ** 1.35 * (.66 - .12 * lum(s))), l.skin === 3 ? 1 : 1.0 - .55 * lum(s)); put('uHair', h, l.hairc ? 0 : 1); put('uShoe', hex(LOOK.shoes[l.shoes][1]), l.shoes === 0 ? 1 : 0); put('uTrim', hex(W().auto(l, 'shoe2', 1)), l.shoe2 ? 1 : 0); const own = W().HATS[l.hat][2], hc = l.hatc && own.was ? 1 : 0; put('uHat', hc ? hex(LOOK.hatc[l.hatc][1]) : [0, 0, 0], hc ? (own.pale ? 2 : lum(hex(own.was))) : 0); put('uKit', [own.cover ? 1 : 0, l.face === 1 ? 1 : 0, l.hair === 6 ? 1 : 0]);
     put('uTopLook', W().TOPS[l.cut][2].look); put('uLegLook', W().BOTTOMS[l.fit][2].look); const { T: a, L: b } = W().dyes(l); [a.A, a.B, a.C, b.A, b.B, b.C].forEach((c, i) => u.uDye.value[i].set(...hex(c)));
   } };
 };
-export const FIG = `uniform vec4 uSkin, uHair, uShoe, uKit, uTopLook, uLegLook; uniform vec3 uDye[6]; uniform sampler2D uFlat; varying vec3 vR; varying vec2 vF;
+export const FIG = `uniform vec4 uSkin, uHair, uShoe, uTrim, uHat, uKit, uTopLook, uLegLook; uniform vec3 uDye[6]; uniform sampler2D uFlat, uFold; varying vec3 vR; varying vec2 vF;
 bool under(vec3 r){ return uKit.x>.5 && r.y>2.800-.30*r.z; } // hair a hat covers
 `;
 // packs: climber.bin, and kit.bin once it's here. Gives a model of just what this climber has on
@@ -36,10 +37,12 @@ export function makeWardrobe(packs) {
     const M = outfit(l, take, packs[0].h, W()), cn = M.V.length; let nv = 0, ni = 0; const cards = list.find(o => CARDS.includes(o.n)); let ca = 0, cf = 0; for (const o of list) { if (o === cards) { ca = nv; cf = ni; nv += cn; ni += M.T.length; } const [lo, hi] = span(o); Object.assign(o, { lo, hi, at: nv, from: ni }); nv += hi - lo + 1; ni += o.g[2]; } if (!cards) { ca = nv; cf = ni; nv += cn; ni += M.T.length; }
     const g = new T.BufferGeometry(), A = {}, fl = new Float32Array(nv * 2); for (const k in packs[0].g.attributes) { const s = packs[0].g.attributes[k]; A[k] = new s.array.constructor(nv * s.itemSize); g.setAttribute(k, new T.BufferAttribute(A[k], s.itemSize, s.normalized)); } g.setAttribute('fl', new T.BufferAttribute(fl, 2)); const ix = new Uint16Array(ni);
     for (const o of list) { const I = o.p.g.index.array; for (const k in A) { const s = o.p.g.attributes[k], z = s.itemSize; A[k].set(s.array.subarray(o.lo * z, (o.hi + 1) * z), o.at * z); } for (let i = 0; i < o.g[2]; i++) ix[o.from + i] = I[o.g[1] + i] - o.lo + o.at; }
-    const F = W().FLAT; M.V.forEach((v, i) => { const q = ca + i, at = F[[0, 'body', v.p[0] < 0 ? 'armL' : 'arm', v.s ? 'legL' : 'leg'][v.k] || 'body']; A.position.set(v.p, q * 3); for (let k = 0; k < 3; k++) A.normal[q * 4 + k] = v.n[k] * 127; A.uv[q * 2] = v.uv[0] * 65535; A.uv[q * 2 + 1] = v.uv[1] * 65535; A.ao.set([v.a, v.m, 128, 1 + v.r + (v.k === 3 || v.k === 7 ? 8 : 0)], q * 4); fl[q * 2] = (at[0] + (v.f[0] + at[5]) * at[4]) / F.w; fl[q * 2 + 1] = (at[1] + (v.f[1] + at[6]) * at[4]) / F.h; let left = 255; v.w.forEach(([j, w], k) => { const b = k === v.w.length - 1 ? left : Math.min(left, Math.round(w * 255)); left -= b; A.bi[q * 4 + k] = j; A.bw[q * 4 + k] = b; }); }); M.T.forEach((t, i) => { ix[cf + i] = t + ca; });
+    const F = W().FLAT, onFlat = (q, at, f) => { fl[q * 2] = (at[0] + (f[0] + at[5]) * at[4]) / F.w; fl[q * 2 + 1] = (at[1] + (f[1] + at[6]) * at[4]) / F.h; }, tinted = W().HATS[l.hat][2].piece;
+    for (const o of list) for (let q = o.at; q <= o.at + o.hi - o.lo; q++) { if (l.shoe && o.n.startsWith('shoe')) { A.ao[q * 4 + 3] = 17; onFlat(q, F.shoe, shoeFlat([0, 1, 2].map(k => A.position[q * 3 + k]))); } else if (o.n === tinted) A.ao[q * 4 + 3] = 19; }
+    M.V.forEach((v, i) => { const q = ca + i, at = F[[0, 'body', v.p[0] < 0 ? 'armL' : 'arm', v.s ? 'legL' : 'leg', 'shoe', 'bag', 'hat'][v.k] || 'body']; A.position.set(v.p, q * 3); for (let k = 0; k < 3; k++) A.normal[q * 4 + k] = v.n[k] * 127; A.uv[q * 2] = v.uv[0] * 65535; A.uv[q * 2 + 1] = v.uv[1] * 65535; A.ao.set([v.a, v.m, 128, v.own ? 19 : v.k > 3 && v.k < 7 ? (v.soft ? 18 : 17) : 1 + v.r + (v.k === 3 || v.k === 7 ? 8 : 0)], q * 4); onFlat(q, at, v.f); let left = 255; v.w.forEach(([j, w], k) => { const b = k === v.w.length - 1 ? left : Math.min(left, Math.round(w * 255)); left -= b; A.bi[q * 4 + k] = j; A.bw[q * 4 + k] = b; }); }); M.T.forEach((t, i) => { ix[cf + i] = t + ca; });
     g.setIndex(new T.BufferAttribute(ix, 1)); const solid = cards ? cards.from : ni; g.addGroup(0, solid, 0); if (cards) g.addGroup(solid, ni - solid, 1);
     if (build) { const P = A.position, was = Float32Array.from(P), turn = smooth(was, ix); for (const o of list) { const D = kit.h.D, s = kit.h.ds, skip = o.p === kit ? 0 : kit.h.v; for (let i = 0; i <= o.hi - o.lo; i++) for (let k = 0; k < 3; k++) P[(o.at + i) * 3 + k] += D[(skip + o.lo + i) * 9 + (build - 1) * 3 + k] * s; }
       const before = turn(was), n0 = Array.from({ length: nv }, (_, i) => before(i)), after = turn(P); for (let i = 0; i < nv; i++) { if (i >= ca && i < ca + cn) continue; const a = after(i), n = [0, 1, 2].map(k => A.normal[i * 4 + k] / 127 + a[k] - n0[i][k]), e = 127 / (Math.hypot(...n) || 1); for (let k = 0; k < 3; k++) A.normal[i * 4 + k] = n[k] * e; } }
-    g.userData = { parts: [...list.map(o => [o.n, o.at, o.hi - o.lo + 1]), ['clothes', ca, cn]], cloth: [cf, M.legs, M.T.length] }; return g;
+    g.userData = { parts: [...list.map(o => [o.n, o.at, o.hi - o.lo + 1]), ['clothes', ca, cn]], cloth: [cf, M.legs, M.T.length, M.tops] }; return g;
   };
 }

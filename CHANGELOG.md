@@ -6,6 +6,8 @@ The wardrobe. The Worker doesn't need pasting in.
 
 - 20 tops (there were 4) and 17 kinds of legs (there were 4), each its own shape: raglan, racerback, quarter-zip fleece, flannel over a tee, down jacket, big-wall suit, cargos, rolled jeans, breeches and socks, dungarees and more. The hoodie and joggers are redrawn.
 - 33 patterns for tops (there were 4), and 23 for legs, which had none. They're drawn on the cloth, so they bend with it and keep its folds and shade.
+- 14 kinds of headwear (there were 5), 6 kinds of climbing shoe and 7 chalk bags (there was one of each). Hats have their own colour, and shoes and chalk bags have two. The hats and shoes from before cost the same chalk, or less.
+- Cloth is painted with proper folds, light on one side and shade on the other, so loud patterns no longer look flat. Seams, stitching and pocket flaps show, and hoodies and joggers have real drawstrings.
 - 46 colours (there were 16). The second colour and the accent can each be picked. Left alone, they match the main colour.
 - The locker is new: a picture of everything, colours in families, a turn-round button, Random outfit, Undo changes, and up to five saved outfits. Locked kit can still be tried on.
 - Six tops, five kinds of legs, 7 top patterns, 3 leg patterns and 12 colours are open from the first day. The last thing unlocks at 25,000 chalk.

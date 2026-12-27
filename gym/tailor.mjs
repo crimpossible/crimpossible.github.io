@@ -3,7 +3,7 @@
 const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), st = (a, b, v) => { const t = cl((v - a) / (b - a)); return t * t * (3 - 2 * t); }, mx = (a, b, t) => a + (b - a) * t;
 const vec = (a, b, t) => [mx(a[0], b[0], t), mx(a[1], b[1], t), mx(a[2], b[2], t)], key = p => (Math.round(p[0] * 8e3) + 32768) * 4294967296 + (Math.round(p[1] * 8e3) + 32768) * 65536 + Math.round(p[2] * 8e3) + 32768; // the same place, the same number
 const bones = (a, b, t) => { const m = new Map(); for (const [l, k] of [[a, 1 - t], [b, t]]) for (const [j, w] of l) m.set(j, (m.get(j) || 0) + w * k); const o = [...m].sort((x, y) => y[1] - x[1]).slice(0, 4), s = o.reduce((s, x) => s + x[1], 0) || 1; return o.map(x => [x[0], x[1] / s]); };
-const between = (a, b, t) => ({ ...a, p: vec(a.p, b.p, t), uv: [mx(a.uv[0], b.uv[0], t), mx(a.uv[1], b.uv[1], t)], a: mx(a.a, b.a, t), w: bones(a.w, b.w, t), n: a.n && b.n && vec(a.n, b.n, t) });
+const between = (a, b, t) => ({ ...a, p: vec(a.p, b.p, t), uv: [mx(a.uv[0], b.uv[0], t), mx(a.uv[1], b.uv[1], t)], a: mx(a.a, b.a, t), w: bones(a.w, b.w, t), n: a.n && b.n && vec(a.n, b.n, t), ...(a.f && b.f && Math.abs(a.f[0] - b.f[0]) < 40 && { f: [mx(a.f[0], b.f[0], t), mx(a.f[1], b.f[1], t)] }) });
 export const copy = M => ({ V: M.V.map(v => ({ ...v, p: [...v.p] })), T: M.T.slice() });
 export const join = (...l) => { const o = { V: [], T: [] }; for (const M of l) if (M) { const n = o.V.length; for (const v of M.V) o.V.push(v); for (const i of M.T) o.T.push(i + n); } return o; };
 export const as = (M, k, r = 0, m) => { for (const v of M.V) { v.k = k; v.r = r; if (m !== undefined) v.m = m; } return M; };
@@ -36,6 +36,13 @@ export const patch = (M, f, h, r) => { const q = cut(M, f); face(q); if (r !== u
 // rings of points joined into a tube. Each ring goes the same way round
 export function loft(R, make, closed = true) {
   const m = R[0].length, V = R.flatMap((r, i) => r.map((p, j) => ({ uv: [.86, .115], a: 235, m: 1, k: 0, r: 0, w: [], ...make(p, i, j), p }))), T = []; for (let i = 0; i < R.length - 1; i++) for (let j = 0; j < (closed ? m : m - 1); j++) { const a = i * m + j, b = i * m + (j + 1) % m; T.push(a, a + m, b, b, a + m, b + m); } return { V, T };
+}
+// a cord lying on the cloth, along a path in the flat picture. It moves with whatever it lies on. R: how thick, up: how far off
+export function cord(M, path, R = .007, up = .004, own = () => 1) {
+  const P = [], pool = M.V.filter(v => v.f && v.n && own(v)), L = []; path.slice(1).forEach((b, i) => { const a = path[i]; for (let k = i ? 1 : 0; k <= 4; k++) L.push([mx(a[0], b[0], k / 4), mx(a[1], b[1], k / 4)]); });
+  for (const [x, y] of L) { const b = []; for (const v of pool) { const d = (v.f[0] - x) ** 2 + (v.f[1] - y) ** 2; if (b.length < 5 || d < b[4][0]) { b.push([d, v]); b.sort((a, c) => a[0] - c[0]); b.length = Math.min(5, b.length); } } const W = b.map(([d]) => 1 / (d + .3)), s = W.reduce((a, c) => a + c, 0), av = k => [0, 1, 2].map(j => b.reduce((a, [, v], i) => a + v[k][j] * W[i], 0) / s), n = av('n'), l = Math.hypot(...n) || 1; P.push({ p: av('p').map((v, j) => v + n[j] / l * (up + R)), n: n.map(v => v / l), w: b[0][1].w }); }
+  const rings = P.map((q, i) => { const a = P[Math.max(0, i - 1)].p, b = P[Math.min(P.length - 1, i + 1)].p, t = b.map((v, j) => v - a[j]), s = [t[1] * q.n[2] - t[2] * q.n[1], t[2] * q.n[0] - t[0] * q.n[2], t[0] * q.n[1] - t[1] * q.n[0]], l = Math.hypot(...s) || 1; return [0, 1, 2, 3, 4].map(k => { const e = -k / 5 * 2 * Math.PI, c = Math.cos(e) * R, d = Math.sin(e) * R; return q.p.map((v, j) => v + q.n[j] * c + s[j] / l * d); }); });
+  return loft(rings, (_, i) => ({ w: P[i].w }));
 }
 const A = 48, box = (l, i) => l[((i % A) + A) % A];
 // How far cloth hangs from a middle line, in every direction (A of them) and at every height. pts: [angle, height, distance]. taut: it spans the hollows. y0, dy, n: the heights, from where it hangs, down
