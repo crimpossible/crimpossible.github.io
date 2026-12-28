@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.13.3
+
+The Worker doesn't need pasting in.
+
+- The links at the foot of the home screen (the four guides, How to play, Privacy and the contact address) are now in `index.html` itself, so search engines that don't run the game can follow them. Nothing looks different.
+- When a changed `sitemap.xml` goes live, a small GitHub workflow gives Bing the list of pages.
+
 ## 1.13.2
 
 The Worker doesn't need pasting in.
