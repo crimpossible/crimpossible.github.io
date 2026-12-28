@@ -1,0 +1,30 @@
+# Tells Bing about the site's pages whenever a changed sitemap.xml goes live.
+name: Tell Bing
+on:
+  push:
+    branches: [main]
+    paths: [sitemap.xml]
+permissions:
+  contents: read
+concurrency: # a newer sitemap takes over from one still waiting
+  group: indexnow
+  cancel-in-progress: true
+jobs:
+  indexnow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SITE: https://crimpossible.github.io
+      KEY: fea1e5bdd7f6dc8c745d5dee978e8311 # public: the site serves it in a file of the same name
+    steps:
+      - run: |
+          curl -fsS --retry 5 --retry-all-errors "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/sitemap.xml" -o pushed.xml
+          for i in $(seq 40); do # 20 minutes: GitHub can serve the old copy for 10
+            if curl -fsS --max-time 20 "$SITE/sitemap.xml" -o live.xml && cmp -s pushed.xml live.xml; then break; fi
+            sleep 30
+          done
+          cmp pushed.xml live.xml
+          urls=$(sed -n 's|.*<loc>\(.*\)</loc>.*|"\1"|p' pushed.xml | paste -sd, -)
+          curl -sS --fail-with-body --max-time 60 -H 'Content-Type: application/json; charset=utf-8' \
+            -d "{\"host\":\"${SITE#https://}\",\"key\":\"$KEY\",\"keyLocation\":\"$SITE/$KEY.txt\",\"urlList\":[$urls]}" \
+            -w '\nBing answered %{http_code}\n' https://www.bing.com/indexnow
