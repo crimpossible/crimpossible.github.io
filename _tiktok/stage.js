@@ -7,7 +7,8 @@ const play = (el, frames, o) => { const a = el.animate(frames, { fill: 'both', .
 // words on tape. o: x, y, t (colour), px (letter size), c (centred on x), slap: false for none
 const put = (html, o = {}) => { const e = document.createElement('div'); e.className = 'w' + (o.c ? ' c' : ''); e.style.top = o.y + 'px'; e.innerHTML = tape(html, o.t ?? 'w'); const t = e.firstChild; t.style.fontSize = (o.px || 27) + 'px'; t.style.lineHeight = o.px > 34 ? 1.02 : 1.15; if (o.px > 34) t.style.padding = '3px 17px 7px'; $('#top').append(e); e.style.left = (o.c ? o.x - e.offsetWidth / 2 : o.r ? o.x - e.offsetWidth : o.x) + 'px';
   const r = e.getBoundingClientRect(); if (r.left < 8 || r.right > 352 || r.top < 74 || r.bottom > 492 || (r.bottom > 300 && r.right > 312)) throw Error(`"${t.textContent}" is outside the safe area: ${[r.left, r.top, r.right, r.bottom].map(Math.round)}`);
-  if (o.slap !== false) play(e, [{ transform: `scale(${o.from || 1.25})`, opacity: o.from ? 1 : 0 }, { transform: 'none', opacity: 1 }], { duration: o.ms || 200, easing: 'cubic-bezier(.2,1.5,.4,1)', delay: (o.wait || 0) * 1000 }); return e; };
+  const big = o.slap === false ? 1 : o.from || 1.08; if (r.left + r.width * big > 354) throw Error(`"${t.textContent}" leaves the picture as it pops`);
+  if (o.slap !== false) play(e, [{ transform: `scale(${big})`, opacity: o.from ? 1 : 0 }, { transform: 'none', opacity: 1 }], { duration: o.ms || 200, easing: 'cubic-bezier(.2,1.5,.4,1)', delay: (o.wait || 0) * 1000 }); return e; };
 const off = (...l) => l.flat().forEach(e => e && e.remove());
 // the points an answer really gets in the game
 const worth = (id, text, tier) => { const p = promptOf(BANK, id), j = judge(BANK, p, text); if (!('hit' in j) || p.a[j.hit][1] !== tier || p.a[j.hit][0] !== text) throw Error(`${text} on ${id} isn't a ${tier}`); return TIERS[tier]; };
