@@ -2,7 +2,7 @@
 
 ## 1.15.0
 
-**The Worker needs pasting in first**, before the site goes live. It makes its two new tables by itself.
+Worker (pasted in on 2 January 2027, before the site went live): it makes its two new tables by itself.
 
 - Leaderboard names, scores, grades and places can be used in videos. Players are told beside “Climb today’s route”, and anyone who has played before gets a note once.
 - Only climbs started after those words were on the screen can ever be used with a name. Nothing from before this version can.
