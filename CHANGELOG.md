@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.14.0
+
+The Worker doesn't need pasting in.
+
+- Six new prompts, 269 in all: parts of a climbing shoe, what can go wrong when you're lead climbing, why a gym might take a route down, looking after an outdoor crag, safety checks before a boulder outdoors, and why someone might prefer bouldering to ropes. They have 423 answers between them.
+- On the crag prompt, harmful opposites are turned down: "don't chip holds" counts and "chip holds" doesn't.
+- No existing prompt or answer has changed. Dailies up to 5 January stay as they were, and later ones are drawn again to fit the new prompts in.
+- `sitemap.xml` is back in step with the pages.
+
 ## 1.13.3
 
 The Worker doesn't need pasting in.
