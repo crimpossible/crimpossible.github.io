@@ -9,6 +9,7 @@ const ID = 206; window.setup = async () => {
   const round = tiers => { for (const g of [L, R]) { wall(g, tiers, 5); g.look('climb', { x: 0, y: 290, w: 179, h: 280 }, []); g.cam2.h = .68; } warm(.4); };
   round([2, 3]); say(L, ['Sweaty', 'hands']); say(R, ['Hiccups']); q = ask(); go(L, ['Sweaty', 'hands'], 1, { hold: 1.7 }); warm(.3); // the film starts with both of them on the move
   go(R, ['Hiccups'], 4, { hold: 1.7 }); warm(.15);
+  at(1.8, () => { push(L, { hold: 1.5 }, 1.5); push(R, { hold: 1.5 }, 1.5); });
   at(3.3, () => { round([2, 3, 1]); say(L, ['Tired']); say(R, ['Phone', 'rang']); snd('tap'); go(L, ['Tired'], 1, { hold: 1.7 }); });
   at(3.7, () => go(R, ['Phone', 'rang'], 5, { hold: 1.0, side: .35, up: .1 }));
   at(5.9, () => { push(R, { hold: .88, side: .15 }, 2.3); push(L, { hold: 1.5 }, 2.3); off(q); q = [put('Rarer answer, harder hold,', { x: 8, y: 77, px: 25, t: 'k' }), put('more points', { x: 8, y: 109, px: 25, t: 'k', wait: .35 })]; snd('tap'); });

@@ -4,7 +4,8 @@ import json, sys, subprocess, wave, os, numpy as np
 SR = 48000; db = lambda x: 20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-9)
 if sys.argv[1] == 'check':
     for f in sys.argv[2:]:
-        x = np.frombuffer(subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', f, '-ac', '1', '-ar', str(SR), '-f', 's16le', '-'], capture_output=True, check=True).stdout, '<i2') / 32768; w = SR // 20; lv = np.array([db(x[i:i + w]) for i in range(0, len(x) - w, w)]); zero = np.abs(x) < 1 / 32768; run = best = 0
+        x = np.frombuffer(subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', f, '-ac', '1', '-ar', str(SR), '-f', 's16le', '-'], capture_output=True, check=True).stdout, '<i2') / 32768; x = x[:-SR // 50]; w = SR // 20; # the last moment is the encoder's own padding, after the picture has ended
+        lv = np.array([db(x[i:i + w]) for i in range(0, len(x) - w, w)]); zero = np.abs(x) < 1 / 32768; run = best = 0
         for z in zero: run = run + 1 if z else 0; best = max(best, run)
         print(f'{os.path.basename(f)}: whole {db(x):.1f} dB, peak {20 * np.log10(np.abs(x).max()):.1f}, quietest 50 ms {lv.min():.1f}, longest digital silence {best / SR * 1000:.1f} ms, each second', [round(float(db(x[i:i + SR]))) for i in range(0, len(x) - SR // 2, SR)])
         assert lv.min() > -45 and best < SR / 200, 'a silent gap'
@@ -30,8 +31,8 @@ for t, k, a in d['cues']:
     elif k == 'tap': noise(t, .1, .11, 400, 5000)
     else: raise SystemExit('no sound called ' + k)
 # the room: air, a murmur of people that comes and goes, and now and then a far-off thump on a mat
-L = len(out) / SR; u = np.arange(len(out)) / SR; room = band(L, 90, 900) * .012
-for i in range(7): f = 260 + 210 * i; sway = np.interp(u, np.arange(0, L + 1, .17), rng.random(int(L / .17) + 8)[:len(np.arange(0, L + 1, .17))] ** 2); room += band(L, f * .8, f * 1.25) * sway * .012 / (1 + i * .25)
+L = len(out) / SR; u = np.arange(len(out)) / SR; room = band(L, 90, 900) * .018
+for i in range(7): f = 260 + 210 * i; sway = np.interp(u, np.arange(0, L + 1, .17), rng.random(int(L / .17) + 8)[:len(np.arange(0, L + 1, .17))] ** 2); room += band(L, f * .8, f * 1.25) * sway * .018 / (1 + i * .25)
 for t in np.arange(1.3, L, 2.9): m = int(.25 * SR); i = int(t * SR); e = np.exp(-np.linspace(0, 8, m)); room[i:i + m] += (np.sin(2 * np.pi * 70 * np.arange(m) / SR) * .05 * e)[:max(0, len(room) - i)]
 out = np.tanh((out + room)[:n] * 1.5) / 1.5; out *= .84 / np.abs(out).max(); out[-960:] *= np.linspace(1, .3, 960)
 with wave.open(f'out/{name}.wav', 'wb') as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.repeat(out[:, None], 2, 1) * 32767).astype('<i2').tobytes())
