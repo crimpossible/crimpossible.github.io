@@ -7,6 +7,7 @@ The Worker doesn't need pasting in.
 - The home page's title is now “Crimpossible | Daily Rock Climbing Game & Quiz”, and its description for search engines and shared links says it's a daily rock climbing game.
 - New players see a few sentences at the foot of the home screen on what the game is and how it works.
 - The home screen, How to play and the README each say it's like Krillion, but for climbing, and that it's a separate game with no connection to it.
+- The home page has a tag that proves to the Alldle game directory who owns the site.
 
 ## 1.15.0
 
