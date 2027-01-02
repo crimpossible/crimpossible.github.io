@@ -1,24 +1,6 @@
 {
-  "source": "made up",
-  "from": "2026-12-28",
-  "to": "2027-01-03",
-  "climbers": 12,
-  "names": [
-    ["Cobalt Redpoint",430,"7c"],
-    ["Cobalt Jackdaw",430,"7c"],
-    ["Crimpy Biscuit",375,"7b"],
-    ["Funky Canyon",320,"7a"],
-    ["Focused Chipmunk",320,"7a"],
-    ["Spicy Koala",315,"7a"],
-    ["Modest Pebble",270,"6b"],
-    ["Shady Bagel",250,"6b"],
-    ["Sleek Noodle",240,"6b"],
-    ["Savvy Slab",230,"6a+"],
-    ["Roaming Harness",175,"6a"],
-    ["Twisty Moth",150,"6a"]
-  ],
-  "said": {
-    "108": {"Toilet cistern":1,"Piano":1,"Door frame":4,"Pull-up bar":1,"Stairs":1,"Door":1,"Shelf":1}
-  },
-  "picks": { "prompt": 108, "hook": "Toilet cistern", "no": "Wi-Fi" }
+  "prompt": 108,
+  "opens": "Dado rail",
+  "nobody": "Architrave",
+  "no": "Wi-Fi"
 }

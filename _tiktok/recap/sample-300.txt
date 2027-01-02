@@ -1,0 +1,594 @@
+MADE UP
+ROUTE 5, 2026-12-28
+Finishers: 300
+On the leaderboard: 283
+
+Place, name, score, grade
+1, Fabled Yak, 530, 8b
+1, Crimpy Caracal, 530, 8b
+3, Tricky Flake, 525, 8b
+3, Blazing Gecko, 525, 8b
+5, Quiet Firefly, 510, 8a+
+6, Cloudy Harness, 495, 8a+
+8, Fabled Cricket, 490, 8a+
+9, Snappy Jackdaw, 485, 8a+
+10, Blazing Climber, 480, 8a
+10, Comfy Beta, 480, 8a
+12, Dusty Flint, 475, 8a
+12, Glowing Husky, 475, 8a
+14, Stellar Hex, 455, 8a
+14, Fiery Otter, 455, 8a
+16, Grand Chamois, 450, 8a
+17, Daring Cairn, 440, 7c
+18, Sleek Climber, 435, 7c
+18, Cosy Cookie, 435, 7c
+20, Topaz Turtle, 430, 7c
+21, Chirpy Squirrel, 425, 7c
+22, Solar Firefly, 415, 7c
+22, Dynamic Kneebar, 415, 7c
+22, Sleek Ocelot, 415, 7c
+25, Calm Raven, 410, 7c
+25, Topaz Ocelot, 410, 7c
+25, Wise Ferret, 410, 7c
+28, Woolly Toehook, 405, 7c
+28, Icy Limpet, 405, 7c
+31, Smooth Ridge, 400, 7c
+31, Noble Volume, 400, 7c
+31, Peachy Sloper, 400, 7c
+34, Soaring Anchor, 395, 7b
+34, Cobbled Ferret, 395, 7b
+34, Rusty Scree, 395, 7b
+34, Plucky Sling, 395, 7b
+38, Gentle Crux, 390, 7b
+38, Flying Waffle, 390, 7b
+38, Coastal Condor, 390, 7b
+42, Heroic Beanie, 385, 7b
+42, Noble Overhang, 385, 7b
+42, Super Fox, 385, 7b
+45, Fiery Crimp, 380, 7b
+45, Hidden Hiker, 380, 7b
+45, Fuzzy Mantel, 380, 7b
+45, Foggy Spire, 380, 7b
+45, Copper Seal, 380, 7b
+45, Speedy Prow, 380, 7b
+51, Careful Beanie, 375, 7b
+51, Zesty Ant, 375, 7b
+51, Windy Robin, 375, 7b
+51, Funky Cobble, 375, 7b
+51, Salty Gabbro, 375, 7b
+57, Coral Flake, 370, 7b
+57, Twisty Fossil, 370, 7b
+57, Honest Waffle, 370, 7b
+57, Sparky Granite, 370, 7b
+61, Sunlit Cookie, 365, 7b
+61, Neon Otter, 365, 7b
+63, Crispy Hex, 360, 7b
+63, Scenic Dihedral, 360, 7b
+63, Cobbled Dihedral, 360, 7b
+66, Windy Explorer, 355, 7a
+66, Silver Pillar, 355, 7a
+66, Orange Sling, 355, 7a
+70, Fizzy Hare, 350, 7a
+70, Bumpy Newt, 350, 7a
+72, Kindly Rocket, 345, 7a
+72, Lucky Ferret, 345, 7a
+72, Chipper Crag, 345, 7a
+72, Static Anchor, 345, 7a
+72, Fluffy Robin, 345, 7a
+79, Lofty Magpie, 340, 7a
+79, Fabled Noodle, 340, 7a
+81, Glowing Beta, 335, 7a
+82, Loyal Bagel, 330, 7a
+82, Fiery Wren, 330, 7a
+82, Nimble Spire, 330, 7a
+82, Quiet Kestrel, 330, 7a
+82, Foggy Ocelot, 330, 7a
+87, Nimble Redpoint, 325, 7a
+87, Smooth Osprey, 325, 7a
+87, Sandy Quartz, 325, 7a
+87, Flashy Puffin, 325, 7a
+87, Comfy Gannet, 325, 7a
+87, Glowing Sling, 325, 7a
+87, Smooth Kneebar, 325, 7a
+95, Ancient Sling, 320, 7a
+95, Swift Sloth, 320, 7a
+97, Quirky Mantis, 315, 7a
+97, Lively Heelhook, 315, 7a
+99, Leafy Thunder, 310, 6c
+99, Jumpy Gull, 310, 6c
+99, Smooth Camper, 310, 6c
+99, Stealthy Wren, 310, 6c
+99, Proud Prow, 310, 6c
+104, Swift Wren, 305, 6c
+105, Magic Fossil, 300, 6c
+105, Chalky Slab, 300, 6c
+105, Fluffy Frog, 300, 6c
+105, Rugged Pretzel, 300, 6c
+105, Fearless Chalkbag, 300, 6c
+105, Careful Crimp, 300, 6c
+105, Happy Gannet, 300, 6c
+113, Sketchy Biscuit, 295, 6c
+113, Swift Volume, 295, 6c
+115, Cloudy Dyno, 290, 6c
+115, Rugged Sloper, 290, 6c
+115, Jaunty Osprey, 290, 6c
+115, Vivid Cliff, 290, 6c
+115, Starry Finch, 290, 6c
+120, Bold Limpet, 285, 6c
+120, Curious Koala, 285, 6c
+120, Snowy Osprey, 285, 6c
+120, Sketchy Peak, 285, 6c
+124, Amber Kneebar, 280, 6c
+124, Jaunty Arete, 280, 6c
+124, Cheerful Husky, 280, 6c
+124, Rugged Pigeon, 280, 6c
+124, Dapper Cave, 280, 6c
+124, Wintry Chough, 280, 6c
+124, Frosty Lynx, 280, 6c
+124, Bright Kneebar, 280, 6c
+124, Sunlit Crux, 280, 6c
+124, Zesty Helmet, 280, 6c
+124, Upbeat Sender, 280, 6c
+137, Cobalt Finch, 275, 6c
+137, Sturdy Crashpad, 275, 6c
+137, Tidy Gannet, 275, 6c
+137, Curious Hedgehog, 275, 6c
+141, Mossy Seal, 270, 6b
+143, Feral Robin, 265, 6b
+143, Dashing Panda, 265, 6b
+143, Cobbled Volume, 265, 6b
+143, Toasty Fossil, 265, 6b
+143, Peachy Leopard, 265, 6b
+143, Flying Panda, 265, 6b
+143, Calm Spider, 265, 6b
+143, Super Kneebar, 265, 6b
+143, Polite Puffin, 265, 6b
+143, Patient Falcon, 265, 6b
+143, Crispy Gull, 265, 6b
+155, Mighty Chamois, 260, 6b
+155, Nimble Pigeon, 260, 6b
+155, Cobbled Thunder, 260, 6b
+155, Toasty Comet, 260, 6b
+155, Careful Seal, 260, 6b
+161, Dynamic Beagle, 255, 6b
+161, Breezy Owl, 255, 6b
+161, Wise Toehook, 255, 6b
+161, Vivid Overhang, 255, 6b
+161, Sunny Gaston, 255, 6b
+161, Wild Panda, 255, 6b
+161, Curly Elk, 255, 6b
+161, Glowing Alpaca, 255, 6b
+169, Polite Chalkbag, 250, 6b
+169, Savvy Spider, 250, 6b
+169, Keen Ranger, 250, 6b
+169, Epic Harness, 250, 6b
+173, Mellow Sloth, 245, 6b
+173, Wobbly Canyon, 245, 6b
+173, Sharp Chalkbag, 245, 6b
+173, Windy Helmet, 245, 6b
+173, Zany Whipper, 245, 6b
+173, Careful Kneebar, 245, 6b
+173, Cheerful Cornice, 245, 6b
+173, Careful Moose, 245, 6b
+173, Shady Pocket, 245, 6b
+173, Wavy Bagel, 245, 6b
+183, Brisk Heron, 240, 6b
+183, Dreamy Pebble, 240, 6b
+183, Groovy Ledge, 240, 6b
+183, Curly Beta, 240, 6b
+183, Sunny Marmot, 240, 6b
+188, Focused Ferret, 235, 6b
+188, Chilly Cliff, 235, 6b
+188, Soaring Boulder, 235, 6b
+191, Cobbled Scree, 230, 6a+
+191, Trusty Kneebar, 230, 6a+
+191, Electric Ranger, 230, 6a+
+191, Indigo Iguana, 230, 6a+
+191, Bold Sender, 230, 6a+
+197, Spicy Comet, 225, 6a+
+197, Salty Tufa, 225, 6a+
+199, Ancient Ant, 220, 6a+
+199, Comfy Harness, 220, 6a+
+199, Peachy Mono, 220, 6a+
+199, Shady Robin, 220, 6a+
+199, Heroic Spotter, 220, 6a+
+199, Brave Yak, 220, 6a+
+205, Rusty Rabbit, 215, 6a+
+205, Fuzzy Ridge, 215, 6a+
+205, Eager Mantis, 215, 6a+
+205, Stealthy Fossil, 215, 6a+
+209, Noble Comet, 210, 6a+
+209, Zany Caracal, 210, 6a+
+209, Speedy Mantis, 210, 6a+
+209, Epic Cairn, 210, 6a+
+213, Feral Iguana, 205, 6a+
+213, Solar Pika, 205, 6a+
+216, Rapid Stoat, 200, 6a+
+216, Calm Talus, 200, 6a+
+216, Noble Stoat, 200, 6a+
+221, Fabled Canyon, 195, 6a+
+221, Proud Pretzel, 195, 6a+
+221, Grippy Gaston, 195, 6a+
+221, Trusty Biscuit, 195, 6a+
+221, Alpine Cave, 195, 6a+
+221, Loyal Corner, 195, 6a+
+221, Upbeat Stoat, 195, 6a+
+221, Patient Gecko, 195, 6a+
+229, Sunlit Buzzard, 190, 6a+
+229, Cobalt Gecko, 190, 6a+
+231, Lofty Gully, 185, 6a
+231, Careful Lantern, 185, 6a
+231, Chossy Rambler, 185, 6a
+231, Comfy Onsight, 185, 6a
+236, Brave Ocelot, 180, 6a
+236, Arctic Lizard, 180, 6a
+236, Stormy Sender, 180, 6a
+236, Peachy Gannet, 180, 6a
+236, Muddy Goat, 180, 6a
+236, Speedy Arete, 180, 6a
+236, Leaping Condor, 180, 6a
+236, Nordic Belayer, 180, 6a
+236, Chossy Badger, 180, 6a
+236, Soaring Collie, 180, 6a
+246, Merry Newt, 175, 6a
+246, Volcanic Puffin, 175, 6a
+248, Sandy Hueco, 170, 6a
+248, Keen Edge, 170, 6a
+248, Toasty Lynx, 170, 6a
+248, Honest Beetle, 170, 6a
+248, Cheery Scout, 170, 6a
+248, Coastal Otter, 170, 6a
+248, Magic Scrambler, 170, 6a
+248, Silver Elk, 170, 6a
+256, Grippy Kneebar, 165, 6a
+256, Magic Kestrel, 165, 6a
+256, Wobbly Noodle, 165, 6a
+259, Dapper Hex, 160, 6a
+259, Purple Owl, 160, 6a
+261, Polite Lizard, 155, 6a
+261, Funky Dihedral, 155, 6a
+263, Stormy Newt, 150, 6a
+263, Chalky Squirrel, 150, 6a
+265, Savvy Scree, 145, 5c
+266, Twilight Marten, 140, 5c
+266, Cheery Finch, 140, 5c
+266, Neon Raven, 140, 5c
+269, Super Waffle, 135, 5c
+269, Fabled Volume, 135, 5c
+269, Quiet Yak, 135, 5c
+272, Daring Heron, 130, 5c
+272, Mellow Hedgehog, 130, 5c
+272, Daring Newt, 130, 5c
+275, Rocky Pretzel, 125, 5c
+275, Sketchy Corner, 125, 5c
+275, Heroic Waffle, 125, 5c
+278, Snowy Ridge, 115, 5c
+278, Groovy Goat, 115, 5c
+280, Heroic Finch, 105, 5c
+282, Calm Nomad, 90, 5a
+
+ANSWER TOTALS
+Name something you'd see at a climbing competition.
+  Injuries: 6
+  Muscles: 6
+  Flowers: 5
+  Judges: 5
+  Lead climbing: 5
+  National teams: 5
+  Overhang: 5
+  Bibs: 4
+  Celebrating: 4
+  Coaches: 4
+  Crowd: 4
+  Dynos: 4
+  Lights: 4
+  Mascot: 4
+  Route setters: 4
+  Security: 4
+  Tears: 4
+  Umbrella: 4
+  Yellow card: 4
+  Anti-doping: 3
+  Auto belays: 3
+  Banana: 3
+  Beta: 3
+  Climber celebrating: 3
+  Falls: 3
+  Footholds: 3
+  Forerunners: 3
+  Harness: 3
+  Interpreter: 3
+  Lead wall: 3
+  Mats: 3
+  Medals: 3
+  Mic: 3
+  Observation: 3
+  Parents: 3
+  Queues: 3
+  Quickdraws: 3
+  Shoes: 3
+  Smoke machine: 3
+  Swearing: 3
+  Team mates: 3
+  Tents: 3
+  Top: 3
+  Video review monitor: 3
+  World record: 3
+  Nobody caught: False start (100 points), Tick sheets (100 points), Drills (100 points)
+Name something to look for when reading a route.
+  Crossovers: 8
+  Direction of holds: 8
+  Flagging: 8
+  Drop knees: 7
+  Knee bars: 7
+  Matching holds: 7
+  Traverse: 7
+  Animals: 6
+  Arêtes: 6
+  Compression: 6
+  Slopers: 6
+  Toe hooks: 6
+  Blind moves: 5
+  Foot swap spots: 5
+  Holds: 5
+  Mantels: 5
+  Pockets: 5
+  Shoe rubber: 5
+  Topo: 5
+  Bat hang: 4
+  Body position: 4
+  Chalk: 4
+  Direction of pull: 4
+  Easier alternative: 4
+  Hold spacing: 4
+  Holds to skip: 4
+  Landing: 4
+  Length: 4
+  Lock offs: 4
+  Pinches: 4
+  Pitches: 4
+  Potholes: 4
+  Rock condition: 4
+  Rock formations: 4
+  Side pulls: 4
+  Vegetation: 4
+  Zone: 4
+  Cruxy clip: 3
+  Deceptive holds: 3
+  Decision points: 3
+  Down climb: 3
+  Ice: 3
+  No hands rest: 3
+  Rope drag: 3
+  Screw-on holds: 3
+  Shade: 3
+  Start: 3
+  Swing direction: 3
+  Texture side of dual tex: 3
+  Tick marks: 3
+  Tufas: 3
+  Weaknesses: 3
+Name a big wall, tower or sea stack climbers know.
+  Napes Needle: 10
+  Old Man of Storr: 8
+  Cerro Torre: 7
+  Piz Badile: 7
+  Verdon Gorge: 7
+  El Capitan: 6
+  Lost Arrow Spire: 6
+  Matterhorn: 6
+  Polar Sun Spire: 6
+  Totem Pole: 6
+  Troll Wall: 6
+  Zion: 6
+  Cirque of the Unclimbables: 5
+  Leaning Tower: 5
+  Meteora: 5
+  Mirror Wall: 5
+  Old Man of Stoer: 5
+  Rannoch Wall: 5
+  Strone Ulladale: 5
+  Wendenstöcke: 5
+  Castleton Tower: 4
+  Drus: 4
+  Es Pontàs: 4
+  Great Sail Peak: 4
+  Great White Throne: 4
+  Monument Valley: 4
+  Riglos: 4
+  The Diamond: 4
+  Tre Cime: 4
+  Washington Column: 4
+  Ball's Pyramid: 3
+  Black Canyon: 3
+  Cinque Torri: 3
+  Devils Tower: 3
+  Fitz Roy: 3
+  Liberty Cap: 3
+  Meru: 3
+  Moonlight Buttress: 3
+  Naranjo de Bulnes: 3
+  Owl Rock: 3
+  Royal Arches: 3
+  Sass Maor: 3
+  Spider Rock: 3
+  Torres del Paine: 3
+  Trango Tower: 3
+  Nobody caught: Cerro Catedral (100 points), Kjerag (100 points), Blåmann (100 points)
+Name a word for someone really good at climbing.
+  Beast: 5
+  Champion: 5
+  Chris Sharma: 5
+  Experienced: 5
+  Freak: 5
+  Killer: 5
+  Tank: 5
+  Tick machine: 5
+  Unit: 5
+  Banging: 4
+  Board lord: 4
+  Crusher: 4
+  Gecko: 4
+  Ninja: 4
+  Skilled: 4
+  Spider-Man: 4
+  Superhuman: 4
+  Whizz: 4
+  Ace: 3
+  Advanced: 3
+  Alien: 3
+  Ballerina: 3
+  Chad: 3
+  Demon: 3
+  Flexible: 3
+  Genius: 3
+  Gymnast: 3
+  Hero: 3
+  Hulk: 3
+  Ibex: 3
+  Janja: 3
+  Legend: 3
+  Master: 3
+  Mountaineer: 3
+  Olympian: 3
+  Send machine: 3
+  Sicko: 3
+  Smooth: 3
+  Tendon titan: 3
+  Terminator: 3
+  Top climber: 3
+  Wizard: 3
+  Nobody caught: Stone master (100 points), Dark horse (100 points), Sensei (100 points)
+Name something a climber might track or log.
+  Skin: 9
+  Creatine: 8
+  Asymmetry: 7
+  Falls: 7
+  First ascents: 7
+  Hang time: 7
+  Recovery: 7
+  Beta: 6
+  Goals: 6
+  Heart rate: 6
+  Mood: 6
+  Reach: 6
+  Time on the wall: 6
+  Competition results: 5
+  Injuries: 5
+  Moonboard benchmarks: 5
+  Personal opinion of the grade: 5
+  Star rating: 5
+  Technique: 5
+  Videos: 5
+  Weather: 5
+  Agility: 4
+  Confidence: 4
+  Finger strength: 4
+  Front lever: 4
+  How much they lift: 4
+  Lattice assessment: 4
+  Partners: 4
+  Repeats: 4
+  Rest days: 4
+  Sessions: 4
+  Speed: 4
+  Steps: 4
+  Stretching: 4
+  Volume: 4
+  Wall angle: 4
+  Climbs: 3
+  Critical force: 3
+  Dates: 3
+  Edge size: 3
+  Excuses: 3
+  Flashes: 3
+  Food: 3
+  Holds: 3
+  Onsights: 3
+  Pull-ups: 3
+  Sleep: 3
+  Strength: 3
+  Style: 3
+  Training load: 3
+  Whippers: 3
+  Nobody caught: Finger circumference (100 points), Guidebook ticks (100 points), Moon phase (100 points)
+Name something in your house you could hang from like a climbing hold. (Please don't.)
+  Door frame: 90
+  Door: 10
+  Light fitting: 7
+  Shelf: 7
+  Kitchen counter: 6
+  Balcony: 5
+  Beam: 5
+  Bunk bed: 5
+  Pull-up bar: 5
+  Shed: 5
+  Ceiling fan: 4
+  Cupboard: 4
+  Door handle: 4
+  Microwave: 4
+  Pipe: 4
+  Stairs: 4
+  Wardrobe: 4
+  Banister: 3
+  Bookcase: 3
+  Drawer handle: 3
+  Drawers: 3
+  Fence: 3
+  Floating shelf: 3
+  Fridge: 3
+  Mirror: 3
+  Molding: 3
+  Porch: 3
+  Roof: 3
+  Table: 3
+  Tree: 3
+  Nobody caught: Toilet cistern (100 points), Curtains (100 points), Piano (100 points)
+Name a type of carabiner or connector.
+  Bent gate: 15
+  Metal: 14
+  Auto-locking: 11
+  Steel carabiner: 10
+  D-shaped: 8
+  Offset D: 8
+  Skyhook: 8
+  Strong: 8
+  Belay carabiner: 7
+  Shackle: 7
+  Spring loaded: 7
+  Keylock: 6
+  Magnetic: 6
+  Mini carabiner: 6
+  Oval: 6
+  Screwgate: 6
+  Straight gate: 6
+  Triple lock: 6
+  Big: 5
+  Mussy hook: 5
+  Plastic: 5
+  Quickdraw: 5
+  Swivel: 5
+  Aluminium carabiner: 4
+  Ball lock: 4
+  Coloured: 4
+  Double gate: 4
+  Double lock: 4
+  Expensive: 4
+  Hook: 4
+  Ice clipper: 4
+  Light: 4
+  Snapgate: 4
+  Solid gate: 4
+  Climbing carabiner: 3
+  HMS: 3
+  Keychain carabiner: 3
+  Maillon: 3
+  Pulley carabiner: 3
+  Ring: 3
+  Safety carabiner: 3
+  Sport carabiner: 3
+  Trad carabiner: 3
+  Twin gate: 3
+  William: 3
+  Wiregate: 3
+  Nobody caught: Revolver (100 points), Attache (100 points), Slide lock (100 points)

@@ -1,0 +1,64 @@
+MADE UP
+ROUTE 5, 2026-12-28
+Finishers: 40
+On the leaderboard: 39
+
+Place, name, score, grade
+1, Fabled Yak, 530, 8b
+2, Crimpy Caracal, 495, 8a+
+3, Tricky Flake, 490, 8a+
+4, Indigo Chamois, 480, 8a
+5, Sunny Wren, 430, 7c
+6, Flashy Boulder, 425, 7c
+6, Fluffy Gaston, 425, 7c
+8, Sketchy Spider, 410, 7c
+8, Grippy Puma, 410, 7c
+11, Dapper Osprey, 380, 7b
+12, Mellow Pony, 360, 7b
+12, Fabled Terrier, 360, 7b
+14, Wavy Pretzel, 355, 7a
+14, Mellow Firefly, 355, 7a
+14, Copper Octopus, 355, 7a
+17, Roaming Peak, 350, 7a
+19, Jaunty Cairn, 335, 7a
+20, Jazzy Ridge, 330, 7a
+21, Ancient Lizard, 320, 7a
+23, Bright Rook, 310, 6c
+23, Quirky Raven, 310, 6c
+25, Rugged Pony, 290, 6c
+26, Sparky Rocket, 260, 6b
+26, Muddy Pebble, 260, 6b
+28, Speedy Scrambler, 245, 6b
+28, Sparky Climber, 245, 6b
+30, Rugged Anchor, 230, 6a+
+31, Lucky Sloper, 195, 6a+
+31, Quick Pika, 195, 6a+
+31, Savvy Anchor, 195, 6a+
+35, Lunar Nomad, 165, 6a
+36, Coral Koala, 160, 6a
+37, Sketchy Goat, 150, 6a
+38, Cosy Ant, 145, 5c
+39, Floaty Sloth, 120, 5c
+
+ANSWER TOTALS
+Name something you'd see at a climbing competition.
+  Medal ceremony: 3
+  Nobody caught: False start (100 points), Tick sheets (100 points), Resin on shoes (100 points)
+Name something to look for when reading a route.
+  Nobody caught: Decision points (100 points), Height dependent moves (100 points), Texture side of dual tex (100 points)
+Name a big wall, tower or sea stack climbers know.
+  Nobody caught: Amin Brakk (100 points), Cerro Catedral (100 points), Kjerag (100 points)
+Name a word for someone really good at climbing.
+  Belter: 3
+  Nobody caught: Stone master (100 points), Dark horse (100 points), Sensei (100 points)
+Name something a climber might track or log.
+  Technique: 3
+  Nobody caught: Menstrual cycle (100 points), Finger circumference (100 points), Guidebook ticks (100 points)
+Name something in your house you could hang from like a climbing hold. (Please don't.)
+  Door frame: 12
+  Fireplace: 3
+  Nobody caught: Toilet cistern (100 points), Curtains (100 points), Piano (100 points)
+Name a type of carabiner or connector.
+  Steel carabiner: 4
+  Metal: 3
+  Nobody caught: Revolver (100 points), Belay Master (100 points), Attache (100 points)

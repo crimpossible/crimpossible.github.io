@@ -1,35 +1,41 @@
-# The weekly recap
+# The recap
 
-One file holds the week. Swap it and nothing else changes: `node recap.cjs recap/<file>.json`, then `bash finish2.sh recap-<file>`.
+One route, or a week of them. Two small files with the same name go in `recap/`, and nothing else changes: `node recap.cjs recap/<name>`, then `bash finish2.sh recap-<name>`.
+
+**`<name>.txt`** is exactly what “Copy as text” gives on the Videos tab of `stats.html` (version 1.15.0). Never edit it. Names, scores, grades and places come only from there, and it only lists people who can be shown.
+
+**`<name>.json`** is what's picked by hand:
 
 ```json
-{
-  "source": "crimpossible export",
-  "exported": "2027-01-11T09:00:00Z",
-  "from": "2027-01-04",
-  "to": "2027-01-10",
-  "climbers": 14,
-  "names": [["Fabled Yak", 525, "8b"], ["Crimpy Caracal", 505, "8a+"]],
-  "said": { "108": { "Door frame": 5, "Shelf": 2, "Piano": 1, "Toilet cistern": 1 } },
-  "picks": { "prompt": 108, "hook": "Toilet cistern", "no": "Wi-Fi" }
-}
+{ "real": true, "prompt": 108, "opens": "Toilet cistern", "nobody": "Piano", "no": "Wi-Fi" }
 ```
 
-From the export:
-- `source`: always `crimpossible export`. Made-up weeks say `made up`.
-- `exported`: when it was made, after the week has ended.
-- `from`, `to`: the seven days.
-- `climbers`: how many different people finished a Daily that week. That many are drawn on the wall.
-- `names`: only people who can be shown, as `[name, score, grade]`. The score is each person's best Daily of the week, out of 700. Any order; ties are shown as joint. Players level on points beyond third place are left out in the order given, so put whoever got there first at the top.
-- `said`: for each prompt number, how many gave each listed answer, by the answer's first name in the bank. Totals only.
+- `prompt`: the prompt's number in the bank.
+- `opens`: the funny answer the film opens on. Either one the export says nobody caught, or one it gives a number for (at least 3 people). The label follows: “Nobody said” or “5 people said”.
+- `nobody`: another answer nobody caught, worth 100.
+- `no`: something that doesn't count, from the bank's own `x:` list for that prompt, so it can't be a player's typed words.
+- `real`: leave it out and the sample mark stays on.
 
-Filled in by hand, under `picks`:
-- `prompt`: the prompt number the video is about.
-- `hook`: the funniest answer somebody gave to it.
-- `no`: something that doesn't count. It has to be on the bank's own `x:` list for that prompt, so it can't be a player's typed words.
+The film works out the rest: the most common answer, the top three who can be named (with their real places, gaps and all), and every name that can be shown, 36 to a screen.
 
-The film works out the most common answer and the rarest one itself.
+It stops if a line isn't one the export writes, an answer isn't in the bank or has the wrong points, a place or grade doesn't add up, a name fails the board's filter, or an answer and a name would be on screen together. `real` is refused if the scores can still change, the copy is over a day old, or any made-up player is in it. Climbers' outfits are picked by the script: they're nobody's own. Git ignores real files, because they hold players' names.
 
-It stops if anything else is in the file, an answer isn't in the bank, a grade is wrong, a name fails the board's filter, or an answer and a name would be on screen together. The `Sample` mark is on unless `source` is the real export, and a file with any of the made-up players in it can't be passed off as real. Climbers' outfits are picked by the script: they're nobody's own. Real weeks hold players' names, so git ignores them.
+## A week
 
-`node recap.test.cjs` checks those rules. `node recap-sample.cjs` makes the made-up weeks again.
+“Get the 7 days up to it” gives seven separate routes. It doesn't say who did best over the week, so the film stops. It works as soon as the export adds this at the end of the copied text:
+
+```
+BEST OF THE 7 DAYS, 2027-01-04 to 2027-01-10
+Climbers: 57
+On the leaderboard: 49
+Place, name, score, grade
+1, Fabled Yak, 525, 8b
+3, Tricky Flake, 480, 8a
+```
+
+- One line for each player, never two, joined by player in the Worker and not by name.
+- The score is their highest among the routes they can be named for, and the grade is that route's.
+- The place is 1 + how many players on the board have a higher best that week, whether or not they can be named.
+- `On the leaderboard` counts different players. `Climbers` can be the same number, because finishes are counted without saying who, so one person finishing seven routes counts seven times.
+
+`node recap.test.cjs` checks all of this. `node --no-warnings recap-sample.cjs <folder with version 1.15.0>` makes the samples again, by sending made-up climbers through the real Worker and export.

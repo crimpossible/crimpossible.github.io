@@ -1,0 +1,35 @@
+MADE UP
+ROUTE 5, 2026-12-28
+Finishers: 12
+On the leaderboard: 12
+
+Place, name, score, grade
+1, Fabled Yak, 490, 8a+
+2, Crimpy Caracal, 350, 7a
+3, Tricky Flake, 335, 7a
+4, Tricky Crag, 315, 7a
+5, Crafty Boulderer, 305, 6c
+6, Mossy Cobble, 280, 6c
+7, Super Buzzard, 265, 6b
+8, Kindly Bivvy, 260, 6b
+9, Misty Iguana, 245, 6b
+9, Vivid Caracal, 245, 6b
+11, Crafty Cam, 205, 6a+
+12, Noble Hedgehog, 170, 6a
+
+ANSWER TOTALS
+Name something you'd see at a climbing competition.
+  Nobody caught: False start (100 points), Tick sheets (100 points), Resin on shoes (100 points)
+Name something to look for when reading a route.
+  Nobody caught: Thumb catches (100 points), Foot swaps (100 points), Decision points (100 points)
+Name a big wall, tower or sea stack climbers know.
+  Nobody caught: Amin Brakk (100 points), Cerro Catedral (100 points), Kjerag (100 points)
+Name a word for someone really good at climbing.
+  Nobody caught: Stone master (100 points), Dark horse (100 points), Sensei (100 points)
+Name something a climber might track or log.
+  Nobody caught: Menstrual cycle (100 points), Finger circumference (100 points), Guidebook ticks (100 points)
+Name something in your house you could hang from like a climbing hold. (Please don't.)
+  Door frame: 4
+  Nobody caught: Dado rail (100 points), Washing line (100 points), Architrave (100 points)
+Name a type of carabiner or connector.
+  Nobody caught: Ceros (100 points), Revolver (100 points), Attache (100 points)
