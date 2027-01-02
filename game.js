@@ -1,6 +1,6 @@
 // Crimpossible: screens, rounds and saved progress. The rules live in engine.js, the pictures in art.js.
 'use strict';
-const VERSION = '1.14.0', KEY = 'crimpossible.v1', B = typeof PROMPTS === 'undefined' ? BANK : PROMPTS, N = 7;
+const VERSION = '1.15.0', KEY = 'crimpossible.v1', B = typeof PROMPTS === 'undefined' ? BANK : PROMPTS, N = 7;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], app = $('#app');
 // The bank keeps plain quote marks, because changing a prompt's wording wipes its saved AI verdicts, so they turn curly here, as they're drawn.
 const curl = s => String(s == null ? '' : s).replace(/(^|[\s(])"/g, '$1“').replace(/"/g, '”').replace(/(^|[\s(])'(?=[a-z]{3})/gi, '$1‘').replace(/'/g, '’');
@@ -11,7 +11,7 @@ const say = t => { const l = $('#live'); l.textContent = ''; setTimeout(() => { 
 let toastT; const toast = t => { const e = $('#toast'); e.textContent = t; e.className = 'on'; clearTimeout(toastT); toastT = setTimeout(() => { e.className = ''; }, 3800); };
 
 // ---------------- saved progress ----------------
-const blank = () => ({ v: 1, days: {}, open: {}, runs: [], best: {}, c: { moves: 0, tiers: [0, 0, 0, 0, 0, 0], ai: 0, boulders: 0, projects: 0, clean: 0, shares: 0, un: 0 }, tp: {}, chalk: 0, tg: { d: '', done: [] }, tr: {}, eggs: [], look: { ...LOOK0 }, fits: [], set: { snd: 0, rm: 0, mute: 0, flat: 0, still: 0 }, gear: 0, lb: null, auto: null, seen: {}, first: '' });
+const blank = () => ({ v: 1, days: {}, open: {}, runs: [], best: {}, c: { moves: 0, tiers: [0, 0, 0, 0, 0, 0], ai: 0, boulders: 0, projects: 0, clean: 0, shares: 0, un: 0 }, tp: {}, chalk: 0, tg: { d: '', done: [] }, tr: {}, eggs: [], look: { ...LOOK0 }, fits: [], set: { snd: 0, rm: 0, mute: 0, flat: 0, still: 0, vid: 1 }, gear: 0, lb: null, auto: null, seen: {}, first: '' });
 let store = null; try { store = window.localStorage; store.getItem(KEY); } catch (e) { store = null; }
 let warned = false;
 const isSave = o => o && typeof o === 'object' && o.v === 1 && o.days && typeof o.days === 'object' && !Array.isArray(o.days);
@@ -19,7 +19,7 @@ let kept = null; // the save as this tab last read or wrote it. If the one in th
 const FITS = 5, whole = l => { const o = { ...l }; for (const k in LOOK0) if (!Number.isInteger(o[k]) || !LOOK[k][o[k]]) o[k] = LOOK0[k]; return o; }; // an outfit with every part there. One saved before a part existed gets the plain one
 function read() {
   const base = blank(); let raw = null;
-  try { raw = kept = store && store.getItem(KEY); if (!raw) return base; const o = JSON.parse(raw); if (!isSave(o)) throw 0; if (o.gear == null && o.set) o.set.still = 0; /* before 1.9 a slow phone turned this on for good. Everybody gets a fresh try */ for (const k in base) if (o[k] == null) o[k] = base[k]; else if (base[k] && base[k].constructor === Object) o[k] = { ...base[k], ...o[k] }; o.look = whole(o.look); o.fits = (Array.isArray(o.fits) ? o.fits : []).filter(l => l && typeof l === 'object').slice(0, FITS).map(whole); Object.values(o.open).forEach(mend); return o; }
+  try { raw = kept = store && store.getItem(KEY); if (!raw) return base; const o = JSON.parse(raw); if (!isSave(o)) throw 0; if (o.gear == null && o.set) o.set.still = 0; /* before 1.9 a slow phone turned this on for good. Everybody gets a fresh try */ for (const k in base) if (o[k] == null) o[k] = base[k]; else if (base[k] && base[k].constructor === Object) o[k] = { ...base[k], ...o[k] }; if (o.set.mute) o.set.vid = 0; /* a device that isn't counted is never in a video */ o.look = whole(o.look); o.fits = (Array.isArray(o.fits) ? o.fits : []).filter(l => l && typeof l === 'object').slice(0, FITS).map(whole); Object.values(o.open).forEach(mend); return o; }
   catch (e) { try { if (raw) store.setItem(KEY + '.broken', raw); } catch (_) {} return base; }
 }
 // The parts of an unfinished climb that it can do without are made again if they're missing or broken.
@@ -103,7 +103,8 @@ function start(m, o) {
   tidy(); const old = S.open.other; if (m !== 'daily' && !o.over && old && (old.res.length || draftGet('other').trim()) && !old.fin && known(old)) return swapDialog(old, () => start(m, { ...o, over: 1 }));
   const seen = $('[data-lb]'); slot = m === 'daily' ? 'daily' : 'other'; // a Daily only goes on the leaderboard if the box was on the screen it started from
   const secs = o.secs != null ? o.secs : 25;
-  S.open[slot] = { m, day: o.day || '', n: o.n || 0, ids: o.ids, secs, i: 0, res: [], dl: 0, rej: [], ...(m === 'daily' && { lb: seen && wants() ? 1 : 0 }) };
+  S.open[slot] = { m, day: o.day || '', n: o.n || 0, ids: o.ids, secs, i: 0, res: [], dl: 0, rej: [], ...(m === 'daily' && { lb: seen && wants() ? 1 : 0, vid: seen && S.set.vid ? 1 : 0 }) }; // vid: the words about videos were on the screen too. Without that, the server never lets this score be used with a name
+  if (m === 'daily' && seen) S.seen.vid = 1;
   if (!S.first) S.first = today();
   ask(); call('/', {}); if (m === 'daily') ping({ d: o.day, e: 'start' });
 }
@@ -204,7 +205,7 @@ function complete(r, at) {
   if (daily) {
     ping({ d: r.day, e: 'done', s: score, t: r.res.map(x => x.t), u: r.res.flatMap((x, i) => (x.u ? [i] : [])), k: streak().now, a: r.res.map(x => (x.t && !x.ai ? x.n : null)) }).then(c => { if (c && c.n > 1) { rec.cmp = [c.below, c.n]; if (S.days[r.day]) S.days[r.day].cmp = rec.cmp; save(); if (cur.s === 'result' && last && last.rec.at === rec.at) { last.rec.cmp = rec.cmp; const e = $('#cmp'); if (e) e.textContent = cmpText(rec); } } });
     // On the board only if the box was ticked at the start and still is. A climb already open when the box arrived has no lb: only somebody who had joined goes on.
-    rec.lb = (r.lb != null ? r.lb : named()) && wants() ? 1 : 0; save(); if (rec.lb) list(r.day);
+    rec.lb = (r.lb != null ? r.lb : named()) && wants() ? 1 : 0; rec.vid = r.vid; save(); if (rec.lb) list(r.day);
   }
 }
 function topOut(which) {
@@ -372,7 +373,7 @@ const screens = {
     const spots = art ? '' : (rec ? '' : '<button type="button" class="spot" id="at-jug" data-act="egg:spin" aria-label="A yellow jug"></button>') + '<button type="button" class="spot tall" id="at-climber" data-act="egg:chalk" aria-label="The climber"></button>';
     if (!D) cta = `<h2>The wall opens on ${niceDay(B.start, { weekday: 'long', day: 'numeric', month: 'long' })}</h2><p>Warm up with some bouldering until then.</p>${btn('Go bouldering', 'go:practice', 'go')}`;
     else if (rec) cta = `<div class="done"><b class="grade">${recGrade(rec)}</b><div><h2>Route ${rec.n} climbed</h2><p>${plural(rec.score, 'point')}. Next route in <span class="cd">${countdown()}</span>.${days}</p></div></div>${btn('See your route', 'day:' + d, 'go')}`;
-    else cta = `${beat && beat.n === D.n ? `<p class="beat"><b>Someone scored ${beat.s} on this route. Your turn.</b></p>` : ''}${st.now || S.first ? `<p>Route ${D.n} is up: seven new prompts, 25 seconds each.${days}</p>` : '<p>A daily climbing quiz. Seven prompts, 25 seconds each: the rarer your right answer, the smaller the hold and the bigger the score.</p>'}${open ? '' : listBox()}${btn(open ? open.fin ? 'See yesterday’s route' : `Carry on from move ${Math.min(N, open.i + 1)}${open.day === d ? '' : ' of yesterday’s route'}` : 'Climb today’s route', 'daily', 'go')}`;
+    else cta = `${beat && beat.n === D.n ? `<p class="beat"><b>Someone scored ${beat.s} on this route. Your turn.</b></p>` : ''}${st.now || S.first ? `<p>Route ${D.n} is up: seven new prompts, 25 seconds each.${days}</p>` : '<p>A daily climbing quiz. Seven prompts, 25 seconds each: the rarer your right answer, the smaller the hold and the bigger the score.</p>'}${open ? '' : videoNote() + listBox()}${btn(open ? open.fin ? 'See yesterday’s route' : `Carry on from move ${Math.min(N, open.i + 1)}${open.day === d ? '' : ' of yesterday’s route'}` : 'Climb today’s route', 'daily', 'go')}`;
     app.innerHTML = `<section class="top"><header class="brand"><h1 tabindex="-1" class="mark">${tape('Crimpossible', 'k')}</h1>${btn(tape(DIALS), 'go:settings', 'ico', 'aria-label="Settings"')}</header>
       <div class="stage">${rec ? '' : `<p class="head">${['Find the hold', 'nobody else', 'grabs.'].map(t => tape(t, 'w', 'big')).join(' ')}</p>`}${wall}${spots}${eggButtons()}</div>
       <div class="sheet cta">${cta}<div class="links">${[['practice', 'Bouldering'], ['archive', 'Archive'], ['log', 'Logbook'], ['locker', 'Locker'], ...(API ? [['board', 'Leaderboard']] : []), ['guide', 'How to play']].map(([s, t]) => link(t, 'go:' + s)).join('')}${D && (st.now || S.first) ? link('Targets', 'targets') : ''}</div>${oth ? `<div class="rule"><p>${oth.fin ? `You’ve finished a ${nameOf(oth.m)}. ${link('See how it went', 'resume')}` : `You’re halfway up a ${nameOf(oth.m)}. ${link('Carry on', 'resume')}`}</p></div>` : ''}</div></section>
@@ -448,7 +449,7 @@ const screens = {
   },
   board(d) {
     if (!API) return go('home', null, true); d = d || today(); const t = today();
-    app.innerHTML = `${bar('Leaderboard')}<div class="sheet"><div class="tabs">${[[t, 'Today'], [addDays(t, -1), 'Yesterday']].filter(x => routeNo(x[0]) > 0).map(([k, n]) => btn(n, 'board:' + k, k === d ? 'on' : '', `aria-pressed="${k === d}"`)).join('')}</div><h2>Route ${routeNo(d)}</h2><div id="bd"><p>Loading…</p></div>${d === t ? boardJoin(d) : ''}<section><p class="hint">A finished Daily goes on the board under a random name, unless you untick the box beside “Climb today’s route”. Names are checked and scores are worked out again by our server. Others on the board can compare answers with you, but see nothing else about you.</p></section></div>`;
+    app.innerHTML = `${bar('Leaderboard')}<div class="sheet"><div class="tabs">${[[t, 'Today'], [addDays(t, -1), 'Yesterday']].filter(x => routeNo(x[0]) > 0).map(([k, n]) => btn(n, 'board:' + k, k === d ? 'on' : '', `aria-pressed="${k === d}"`)).join('')}</div><h2>Route ${routeNo(d)}</h2><div id="bd"><p>Loading…</p></div>${d === t ? boardJoin(d) : ''}<section><p class="hint">A finished Daily goes on the board under a random name, unless you untick the box beside “Climb today’s route”. Names are checked and scores are worked out again by our server. Others on the board can compare answers with you, but see nothing else about you. Names and scores may appear in our videos: you can turn that off in Settings.</p></section></div>`;
     loadBoard(d);
   },
   guide() {
@@ -459,9 +460,9 @@ const screens = {
       <section><h2>Get in touch</h2><p>Found a bug, think we’re missing an answer, or just have something to say? Email ${mail}.</p></section>${btn('Back to the wall', 'go:home', 'go')}</div>`;
   },
   settings() {
-    const tog = (k, t, h) => `<label class="tick"><input type="checkbox" data-set="${k}" ${S.set[k] ? 'checked' : ''}><span><b>${t}</b><small>${h}</small></span></label>`;
-    app.innerHTML = `${bar('Settings')}<div class="sheet"><section>${tog('snd', 'Sound', 'Clacks, falls and a tune at the top')}${tog('rm', 'Less movement', 'Turns off every animation')}${tog('still', 'Still pictures', 'Draws the gym one picture at a time. A slow phone may do this by itself for a while')}${tog('flat', 'Simple pictures', 'Swaps the 3D gym for plain drawings of the holds')}${API ? tog('mute', 'Don’t count this device', 'Leaves your climbs out of the player totals') : ''}</section>
-      ${API ? `<section><h2>Leaderboard</h2>${listBox()}${named() ? `<p class="hint">Unticking stops new scores going up. Leaving also takes down your name and every score you’ve listed.</p><div class="links">${link('Change name', 'rename')}${link('Leave the leaderboard', 'unjoin')}</div>` : ''}</section>` : ''}
+    const tog = (k, t, h) => `<label class="tick"><input type="checkbox" data-set="${k}" ${S.set[k] ? 'checked' : ''} ${k === 'vid' && S.set.mute ? 'disabled' : ''}><span><b>${t}</b><small>${h}</small></span></label>`;
+    app.innerHTML = `${bar('Settings')}<div class="sheet"><section>${tog('snd', 'Sound', 'Clacks, falls and a tune at the top')}${tog('rm', 'Less movement', 'Turns off every animation')}${tog('still', 'Still pictures', 'Draws the gym one picture at a time. A slow phone may do this by itself for a while')}${tog('flat', 'Simple pictures', 'Swaps the 3D gym for plain drawings of the holds')}${API ? tog('mute', 'Don’t count this device', 'Leaves your climbs out of the player totals, and you out of our videos') : ''}</section>
+      ${API ? `<section><h2>Leaderboard</h2>${listBox()}${tog('vid', 'Show me in videos', 'Your leaderboard name, score, grade and place may appear in our TikTok videos, never with your answers. Turning this off takes you out of new videos. Turning it back on only counts for later climbs')}${named() ? `<p class="hint">Unticking “List my score” stops new scores going up. Leaving also takes down your name and every score you’ve listed, and takes you out of new videos.</p><div class="links">${link('Leave the leaderboard', 'unjoin')}</div>` : ''}</section>` : ''}
       <section><h2>Your progress</h2><p>Everything is saved in this browser only. Save a copy if you’re changing phone or clearing your browser.</p><div class="links">${link('Save a copy', 'backup')}<label class="link">Load a copy<input type="file" id="restore" accept="application/json,.json" class="sr"></label></div></section>
       <section><h2>Keep it handy</h2><p>${installEvt ? 'Put Crimpossible on your home screen.' : 'Use your browser’s “Add to Home Screen” to keep Crimpossible as an app.'}</p><p id="off" role="status"></p>${installEvt ? link('Install', 'install') : ''}</section>
       <section><h2>Get in touch</h2><p>Found a bug, think we’re missing an answer, or just have something to say? Email ${mail}.</p></section>
@@ -548,14 +549,21 @@ function week() {
 // ---- leaderboard ----
 // S.auto: 1 list my Dailies, 0 don't, null never touched, which means yes unless this device isn't counted. A finished route's lb: 0 not listed, 1 should be but the server hasn't said so yet, 2 listed. (No lb: it was finished before the box existed.)
 const wants = () => !!API && (S.auto == null ? !S.set.mute : !!S.auto), named = () => !!(S.lb && S.lb.on);
-const listBox = () => (API ? `<label class="tick"><input type="checkbox" data-lb autocomplete="off" ${wants() ? 'checked' : ''}><span><b>List my score ${named() ? `as ${esc(S.lb.name)}` : 'under a random name'}</b><small>Others on the board can compare answers with you. Untick to climb privately.</small></span></label>` : '');
+const listBox = () => (API ? `<div id="lbx"><label class="tick"><input type="checkbox" data-lb autocomplete="off" ${wants() ? 'checked' : ''}><span><b>List my score ${named() ? `as ${esc(S.lb.name)}` : 'under a random name'}</b><small>${S.set.vid ? 'Your name and score may appear in our videos. Change your name or untick to climb privately.' : 'You’re not in our videos. Untick to climb privately.'} Others listed can compare answers with you.</small></span></label>${link(named() ? 'Change name' : 'Pick a name', 'rename')}</div>` : '');
+// Once, for somebody who played before videos and is still listing their scores. It sits above the box, in the way of nothing, until they start a Daily or press Got it.
+const videoNote = () => (API && (S.first || Object.keys(S.days).length) && !S.seen.vid && wants() && S.set.vid ? `<div id="vn"><p><b>New: we’re making TikTok videos about recent routes.</b> From your next climb, your leaderboard name, score, grade and place may be in one. They never show who gave which answer.</p><div class="links">${link('Keep me out of videos', 'novids')}${link('Got it', 'gotit')}</div></div>` : '');
+// The server hears first, so the switch never says something that isn't so.
+async function film(on) {
+  if (S.lb) { const v = await call('/videos', { key: S.lb.key, on }); if (!S.lb) return false; if (!v || !v.ok) { toast('Couldn’t reach the leaderboard, so nothing has changed. Try again in a minute.'); return false; } }
+  S.set.vid = on; if (!on) for (const r of [...Object.values(S.days), S.open.daily]) if (r) delete r.vid; save(); return true;
+}
 let listing = false, listErr = '';
 const boardJoin = d => {
   const r = S.days[d], done = r && !r.late, card = h => `<section id="bj" tabindex="-1">${h}</section>`;
   if (done && r.lb === 1 && d >= addDays(today(), -1)) return card(listing ? '<p>Adding your score to the leaderboard…</p>' : `<h2>Not on the board yet</h2><p>${esc(listErr || 'We couldn’t reach the leaderboard.')} Your score is safe on this device. You can add it until the end of ${d === today() ? 'tomorrow' : 'today'}.</p>${link('Try again', 'list:' + d)}`);
   if (done && r.lb === 1) return card(`<h2>Not confirmed</h2><p>We never heard back about putting this score on the leaderboard, so it may not be there. Scores can only go up until the end of the next day. It’s safe on this device.</p>`);
   if (done && (r.lb === 2 || (r.lb == null && named()))) return card(`<h2>Leaderboard</h2><div id="mb"><p>You’re on it as <b>${esc(S.lb ? S.lb.name : '')}</b>.</p></div><div class="links">${cur.s === 'board' ? '' : link('See the leaderboard', 'go:board')}${link('Change name', 'rename')}${link('Leave the leaderboard', 'unjoin')}</div>`);
-  if (d !== today()) return ''; const once = wants() ? '' : ' This lists today’s score only.';
+  if (d !== today()) return ''; const once = (wants() ? '' : ' This lists today’s score only.') + (r && r.vid && S.set.vid ? ' Your name and score may appear in our videos.' : '');
   if (done && named()) return card(`<h2>Put it on the board</h2><p>This score isn’t listed.${once}</p>${link(`Add it as ${esc(S.lb.name)}`, 'list:' + d)}`);
   return card(`<h2>${done ? 'Put it on the board' : 'Get on the board'}</h2>${done ? `<p>Pick a name, or leave it blank and we’ll give you one. Please don’t use your real name.${once}</p><form id="jf" class="inline" data-d="${d}"><label class="sr" for="nm">Leaderboard name</label><input id="nm" maxlength="18" autocomplete="off" placeholder="Like Crimpy Gecko"><button class="small">Join</button></form><p id="jm" role="status"></p>` : S.open.daily && S.open.daily.day === d ? `<p>Finish today’s route first.</p>${link('Carry on', 'daily')}` : `<p>Finish today’s route and your score goes up.</p>${listBox()}${btn('Climb today’s route', 'daily', 'go')}`}`); };
 // Lists a finished Daily, and shows how that went wherever its card is on screen.
@@ -566,8 +574,8 @@ async function list(d) {
 async function join(d, name) {
   const r = S.days[d]; if (!r || r.late) return null;
   if (!S.lb) { S.lb = { key: uuid(), name: '', on: 0 }; save(); } // saved before it's sent, so an entry can always be changed or deleted from here
-  const v = await call('/join', { d, key: S.lb.key, name: name || S.lb.name || '', a: r.res.map(x => (x.t ? [krab(x.n), x.ai ? 1 : 0, x.g] : null)) }, 15000);
-  if (v && v.name && S.lb && S.days[d]) { S.lb.name = v.name; S.lb.on = 1; S.days[d].lb = 2; save(); } return v;
+  const v = await call('/join', { d, key: S.lb.key, name: name || S.lb.name || '', a: r.res.map(x => (x.t ? [krab(x.n), x.ai ? 1 : 0, x.g] : null)), ...(S.set.vid ? r.vid && { vid: 1 } : { vid: 0 }) }, 15000); // vid: see join() in worker/src.mjs
+  if (v && v.name && S.lb && S.days[d]) { S.lb.name = v.name; S.lb.on = 1; S.days[d].lb = 2; if (v.off) S.set.vid = 0; save(); } return v;
 }
 const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (+c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (+c / 4)))).toString(16)));
 async function loadBoard(d) {
@@ -687,13 +695,14 @@ const acts = {
   surprise: () => { trying = randomFit(); keepFit(); shelf(); showFit(); say(`New outfit: ${kit('cut').n}, ${kit('fit').n}.`); }, undo: () => { trying = { ...cameIn }; keepFit(); shelf(); showFit(); say('Back to what you came in wearing.'); },
   savefit: () => { if (S.fits.length < FITS) S.fits.push({ ...S.look }); save(); shelf(); say('Outfit saved.'); const b = $(`[data-act="fit:${S.fits.length - 1}"]`); if (b) b.focus({ preventScroll: true }); }, fit: i => { trying = whole(S.fits[i]); keepFit(); showFit(); say(`Wearing outfit ${+i + 1}.`); }, unfit: i => { S.fits.splice(+i, 1); save(); shelf(); say('Outfit removed.'); const b = $('.fits button'); if (b) b.focus({ preventScroll: true }); },
   report: () => { const r = run(), p = prompt(r), l = [...new Set([...r.rej.map(x => x[0]), r.res[r.i].t ? '' : r.res[r.i].g].filter(Boolean))]; dialog('Which one should have counted?', `<p>${esc(p.q)}</p><div class="opts one">${l.map((a, i) => `<label><input type="radio" name="rep" value="${i}" ${i ? '' : 'checked'}>${esc(a)}</label>`).join('')}</div><p id="repm" role="status"></p>`, async () => { const m = $('#repm'), a = l[+$('#dlg [name=rep]:checked').value]; const v = await call('/report', { id: p.id, a }); if (!v || !v.ok) { m.textContent = 'Couldn’t send that. Try again.'; return false; } toast('Thanks. We’ll take a look.'); }, 'Send', 'Cancel'); },
-  rename: () => dialog('Change your name', '<p>Up to 18 letters or numbers. Leave it blank for a random one. Please don’t use your real name.</p><label class="sr" for="nn">New name</label><input id="nn" maxlength="18" autocomplete="off"><p id="nnm" role="status"></p>', async () => { const v = await call('/rename', { key: S.lb.key, name: $('#nn').value.trim() }); if (v && v.name && S.lb) { S.lb.name = v.name; save(); render(); toast(`You’re now ${v.name}.`); } else { $('#nnm').textContent = v && v.e ? v.e : 'The leaderboard isn’t answering.'; return false; } }, 'Change', 'Cancel'),
+  gotit: () => { S.seen.vid = 1; save(); render(); }, novids: async () => { if (await film(0)) { render(); toast('You won’t be in our videos. You can change this in Settings.'); } },
+  rename: () => dialog(named() ? 'Change your name' : 'Pick a name', '<p>Up to 18 letters or numbers. Leave it blank for a random one. Please don’t use your real name.</p><label class="sr" for="nn">New name</label><input id="nn" maxlength="18" autocomplete="off"><p id="nnm" role="status"></p>', async () => { if (!S.lb) { S.lb = { key: uuid(), name: '', on: 0 }; save(); } const v = await call('/rename', { key: S.lb.key, name: $('#nn').value.trim() }); if (v && v.name && S.lb) { S.lb.name = v.name; S.lb.on = 1; save(); render(); toast(`You’re now ${v.name}.`); } else { $('#nnm').textContent = v && v.e ? v.e : 'The leaderboard isn’t answering.'; return false; } }, 'Save', 'Cancel'),
   list: d => list(d),
-  unjoin: () => dialog('Leave the leaderboard?', '<p>Your name and every score you’ve listed come off the board now, and new ones stay off it. To join in again, tick “List my score” on the home screen.</p>', async () => { const v = await call('/leave', { key: S.lb.key }); if (!v || !v.ok) { toast('Couldn’t reach the leaderboard. Try again later.'); return; } S.lb = null; S.auto = 0; for (const k in S.days) if (S.days[k].lb) S.days[k].lb = 0; save(); render(); }, 'Leave', 'Stay'),
+  unjoin: () => dialog('Leave the leaderboard?', '<p>Your name and every score you’ve listed come off the board now, and new ones stay off it. You won’t be in any new videos. To join in again, tick “List my score” on the home screen.</p>', async () => { const v = await call('/leave', { key: S.lb.key }); if (!v || !v.ok) { toast('Couldn’t reach the leaderboard. Try again later.'); return; } S.lb = null; S.auto = 0; for (const k in S.days) if (S.days[k].lb) S.days[k].lb = 0; save(); render(); }, 'Leave', 'Stay'),
   backup: () => dialog('Keep this file private', `<p>It holds everything you’ve typed${S.lb ? ', and the key to your name on the leaderboard' : ''}. Use it to move to another phone or browser. To show off a climb, share its picture.</p><p>Reporting a problem? ${link('Save a copy without those', 'support')}</p>`, () => saveCopy(S, 'crimpossible'), 'Save a copy', 'Cancel'),
   support: () => { $('#dlg').close(); saveCopy(JSON.parse(JSON.stringify({ ...S, lb: null, open: {} }, (k, v) => (k === 'g' ? '' : v && typeof v === 'object' && v.res ? { ...v, res: v.res.map(x => ({ ...x, ...(x.ai && { n: 'An answer the AI let in' }), ...(x.u && { u: 'Not checked' }) })) } : v))), 'crimpossible-support'); },
   install: async () => { if (installEvt) { installEvt.prompt(); await installEvt.userChoice; installEvt = null; render(); } },
-  wipe: () => dialog('Delete everything?', `<p>Your ${plural(dayRecs().length, 'route')}, streak, chalk and kit will be gone for good.${S.lb ? ' Your leaderboard name goes too.' : ''}</p>`, async () => { if (S.lb) { const v = await call('/leave', { key: S.lb.key }); if (!v || !v.ok) { toast('Couldn’t reach the leaderboard to remove your name, so nothing was deleted. Try again later.'); return; } } forget(); try { for (const k of ['', '.draft', '.draft.daily', '.draft.other', '.broken']) store.removeItem(KEY + k); } catch (e) {} go('home'); toast('All gone. Fresh start.'); }, 'Delete it all', 'Keep it'),
+  wipe: () => dialog('Delete everything?', `<p>Your ${plural(dayRecs().length, 'route')}, streak, chalk and kit will be gone for good.${S.lb ? ' Your leaderboard name goes too, and you won’t be in any new videos.' : ''}</p>`, async () => { if (S.lb) { const v = await call('/leave', { key: S.lb.key }); if (!v || !v.ok) { toast('Couldn’t reach the leaderboard to remove your name, so nothing was deleted. Try again later.'); return; } } forget(); try { for (const k of ['', '.draft', '.draft.daily', '.draft.other', '.broken']) store.removeItem(KEY + k); } catch (e) {} go('home'); toast('All gone. Fresh start.'); }, 'Delete it all', 'Keep it'),
   egg: k => egg(k), 'dlg-no': () => $('#dlg').close(), 'dlg-ok': async () => { const r = dlgOk ? await dlgOk() : null; if (r === false) return; $('#dlg').close(); const g = $('#guess'); if (g) g.focus({ preventScroll: true }); },
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b || !sync()) return; const [k, ...a] = b.dataset.act.split(':'); if (acts.hasOwnProperty(k)) acts[k](...a); });
@@ -705,14 +714,18 @@ document.addEventListener('submit', e => {
 });
 document.addEventListener('input', e => { if (e.target.id !== 'guess') return; draftSet(e.target.value); if (sug) { sug = null; tell(''); } });
 document.addEventListener('mousedown', e => { if (e.target.closest('.yn')) e.preventDefault(); }); // the box keeps the cursor, so a phone's keyboard stays up
-document.addEventListener('change', e => {
-  const t = e.target; if (!sync()) return; if ('lb' in t.dataset) { S.auto = t.checked ? 1 : 0; save(); }
-  if (t.dataset.set) { S.set[t.dataset.set] = t.checked ? 1 : 0; save(); document.body.classList.toggle('rm', calm()); if (t.dataset.set === 'snd') sfx.clack(4); if (t.dataset.set === 'flat') { dropGym(); if (!t.checked) loadGym(); } if (t.dataset.set === 'mute' && $('[data-lb]')) $('[data-lb]').checked = wants(); }
+document.addEventListener('change', async e => {
+  const t = e.target; if (!sync()) return; const k = t.dataset.set; if ('lb' in t.dataset) { S.auto = t.checked ? 1 : 0; save(); }
+  if (k === 'vid' || (k === 'mute' && t.checked && S.set.vid)) { // these two have to reach the server before they count
+    const on = t.checked; if (film.busy) { t.checked = !on; return; } film.busy = true; const done = await film(k === 'vid' && on ? 1 : 0); film.busy = false; if (!done) { t.checked = !on; return; }
+  }
+  if (k && k !== 'vid') { S.set[k] = t.checked ? 1 : 0; save(); document.body.classList.toggle('rm', calm()); if (k === 'snd') sfx.clack(4); if (k === 'flat') { dropGym(); if (!t.checked) loadGym(); } }
+  if (k === 'mute' || k === 'vid') { const v = $('[data-set=vid]'), b = $('#lbx'); if (v) { v.checked = !!S.set.vid; v.disabled = !!S.set.mute; } if (b) b.outerHTML = listBox(); }
   if (t.id === 'restore' && t.files[0]) t.files[0].text().then(x => { let o; try { o = JSON.parse(x); } catch (_) {} if (isSave(o)) for (const k in o.days) if (!/^\d{4}-\d\d-\d\d$/.test(k)) delete o.days[k]; if (!isSave(o)) return dialog('That isn’t a Crimpossible copy', '<p>Choose the file you saved from this page. It’s called crimpossible, then a date.</p>'); if (!isWhole(o)) return dialog('That copy is damaged', '<p>Part of it is missing or broken, so it wasn’t loaded. Nothing here has changed.</p>'); dialog('Load this copy?', `<p>It has ${plural(Object.keys(o.days).length, 'route')} in it. It replaces everything saved in this browser.</p>`, () => loadCopy(JSON.stringify(o).replace(/[<>]/g, '')), 'Load it', 'Cancel'); t.value = ''; });
 });
 // It only counts as loaded once it has been read back and drawn. If anything goes wrong, the save that was here goes back.
 function loadCopy(raw) {
-  let was = null; try { was = store.getItem(KEY); store.setItem(KEY, raw); if (store.getItem(KEY) !== raw) throw 0; forget(); S = read(); draftSet('', 'daily'); draftSet('', 'other'); go('home'); toast('Progress loaded.'); }
+  let was = null; try { was = store.getItem(KEY); store.setItem(KEY, raw); if (store.getItem(KEY) !== raw) throw 0; forget(); S = read(); draftSet('', 'daily'); draftSet('', 'other'); go('home'); toast('Progress loaded.'); if (!S.set.vid) film(0); /* a copy from when videos were off: the server hears too */ }
   catch (e) { try { if (was === null) store.removeItem(KEY); else store.setItem(KEY, was); } catch (_) {} S = was === null ? S : read(); go('settings'); dialog('Couldn’t load that copy', '<p>This browser wouldn’t save it. It may be out of space. What you had before is still here.</p>'); return false; }
 }
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.repeat && e.target.id === 'guess') return e.preventDefault(); if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role=button]')) { e.preventDefault(); const [k, a] = e.target.dataset.act.split(':'); if (sync()) acts[k](a); } if (e.key === 'Escape' && !$('#dlg').open && !['home', 'play'].includes(cur.s)) go('home'); });

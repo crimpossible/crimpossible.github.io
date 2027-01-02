@@ -34,26 +34,26 @@
 <!-- Someone who has played before gets their own words a moment later, so the first-visit words below don't flash up for them. -->
 <script>try { if (localStorage['crimpossible.v1'] || /[?&]beat=/.test(location.search)) document.documentElement.className = 'back'; } catch (e) {}</script>
 <noscript><style>#app button, .tick { display: none !important; }</style></noscript>
-<link rel="stylesheet" href="styles.css?v=1.14.0">
+<link rel="stylesheet" href="styles.css?v=1.15.0">
 </head>
 <body data-screen="home">
 <main id="app">
 <!-- The first-visit home screen, word for word, until game.js draws the real one in its place. tests/game.test.cjs checks that the two match. -->
 <section class="top pre"><header class="brand"><h1 tabindex="-1" class="mark"><span class="tape tk e3" style="--n:12">Crimpossible</span></h1><button type="button" class="ico" data-act="go:settings" aria-label="Settings"><span class="tape tw e3" style="--n:0"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></span></button></header>
 <div class="stage"><p class="head"><span class="tape tw e2 big" style="--n:13">Find the hold</span> <span class="tape tw e2 big" style="--n:11">nobody else</span> <span class="tape tw e1 big" style="--n:6">grabs.</span></p></div>
-<div class="sheet cta"><p>A daily climbing quiz. Seven prompts, 25 seconds each: the rarer your right answer, the smaller the hold and the bigger the score.</p><noscript><p><b>The game needs JavaScript.</b> Turn it on in your browser settings to play.</p></noscript><label class="tick"><input type="checkbox" data-lb autocomplete="off" checked><span><b>List my score under a random name</b><small>Others on the board can compare answers with you. Untick to climb privately.</small></span></label><button type="button" class="go" data-act="daily">Climb today’s route</button><div class="links"><button type="button" class="link" data-act="go:practice">Bouldering</button><button type="button" class="link" data-act="go:archive">Archive</button><button type="button" class="link" data-act="go:log">Logbook</button><button type="button" class="link" data-act="go:locker">Locker</button><button type="button" class="link" data-act="go:board">Leaderboard</button><a class="link" href="how-to-play.html">How to play</a></div></div></section>
+<div class="sheet cta"><p>A daily climbing quiz. Seven prompts, 25 seconds each: the rarer your right answer, the smaller the hold and the bigger the score.</p><noscript><p><b>The game needs JavaScript.</b> Turn it on in your browser settings to play.</p></noscript><div id="lbx"><label class="tick"><input type="checkbox" data-lb autocomplete="off" checked><span><b>List my score under a random name</b><small>Your name and score may appear in our videos. Change your name or untick to climb privately. Others listed can compare answers with you.</small></span></label><button type="button" class="link" data-act="rename">Pick a name</button></div><button type="button" class="go" data-act="daily">Climb today’s route</button><div class="links"><button type="button" class="link" data-act="go:practice">Bouldering</button><button type="button" class="link" data-act="go:archive">Archive</button><button type="button" class="link" data-act="go:log">Logbook</button><button type="button" class="link" data-act="go:locker">Locker</button><button type="button" class="link" data-act="go:board">Leaderboard</button><a class="link" href="how-to-play.html">How to play</a></div></div></section>
 <footer class="floor"><button type="button" class="dog" data-act="egg:dog" aria-label="A dog asleep on the crash mat"><svg viewBox="100 20 230 90" aria-hidden="true"><pattern id="dogp" width="34" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)"><path d="M0,0H34V26H0Z" fill="#8a4f1f" opacity="0.5"/><path d="M3,5h15M22,11h10M6,18h9M20,22h12" stroke="#8a4f1f" stroke-width="3.4" stroke-linecap="round" opacity="0.3"/></pattern><g id="dog" stroke="#1b1440" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M158,62q-20,3 -26,-9q-2,-6 5,-5q8,7 22,2Z" fill="#e8a85c" class="tail"/><path d="M150,68q-5,-29 28,-31q24,-2 40,4q16,8 14,27Z" fill="#e8a85c"/><path d="M152,67q0,-9 5,-15q30,18 72,4q3,5 3,11Z" fill="url(#dogp)" stroke="none"/><path d="M160,68q2,-15 18,-15q15,1 16,15Z" fill="#e8a85c"/><path d="M206,68q0,-7 8,-7h22q7,0 7,7Z" fill="#fff3e0"/><path d="M222,55q-3,-25 20,-26q20,0 24,15q12,1 12,11q-1,11 -14,11h-26q-14,0 -16,-11Z" fill="#e8a85c"/><path d="M262,45q16,-1 16,10q-1,11 -14,11h-12q-3,-17 10,-21Z" fill="#fff3e0"/><path d="M230,32q-13,3 -11,24q9,5 15,-6q4,-10 2,-17Z" fill="#b8743a"/><path d="M244,48q4,4 9,0M262,59q5,2 9,-1" fill="none"/><ellipse cx="274" cy="49" rx="4.4" ry="3.6" fill="#1b1440"/></g><path d="M284,38h9l-9,10h9M298,24h12l-12,13h12" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg></button><p>Crimpossible is free, with no sign-up. Hold sizes are our own estimate of how rare an answer is, not live player data.</p><p><a href="climbing-holds/">Types of climbing holds</a> <a href="climbing-terms/">Climbing terms</a> <a href="climbing-grades/">Climbing grades</a> <a href="climbing-quiz/">Climbing quiz</a> <a href="how-to-play.html">How to play</a> <a href="privacy.html">Privacy</a></p><p>Found a bug, or a right answer we missed? <a href="mailto:crimpossible.game@gmail.com">crimpossible.game@gmail.com</a></p></footer>
 </main>
 <div id="live" class="sr" aria-live="polite"></div>
 <div id="toast" role="status"></div>
 <dialog id="dlg" aria-labelledby="dlg-h"></dialog>
-<script src="prompts.js?v=1.14.0"></script>
-<script src="engine.js?v=1.14.0"></script>
-<script src="glossary.js?v=1.14.0"></script>
-<script src="art.js?v=1.14.0"></script>
-<script src="wardrobe.js?v=1.14.0"></script>
-<script src="config.js?v=1.14.0"></script>
-<script src="game.js?v=1.14.0"></script>
+<script src="prompts.js?v=1.15.0"></script>
+<script src="engine.js?v=1.15.0"></script>
+<script src="glossary.js?v=1.15.0"></script>
+<script src="art.js?v=1.15.0"></script>
+<script src="wardrobe.js?v=1.15.0"></script>
+<script src="config.js?v=1.15.0"></script>
+<script src="game.js?v=1.15.0"></script>
 <!-- Just after an update, a slow phone can pair this page with an older saved game.js, which can't start without bank.js. The new one is on its way by then, so load the page again, three times at most. -->
 <script>try { N; sessionStorage.removeItem('again'); } catch (e) { try { const n = +sessionStorage.again || 0; if (n < 3) { sessionStorage.again = n + 1; setTimeout(() => location.reload(), 3000); } } catch (_) {} }</script>
 </body>

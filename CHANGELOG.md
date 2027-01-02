@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.15.0
+
+**The Worker needs pasting in first**, before the site goes live. It makes its two new tables by itself.
+
+- Leaderboard names, scores, grades and places can be used in videos. Players are told beside “Climb today’s route”, and anyone who has played before gets a note once.
+- Only climbs started after those words were on the screen can ever be used with a name. Nothing from before this version can.
+- “Show me in videos” in Settings, on at first, and kept by the server. Turning it off covers every past route, and turning it back on only counts for later ones. Leaving the leaderboard, “Don’t count this device” and “Delete everything” take a player out too.
+- The name can be changed beside the box on the home screen, and a new player can pick one before their first climb. The checks on names are the same.
+- `stats.html` has a Videos tab: one route or seven days, with the names that can be used, and answer totals. There are no totals under 10 finishers, and no answer that fewer than 3 people caught.
+- The privacy page says all of this.
+
 ## 1.14.0
 
 The Worker doesn't need pasting in.

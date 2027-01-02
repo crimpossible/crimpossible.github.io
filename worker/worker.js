@@ -191,6 +191,8 @@ const SETUP = [
   'CREATE TABLE IF NOT EXISTS scores (day TEXT NOT NULL, player INTEGER NOT NULL, score INTEGER NOT NULL, at INTEGER NOT NULL, a TEXT NOT NULL, PRIMARY KEY (day, player))',
   'CREATE INDEX IF NOT EXISTS scores_rank ON scores (day, score DESC, at)', 'CREATE INDEX IF NOT EXISTS scores_player ON scores (player)',
   'CREATE TABLE IF NOT EXISTS reports (id INTEGER NOT NULL, a TEXT NOT NULL, n INTEGER NOT NULL, day TEXT NOT NULL, PRIMARY KEY (id, a))',
+  // Who can be named in a video. video_ok: one row for each score whose player had been told about videos before they climbed. No row means never, so nothing from before videos can get in. video_off: the scrambled keys of players who have turned videos off.
+  'CREATE TABLE IF NOT EXISTS video_ok (player INTEGER NOT NULL, day TEXT NOT NULL, PRIMARY KEY (player, day))', 'CREATE TABLE IF NOT EXISTS video_off (h TEXT PRIMARY KEY)',
 ];
 let ready = null;
 const db = async env => { if (!ready) ready = env.DB.batch(SETUP.map(q => env.DB.prepare(q))).catch(e => { ready = null; throw e; }); await ready; return env.DB; };
@@ -332,7 +334,8 @@ const NOUN = 'Gecko Goat Squirrel Lizard Marmot Ibex Spider Badger Otter Pigeon 
 const pick = l => l[crypto.getRandomValues(new Uint32Array(1))[0] % l.length];
 const hash = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, '0')).join('');
 const UUID = /^[0-9a-f]{8}-[0-9a-f-]{27}$/;
-async function me(env, key) { if (typeof key !== 'string' || !UUID.test(key)) return null; return (await db(env)).prepare('SELECT id, name FROM players WHERE h = ?').bind(await hash(key)).first(); }
+const isKey = key => typeof key === 'string' && UUID.test(key);
+async function me(env, key) { if (!isKey(key)) return null; return (await db(env)).prepare('SELECT id, name FROM players WHERE h = ?').bind(await hash(key)).first(); }
 async function setName(env, key, name) { // returns {id, name} or {e}
   const x = await db(env), h = await hash(key), had = await me(env, key); name = String(name || '').trim().replace(/\s+/g, ' ');
   if (had && name === had.name) return had;
@@ -356,21 +359,30 @@ async function tally(env, d, a) {
   return { score, a: out };
 }
 async function join(env, b) {
-  if (!DAY_RE.test(b.d) || !near(b.d, 1) || typeof b.key !== 'string' || !UUID.test(b.key)) return bad();
+  if (!DAY_RE.test(b.d) || !near(b.d, 1) || !isKey(b.key)) return bad();
   const r = await tally(env, b.d, b.a); if (!r) return { e: 'Those answers don’t add up with today’s route. Reload the game and try again.' };
   if (r.wait) return { e: 'We’re still checking one of your answers. Try again in a moment.', wait: 1 };
   const w = (await me(env, b.key)) || await setName(env, b.key, b.name); if (w.e) return w; // someone who already has a name keeps it: only /rename changes it
-  const x = await db(env), old = !(await x.prepare("SELECT 1 AS y FROM counts WHERE kind = 'board' AND day = ? LIMIT 1").bind(b.d).first()); await x.batch([
+  const x = await db(env), h = await hash(b.key), old = !(await x.prepare("SELECT 1 AS y FROM counts WHERE kind = 'board' AND day = ? LIMIT 1").bind(b.d).first()); const done = await x.batch([
+    // b.vid: 1 the player was told about videos before this climb, 0 they've turned videos off, anything else (an older game) they weren't told. Only a brand new score can be let in, and never one from somebody who has turned videos off
+    ...(b.vid === 0 ? hide(x, h) : b.vid === 1 ? [x.prepare('INSERT OR IGNORE INTO video_ok SELECT ?1, ?2 WHERE NOT EXISTS (SELECT 1 FROM scores WHERE day = ?2 AND player = ?1) AND NOT EXISTS (SELECT 1 FROM video_off WHERE h = ?3)').bind(w.id, b.d, h)] : []),
     ...(old ? [x.prepare("INSERT INTO counts SELECT 'board', ?1, score, COUNT(*), 0, 0 FROM scores WHERE day = ?1 AND NOT EXISTS (SELECT 1 FROM counts WHERE kind = 'board' AND day = ?1) GROUP BY score").bind(b.d)] : []), // the first join of a day, in case the day began before scores were counted
     x.prepare("INSERT INTO counts SELECT 'board', ?1, ?3, 1, 0, 0 WHERE NOT EXISTS (SELECT 1 FROM scores WHERE day = ?1 AND player = ?2) ON CONFLICT (kind, day, a) DO UPDATE SET n = n + 1").bind(b.d, w.id, String(r.score)),
-    x.prepare('INSERT OR IGNORE INTO scores VALUES (?, ?, ?, ?, ?)').bind(b.d, w.id, r.score, Date.now(), JSON.stringify(r.a))]); return { name: w.name };
+    x.prepare('INSERT OR IGNORE INTO scores VALUES (?, ?, ?, ?, ?)').bind(b.d, w.id, r.score, Date.now(), JSON.stringify(r.a)),
+    x.prepare('SELECT 1 AS y FROM video_off WHERE h = ?').bind(h)]); return { name: w.name, ...(done[done.length - 1].results.length && { off: 1 }) }; // off: the same player on another phone hears that videos are turned off
+}
+// Out of videos, old and new. Turning them back on only counts for later climbs, because the rows are gone.
+const hide = (x, h) => [x.prepare('INSERT OR IGNORE INTO video_off VALUES (?)').bind(h), x.prepare('DELETE FROM video_ok WHERE player IN (SELECT id FROM players WHERE h = ?)').bind(h)];
+async function videos(env, b) {
+  if (!isKey(b.key) || (b.on !== 0 && b.on !== 1)) return bad(); const x = await db(env), h = await hash(b.key); // kept by key, so it holds even if their first score is still on its way
+  await (b.on ? x.prepare('DELETE FROM video_off WHERE h = ?').bind(h).run() : x.batch(hide(x, h))); return { ok: 1 };
 }
 // How many climbers got each score that day, kept in counts as kind 'board'. Reading everyone's score each time would use up the free allowance at about 1,100 finishers a day.
 async function spread(x, d) {
   const { results } = await x.prepare("SELECT CAST(a AS INTEGER) AS s, n FROM counts WHERE kind = 'board' AND day = ?").bind(d).all();
   return results.length ? results : (await x.prepare('SELECT score AS s, COUNT(*) AS n FROM scores WHERE day = ? GROUP BY score').bind(d).all()).results; // a day from before scores were counted
 }
-const unlist = (x, id) => x.batch([x.prepare("UPDATE counts SET n = n - 1 WHERE kind = 'board' AND (day, a) IN (SELECT day, CAST(score AS TEXT) FROM scores WHERE player = ?)").bind(id), x.prepare('DELETE FROM scores WHERE player = ?').bind(id), x.prepare('DELETE FROM players WHERE id = ?').bind(id)]);
+const unlist = (x, id) => x.batch([x.prepare("UPDATE counts SET n = n - 1 WHERE kind = 'board' AND (day, a) IN (SELECT day, CAST(score AS TEXT) FROM scores WHERE player = ?)").bind(id), x.prepare('DELETE FROM scores WHERE player = ?').bind(id), x.prepare('DELETE FROM video_ok WHERE player = ?').bind(id), x.prepare('DELETE FROM players WHERE id = ?').bind(id)]);
 async function board(env, b) {
   if (!DAY_RE.test(b.d)) return bad(); const x = await db(env), w = await me(env, b.key);
   const { results } = await x.prepare('SELECT p.id, p.name, s.score FROM scores s JOIN players p ON p.id = s.player WHERE s.day = ? ORDER BY s.score DESC, s.at LIMIT 50').bind(b.d).all();
@@ -384,11 +396,25 @@ async function compare(env, b) { // answers are only shown to someone whose own 
   const r = await x.prepare('SELECT p.name, s.score, s.a FROM scores s JOIN players p ON p.id = s.player WHERE s.day = ? AND p.id = ?').bind(b.d, b.id).first(); if (!r) return { e: 'gone' };
   return { name: r.name, score: r.score, a: JSON.parse(r.a).map(v => v && [v[0], v[1]]) };
 }
-async function leave(env, b) { const w = await me(env, b.key); if (w) await unlist(await db(env), w.id); return { ok: 1 }; }
+async function leave(env, b) { const w = await me(env, b.key), x = await db(env); if (w) await unlist(x, w.id); if (isKey(b.key)) await x.prepare('DELETE FROM video_off WHERE h = ?').bind(await hash(b.key)).run(); return { ok: 1 }; }
 async function report(env, b) {
   const a = typeof b.a === 'string' ? b.a.trim() : ''; if (!int(b.id, 1, 1e6) || !a || a.length > 120) return bad(); const x = await db(env);
   if ((await x.prepare('SELECT COUNT(*) AS n FROM reports WHERE day = ?').bind(today()).first('n')) > 400) return { ok: 1 };
   await x.prepare('INSERT INTO reports VALUES (?, ?, 1, ?) ON CONFLICT (id, a) DO UPDATE SET n = n + 1').bind(b.id, a.toLowerCase(), today()).run(); return { ok: 1 };
+}
+
+// ---- one route for a video, for the owner only ----
+// Names with scores, and answers as totals, with nothing joining the two: scores.a, which has each player's answers, is never read here.
+const CROWD = 10, SHARED = 3; // no answer totals until this many have finished the route, and never an answer fewer than this many caught: beside a list of names and scores, a rare catch can point at somebody
+async function video(env, d) {
+  const B = await bank(env), day = DAY_RE.test(d) && d <= today() && dailyFor(B, d); if (!day) return { e: 'There’s no route that day.' };
+  const x = await db(env), max = maxFor({ byId: B }, day.ids), all = await spread(x, d), rank = s => 1 + all.reduce((t, r) => t + (r.s > s ? r.n : 0), 0);
+  const { results: who } = await x.prepare('SELECT p.name, s.score FROM scores s JOIN video_ok v ON v.player = s.player AND v.day = s.day JOIN players p ON p.id = s.player WHERE s.day = ? AND NOT EXISTS (SELECT 1 FROM video_off o WHERE o.h = p.h) ORDER BY s.score DESC, s.at').bind(d).all();
+  const finishers = (await x.prepare("SELECT n FROM counts WHERE kind = 'done' AND day = ? AND a = ''").bind(d).first('n')) || 0, enough = finishers >= CROWD;
+  const { results: said } = enough ? await x.prepare(`SELECT kind, a, n FROM counts WHERE day = ? AND kind IN (${day.ids.map(i => `'said${i}'`).join(', ')}) ORDER BY n DESC, a`).bind(d).all() : { results: [] };
+  return { day: d, n: day.n, finishers, board: all.reduce((t, r) => t + r.n, 0), crowd: CROWD, shared: SHARED, enough,
+    people: who.map(p => ({ place: rank(p.score), name: p.name, score: p.score, grade: gradeOf(p.score, max) })),
+    prompts: day.ids.map(id => { const p = B.get(id), l = said.filter(r => r.kind === 'said' + id && p.a.some(a => a[0] === r.a)); return { q: p.q, answers: l.filter(r => r.n >= SHARED).map(r => ({ a: r.a, n: r.n })), hidden: l.filter(r => r.n < SHARED).length }; }) };
 }
 
 // ---- owner's stats page ----
@@ -402,6 +428,7 @@ async function admin(req, env, b, ip) {
   if (b.do === 'report' && int(b.id, 1, 1e6)) { await x.prepare('DELETE FROM reports WHERE id = ? AND a = ?').bind(b.id, String(b.a)).run(); return [{ ok: 1 }]; }
   if (b.do === 'player' && int(b.id, 1, 1e9)) { if (b.v === 'rename') { let n; do n = pick(ADJ) + ' ' + pick(NOUN) + ' ' + (10 + crypto.getRandomValues(new Uint32Array(1))[0] % 90); while (n.length > 21); await x.prepare('UPDATE players SET name = ?, lname = ?, flags = 0 WHERE id = ?').bind(n, n.toLowerCase().replace(/ /g, ''), b.id).run(); } else if (b.v === 'remove') await unlist(x, b.id); else await x.prepare('UPDATE players SET flags = 0 WHERE id = ?').bind(b.id).run(); return [{ ok: 1 }]; }
   if (b.do === 'said' && int(b.id, 1, 1e6)) return [{ said: (await x.prepare('SELECT a, SUM(n) AS n FROM counts WHERE kind = ? GROUP BY a ORDER BY n DESC').bind('said' + b.id).all()).results }];
+  if (b.do === 'video') return [await video(env, b.day)];
   const from = addDays(today(), -Math.min(90, num(b.days, 30))), q = (s, ...v) => x.prepare(s).bind(...v).all().then(r => r.results);
   const [counts, news, matches, wrongs, reports, players, flagged] = await Promise.all([
     q("SELECT kind, day, a, n, total, top FROM counts WHERE day >= ? AND kind IN ('start', 'done', 'share', 'left', 'band', 'streak', 'tier', 'ai', 'fail', 'ms')", from), q("SELECT k, id, a, uses, day FROM verdicts WHERE v = 'new' AND done = 0 ORDER BY uses DESC, day DESC LIMIT 300"), q("SELECT k, id, a, n, uses, day FROM verdicts WHERE v = 'match' AND done = 0 ORDER BY uses DESC, day DESC LIMIT 300"), q("SELECT k, id, a, uses, day FROM verdicts WHERE v = 'wrong' AND done = 0 ORDER BY uses DESC, day DESC LIMIT 200"),
@@ -418,7 +445,7 @@ export default {
     const site = (() => { try { return new URL(env.SITE).origin; } catch (e) { return ''; } })(), from = req.headers.get('origin') || '', H = { 'access-control-allow-origin': site, vary: 'origin', 'cache-control': 'no-store', 'content-type': 'application/json' };
     const send = (v, s = 200) => new Response(JSON.stringify(v), { status: s, headers: H }), path = new URL(req.url).pathname;
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...H, 'access-control-allow-methods': 'POST', 'access-control-allow-headers': 'content-type' } });
-    if (req.method === 'GET') return send({ ok: 1, game: 'Crimpossible', version: '1.14.0', set: { SITE: !!site, DB: !!env.DB, ANTHROPIC_API_KEY: !!env.ANTHROPIC_API_KEY, ADMIN_KEY: String(env.ADMIN_KEY || '').trim().length > 11 } });
+    if (req.method === 'GET') return send({ ok: 1, game: 'Crimpossible', version: '1.15.0', set: { SITE: !!site, DB: !!env.DB, ANTHROPIC_API_KEY: !!env.ANTHROPIC_API_KEY, ADMIN_KEY: String(env.ADMIN_KEY || '').trim().length > 11 } });
     if (req.method !== 'POST') return send({ e: 'method' }, 405);
     if (!site || from !== site) return send({ e: 'origin' }, 403);
     if (!env.DB) return send({ e: 'no database' }, 503);
@@ -429,8 +456,8 @@ export default {
     const wait = path === '/check' ? limited(ip, 'c', R) : limited(ip, 'o', 90); if (wait) return send({ v: 'off', e: 'Slow down a little.', wait }, 429);
     try {
       if (path === '/admin') { const [v, s] = await admin(req, env, b, ip); return send(v, s || 200); }
-      const f = { '/': () => ({ ok: 1 }), '/check': () => check(env, ctx, b), '/ping': () => ping(env, b), '/join': () => join(env, b), '/board': () => board(env, b), '/compare': () => compare(env, b), '/leave': () => leave(env, b), '/report': () => report(env, b),
-        '/rename': async () => ((await me(env, b.key)) ? setName(env, b.key, b.name).then(w => (w.e ? w : { name: w.name })) : { e: 'Join the board first.' }),
+      const f = { '/': () => ({ ok: 1 }), '/check': () => check(env, ctx, b), '/ping': () => ping(env, b), '/join': () => join(env, b), '/board': () => board(env, b), '/compare': () => compare(env, b), '/leave': () => leave(env, b), '/videos': () => videos(env, b), '/report': () => report(env, b),
+        '/rename': async () => { if (!isKey(b.key)) return bad(); const w = await setName(env, b.key, b.name); return w.e ? w : { name: w.name }; }, // also picks a first name, before any score is up
         '/badname': async () => { if (!int(b.id, 1, 1e9)) return bad(); await (await db(env)).prepare('UPDATE players SET flags = flags + 1 WHERE id = ?').bind(b.id).run(); return { ok: 1 }; } }[path];
       if (!f) return send({ e: 'not found' }, 404); const v = await f(); return send(v, v.status || 200);
     } catch (e) { console.log(path, String(e)); return send({ v: 'off', e: 'The server had a problem.' }, 500); }

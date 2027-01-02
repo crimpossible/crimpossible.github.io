@@ -4,6 +4,8 @@
 
 **Done on 25 December 2026:** the Worker was updated to the `worker/worker.js` of version 1.7.0, and the AI checker, the leaderboard and the block on other sites were tested with it. **Done on 26 December 2026:** the `worker/worker.js` of version 1.10.0 is in place (the retest saw https://crimpossible.giffen-game.workers.dev/ say `"version":"1.10.0"`). Version 1.11.0 doesn't need pasting in: nothing the Worker does has changed.
 
+**To do for version 1.15.0 (videos), in this order:** 1. Cloudflare: open the Worker, **Edit code**, delete everything, paste in the whole of `worker/worker.js` and press **Deploy**. Nothing to do in the database: two small tables appear by themselves. 2. Open the Worker's address and check it says `"version":"1.15.0"`. 3. Only then merge the site. If the site went first, the videos switch and picking a first name wouldn't work until the Worker caught up.
+
 The game works without steps 2 to 5; they switch on the AI checker, leaderboard and stats. Ask Claude to do anything marked **Claude**. Never paste a key into a chat.
 
 ## 1. Give the game its own address ✅
