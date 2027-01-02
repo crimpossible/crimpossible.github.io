@@ -9,6 +9,8 @@ const put = (html, o = {}) => { const e = document.createElement('div'); e.class
   const r = e.getBoundingClientRect(); if (r.left < 8 || r.right > 352 || r.top < 74 || r.bottom > 492 || (r.bottom > 300 && r.right > 312)) throw Error(`"${t.textContent}" is outside the safe area: ${[r.left, r.top, r.right, r.bottom].map(Math.round)}`);
   const big = o.slap === false ? 1 : o.from || 1.08; if (r.left + r.width * big > 354) throw Error(`"${t.textContent}" leaves the picture as it pops`);
   if (o.slap !== false) play(e, [{ transform: `scale(${big})`, opacity: o.from ? 1 : 0 }, { transform: 'none', opacity: 1 }], { duration: o.ms || 200, easing: 'cubic-bezier(.2,1.5,.4,1)', delay: (o.wait || 0) * 1000 }); return e; };
+// an outfit by the names in wardrobe.js
+const wear = o => Object.fromEntries(Object.entries(o).map(([k, v]) => { const i = typeof v === 'number' ? v : LOOK[k].findIndex(x => (Array.isArray(x) ? x[0] : x) === v); if (i < 0) throw Error(`no ${k} called ${v}`); return [k, i]; }));
 const off = (...l) => l.flat().forEach(e => e && e.remove());
 // the points an answer really gets in the game
 const worth = (id, text, tier) => { const p = promptOf(BANK, id), j = judge(BANK, p, text); if (!('hit' in j) || p.a[j.hit][1] !== tier || p.a[j.hit][0] !== text) throw Error(`${text} on ${id} isn't a ${tier}`); return TIERS[tier]; };
@@ -19,7 +21,7 @@ async function gymAt(x, w, look = {}) {
   const base = g.S.view.climb; g.cam2 = { on: 0, k: 0, h: 1, dx: 0, dy: 0, hold: 2.1, side: 0, up: 0, hy: 0 }; g.base = base; return g;
 }
 const views = new Map(); // look.js is one object shared by all gyms, so each asks for its own camera just before it's drawn
-const camera = g => s => { const v = g.base(s, false), c = g.cam2, p = s.spots.length ? s.at(c.k) : [0, 0, 0], m = (a, b) => a + (b - a) * c.on; return { ...v, dir: [v.dir[0] + c.side * c.on, v.dir[1] + c.up * c.on, v.dir[2] ?? 1], at: [m(v.at[0] + c.dx, p[0]), m(v.at[1] + c.dy, p[1] - .1 + c.hy), .2], h: m(v.h * c.h, c.hold), w: m(v.w * c.h, c.hold * .6) }; };
+const camera = g => s => { const v = g.base(s, false), c = g.cam2, p = s.spots.length ? s.at(c.k) : [0, 0, 0], m = (a, b) => a + (b - a) * c.on; return { ...v, dir: [v.dir[0] + (c.lean || 0) + c.side * c.on, v.dir[1] + c.up * c.on, v.dir[2] ?? 1], at: [m(v.at[0] + c.dx, p[0]), m(v.at[1] + c.dy, p[1] - .1 + c.hy), .2], h: m(v.h * c.h, c.hold), w: m(v.w * c.h, c.hold * .6) }; };
 // an answer goes up: land runs when the hold is on the wall, hand when her hand is on it. One that comes while she's still moving waits its turn, as it does in the game
 const answer = (g, t, { land, hand } = {}) => { const s = g.sim, k = g.n++, t0 = T; s.ready(t); if (!s.answer(t, () => { LOG.push(`${t} on hold ${k}: asked ${t0.toFixed(2)}, lands ${T.toFixed(2)}`); snd(t ? 'clack' : 'miss', t); land && land(); }, () => { LOG.push(`  hand ${T.toFixed(2)}, hold ${s.i}`); if (s.i !== k) throw Error('the wrong hold'); if (t) snd('grab', t); hand && hand(); })) throw Error('she was busy'); return k; };
 const wall = (g, tiers, seed, n = 7) => { g.load(n, tiers, seed); g.n = tiers.length; g.cam2.on = 0; for (let i = tweens.length; i--;) if (tweens[i].g === g) tweens.splice(i, 1); }; // also a hard cut: she's settled on the last of these holds
