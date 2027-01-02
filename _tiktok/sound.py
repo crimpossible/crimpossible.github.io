@@ -23,6 +23,7 @@ for t, k, a in d['cues']:
     elif k == 'grab': noise(t, .09, .13, 250, 2200); tone(t, 120, 0, .12, 'sine', .2, 60); [tone(t, f, .05 + i * .07, .4, vol=.13) for i, f in enumerate([784, 988, 1175]) if a == 5]
     elif k == 'tick': tone(t, 900, 0, .07, 'square', .17); tone(t, 110, 0, .16, 'sine', .3, 60)
     elif k == 'no': tone(t, 140, 0, .22, 'square', .2); tone(t, 104, .1, .3, 'square', .2)
+    elif k == 'fail': tone(t, 155, 0, .34, 'sawtooth', .34, 120); tone(t, 110, .2, .55, 'sawtooth', .38, 70); tone(t, 104, .2, .5, 'square', .2, 66)
     elif k == 'thud': tone(t, 85, .04, .3, 'sine', .4, 38); noise(t + .03, .3, .09, 400, 4000, 5)
     elif k == 'miss': tone(t, 300, 0, .5, 'sine', .3, 70); noise(t, .25, .08, 500, 4000)
     elif k == 'top': [tone(t, f, i * .11, .45, vol=.2) for i, f in enumerate([392, 494, 587, 784])]
@@ -34,6 +35,7 @@ for t, k, a in d['cues']:
 L = n / SR; u = np.arange(n) / SR; room = band(L, 90, 900)[:n] * .018; k = np.linspace(0, L, int(L / .17))
 for i in range(7): f = 260 + 210 * i; r = .25 + .5 * rng.random(len(k)); r[-1] = r[0]; room += band(L, f * .8, f * 1.25)[:n] * np.interp(u, k, r) * .018 / (1 + i * .25)
 for t in np.arange(1.3, L - 1, 2.9): m = int(.25 * SR); i = int(t * SR); room[i:i + m] += np.sin(2 * np.pi * 70 * np.arange(m) / SR) * .05 * np.exp(-np.linspace(0, 8, m))
+e = np.fft.irfft(np.fft.rfft(room ** 2) * np.exp(-(np.fft.rfftfreq(n, 1 / SR) / .7) ** 2), n); room *= np.sqrt(np.mean(room ** 2) / np.maximum(e, 1e-6)) # the murmur moves, but its level holds, right up to the last frame
 out = out[:n]; out[-960:] *= np.linspace(1, 0, 960) # only the effects stop, never the room
 out = np.tanh((out + room) * 1.5) / 1.5; out *= .84 / np.abs(out).max();
 with wave.open(f'out/{name}.wav', 'wb') as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.repeat(out[:, None], 2, 1) * 32767).astype('<i2').tobytes())

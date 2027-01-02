@@ -13,7 +13,7 @@ const put = (html, o = {}) => { const e = document.createElement('div'); e.class
 const wear = o => Object.fromEntries(Object.entries(o).map(([k, v]) => { const i = typeof v === 'number' ? v : LOOK[k].findIndex(x => (Array.isArray(x) ? x[0] : x) === v); if (i < 0) throw Error(`no ${k} called ${v}`); return [k, i]; }));
 const off = (...l) => l.flat().forEach(e => e && e.remove());
 // the points an answer really gets in the game
-const worth = (id, text, tier) => { const p = promptOf(BANK, id), j = judge(BANK, p, text); if (!('hit' in j) || p.a[j.hit][1] !== tier || p.a[j.hit][0] !== text) throw Error(`${text} on ${id} isn't a ${tier}`); return TIERS[tier]; };
+const worth = (id, text, tier, listed = text) => { const p = promptOf(BANK, id), j = judge(BANK, p, text); if (!('hit' in j) || p.a[j.hit][1] !== tier || p.a[j.hit][0] !== listed) throw Error(`${text} on ${id} isn't a ${tier}`); return TIERS[tier]; };
 // x, w: which part of the page this gym fills
 async function gymAt(x, w, look = {}) {
   const cv = document.createElement('canvas'), l = { ...LOOK0, ...look }; cv.className = 'g'; cv.style.left = x + 'px'; cv.style.width = w + 'px'; $('#gyms').append(cv); const g = GYM.makeScene(cv, l, {}, await GYM.open(l)); await g.ready(0); await g.finish(); gyms.push(g); g.cv = cv;
