@@ -2,7 +2,7 @@
 const ID = 418; window.setup = async () => {
   const p = promptOf(BANK, ID); if (p.q !== "Name something that would ruin a day's climbing outdoors.") throw Error('the prompt has changed'); END = 11.7;
   if (!judge(BANK, p, 'ice cream').out) throw Error('ice cream isn’t turned down'); // on the bank's own list of what doesn't count, so the game says no without asking its checker
-  const g = window.g = await gymAt(0, 360, wear({ cut: 'T-shirt', print: 'Tie-dye', top: 'Sunflower', top2: 'Hot pink', top3: 'Aqua', fit: 'Wide-legs', lprint: 'Patchwork', legs: 'Denim', legs2: 'Cream', legs3: 'Terracotta', hair: 'Short', hairc: 2, skin: 2, build: 1 }));
+  const g = window.g = await gymAt(0, 360, wear({ cut: 'T-shirt', print: 'Tie-dye', top: 'Sunflower', top2: 'Hot pink', top3: 'Aqua', fit: 'Wide-legs', lprint: 'Patchwork', legs: 'Denim', legs2: 'Cream', legs3: 'Terracotta', hair: 'Curls', hairc: 0, skin: 2, build: 1 }));
   const cut = before => { wall(g, before, 33); g.look('climb', { x: 0, y: 290, w: 310, h: 270 }, []); Object.assign(g.cam2, { h: .66, lean: .28 }); };
   cut([1, 3]); warm(1); answer(g, 2); warm(.45); push(g, { h: .6 }, 2.5); // the film starts with them on the move
   const box = document.createElement('div'); box.className = 'box empty'; box.textContent = 'Your answer'; $('#top').append(box); ['Name something that would ruin', 'a day’s climbing outdoors.'].forEach((w, i) => put(w, { x: 10, y: 77 + i * 32, px: 24, slap: false }));
