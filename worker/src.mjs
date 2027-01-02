@@ -213,17 +213,29 @@ async function report(env, b) {
 }
 
 // ---- one route for a video, for the owner only ----
-// Names with scores, and answers as totals, with nothing joining the two: scores.a, which has each player's answers, is never read here.
+// Names with scores, and answers as totals, with nothing joining the two. Players' own answers are only asked about in nobody(), for which names appear at all, never with who.
 const CROWD = 10, SHARED = 3; // no answer totals until this many have finished the route, and never an answer fewer than this many caught: beside a list of names and scores, a rare catch can point at somebody
+const FEW = 3, SOON = 14; // how many answers nobody caught to give for each prompt, and for how many days before a prompt is in a Daily (or while it is) to give none, so a video never spoils it
+// The rarest listed answers that nobody caught. shortcut: bank.json has names only, so an answer listed after the route, and typed that day in other words, can slip through. Give bank.json the other wordings if that ever matters. Zero in the totals isn't proof by itself, so an answer is left out if it's on anybody's board entry, if somebody typed it to the AI checker before it was listed, or if the totals for holds of its size have a gap.
+async function nobody(x, d, day, B, said) {
+  const soon = new Set(Array.from({ length: SOON + 1 }, (_, i) => dailyFor(B, addDays(today(), i))).flatMap(D => (D ? D.ids : []))), ask = day.ids.map(id => x.prepare('SELECT k FROM verdicts WHERE k >= ? AND k < ?').bind(id + '|', id + '}'));
+  const [listed, tiers, ...typed] = (await x.batch([x.prepare("SELECT DISTINCT j.key AS i, json_extract(j.value, '$[0]') AS a FROM scores s, json_each(s.a) j WHERE s.day = ?").bind(d), x.prepare("SELECT a, n FROM counts WHERE kind = 'tier' AND day = ?").bind(d), ...ask])).map(r => r.results);
+  return day.ids.map((id, i) => {
+    if (soon.has(id)) return { soon: 1, nobody: [] };
+    const p = B.get(id), n = new Map(said.filter(r => r.kind === 'said' + id).map(r => [r.a, r.n])), had = new Set(listed.filter(r => +r.i === i).map(r => r.a)), keys = new Set(typed[i].map(r => r.k.slice(r.k.lastIndexOf('|') + 1)));
+    const whole = t => p.a.reduce((s, a) => s + (a[1] === t ? n.get(a[0]) || 0 : 0), 0) >= ((tiers.find(r => r.a === i + ':' + t) || {}).n || 0);
+    return { nobody: [5, 4].filter(whole).flatMap(t => p.a.filter(a => a[1] === t && !n.has(a[0]) && !had.has(a[0]) && !keys.has(keyExact(words(a[0]).map(single))))).slice(0, FEW).map(a => ({ a: a[0], p: TIERS[a[1]].p })) };
+  });
+}
 async function video(env, d) {
   const B = await bank(env), day = DAY_RE.test(d) && d <= today() && dailyFor(B, d); if (!day) return { e: 'There’s no route that day.' };
   const x = await db(env), max = maxFor({ byId: B }, day.ids), all = await spread(x, d), rank = s => 1 + all.reduce((t, r) => t + (r.s > s ? r.n : 0), 0);
   const { results: who } = await x.prepare('SELECT p.name, s.score FROM scores s JOIN video_ok v ON v.player = s.player AND v.day = s.day JOIN players p ON p.id = s.player WHERE s.day = ? AND NOT EXISTS (SELECT 1 FROM video_off o WHERE o.h = p.h) ORDER BY s.score DESC, s.at').bind(d).all();
   const finishers = (await x.prepare("SELECT n FROM counts WHERE kind = 'done' AND day = ? AND a = ''").bind(d).first('n')) || 0, enough = finishers >= CROWD;
-  const { results: said } = enough ? await x.prepare(`SELECT kind, a, n FROM counts WHERE day = ? AND kind IN (${day.ids.map(i => `'said${i}'`).join(', ')}) ORDER BY n DESC, a`).bind(d).all() : { results: [] };
+  const { results: said } = enough ? await x.prepare(`SELECT kind, a, n FROM counts WHERE day = ? AND kind IN (${day.ids.map(i => `'said${i}'`).join(', ')}) ORDER BY n DESC, a`).bind(d).all() : { results: [] }, none = enough ? await nobody(x, d, day, B, said) : [];
   return { day: d, n: day.n, finishers, board: all.reduce((t, r) => t + r.n, 0), crowd: CROWD, shared: SHARED, enough,
     people: who.map(p => ({ place: rank(p.score), name: p.name, score: p.score, grade: gradeOf(p.score, max) })),
-    prompts: day.ids.map(id => { const p = B.get(id), l = said.filter(r => r.kind === 'said' + id && p.a.some(a => a[0] === r.a)); return { q: p.q, answers: l.filter(r => r.n >= SHARED).map(r => ({ a: r.a, n: r.n })), hidden: l.filter(r => r.n < SHARED).length }; }) };
+    soonDays: SOON, prompts: day.ids.map((id, i) => { const p = B.get(id), l = said.filter(r => r.kind === 'said' + id && p.a.some(a => a[0] === r.a)); return { q: p.q, answers: l.filter(r => r.n >= SHARED).map(r => ({ a: r.a, n: r.n })), hidden: l.filter(r => r.n < SHARED).length, nobody: [], ...none[i] }; }) };
 }
 
 // ---- owner's stats page ----
