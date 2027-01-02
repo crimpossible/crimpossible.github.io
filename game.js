@@ -1,6 +1,6 @@
 // Crimpossible: screens, rounds and saved progress. The rules live in engine.js, the pictures in art.js.
 'use strict';
-const VERSION = '1.15.0', KEY = 'crimpossible.v1', B = typeof PROMPTS === 'undefined' ? BANK : PROMPTS, N = 7;
+const VERSION = '1.15.1', KEY = 'crimpossible.v1', B = typeof PROMPTS === 'undefined' ? BANK : PROMPTS, N = 7;
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], app = $('#app');
 // The bank keeps plain quote marks, because changing a prompt's wording wipes its saved AI verdicts, so they turn curly here, as they're drawn.
 const curl = s => String(s == null ? '' : s).replace(/(^|[\s(])"/g, '$1“').replace(/"/g, '”').replace(/(^|[\s(])'(?=[a-z]{3})/gi, '$1‘').replace(/'/g, '’');
@@ -377,7 +377,7 @@ const screens = {
     app.innerHTML = `<section class="top"><header class="brand"><h1 tabindex="-1" class="mark">${tape('Crimpossible', 'k')}</h1>${btn(tape(DIALS), 'go:settings', 'ico', 'aria-label="Settings"')}</header>
       <div class="stage">${rec ? '' : `<p class="head">${['Find the hold', 'nobody else', 'grabs.'].map(t => tape(t, 'w', 'big')).join(' ')}</p>`}${wall}${spots}${eggButtons()}</div>
       <div class="sheet cta">${cta}<div class="links">${[['practice', 'Bouldering'], ['archive', 'Archive'], ['log', 'Logbook'], ['locker', 'Locker'], ...(API ? [['board', 'Leaderboard']] : []), ['guide', 'How to play']].map(([s, t]) => link(t, 'go:' + s)).join('')}${D && (st.now || S.first) ? link('Targets', 'targets') : ''}</div>${oth ? `<div class="rule"><p>${oth.fin ? `You’ve finished a ${nameOf(oth.m)}. ${link('See how it went', 'resume')}` : `You’re halfway up a ${nameOf(oth.m)}. ${link('Carry on', 'resume')}`}</p></div>` : ''}</div></section>
-      <footer class="floor">${dogArt()}<p>Crimpossible is free, with no sign-up. Hold sizes are our own estimate of how rare an answer is, not live player data.</p><p><a href="climbing-holds/">Types of climbing holds</a> <a href="climbing-terms/">Climbing terms</a> <a href="climbing-grades/">Climbing grades</a> <a href="climbing-quiz/">Climbing quiz</a> <a href="how-to-play.html">How to play</a> <a href="privacy.html">Privacy</a></p><p>Found a bug, or a right answer we missed? ${mail}</p></footer>`;
+      <footer class="floor">${dogArt()}${st.now || S.first ? '' : '<h2>What is Crimpossible?</h2><p>Crimpossible is a free daily rock climbing game. Everyone gets the same seven prompts, with 25 seconds for each. Any right answer catches a hold, and rarer ones score more. Your total becomes a climbing grade.</p><p>It’s like Krillion, but for climbing. It’s a separate game, not made by or affiliated with Krillion.</p>'}<p>Crimpossible is free, with no sign-up. Hold sizes are our own estimate of how rare an answer is, not live player data.</p><p><a href="climbing-holds/">Types of climbing holds</a> <a href="climbing-terms/">Climbing terms</a> <a href="climbing-grades/">Climbing grades</a> <a href="climbing-quiz/">Climbing quiz</a> <a href="how-to-play.html">How to play</a> <a href="privacy.html">Privacy</a></p><p>Found a bug, or a right answer we missed? ${mail}</p></footer>`;
     idle();
   },
   play() {
