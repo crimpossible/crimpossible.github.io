@@ -34,7 +34,7 @@
 <!-- Someone who has played before gets their own words a moment later, so the first-visit words below don't flash up for them. -->
 <script>try { if (localStorage['crimpossible.v1'] || /[?&]beat=/.test(location.search)) document.documentElement.className = 'back'; } catch (e) {}</script>
 <noscript><style>#app button, .tick { display: none !important; }</style></noscript>
-<link rel="stylesheet" href="styles.css?v=1.13.4">
+<link rel="stylesheet" href="styles.css?v=1.14.0">
 </head>
 <body data-screen="home">
 <main id="app">
@@ -47,13 +47,13 @@
 <div id="live" class="sr" aria-live="polite"></div>
 <div id="toast" role="status"></div>
 <dialog id="dlg" aria-labelledby="dlg-h"></dialog>
-<script src="prompts.js?v=1.13.4"></script>
-<script src="engine.js?v=1.13.4"></script>
-<script src="glossary.js?v=1.13.4"></script>
-<script src="art.js?v=1.13.4"></script>
-<script src="wardrobe.js?v=1.13.4"></script>
-<script src="config.js?v=1.13.4"></script>
-<script src="game.js?v=1.13.4"></script>
+<script src="prompts.js?v=1.14.0"></script>
+<script src="engine.js?v=1.14.0"></script>
+<script src="glossary.js?v=1.14.0"></script>
+<script src="art.js?v=1.14.0"></script>
+<script src="wardrobe.js?v=1.14.0"></script>
+<script src="config.js?v=1.14.0"></script>
+<script src="game.js?v=1.14.0"></script>
 <!-- Just after an update, a slow phone can pair this page with an older saved game.js, which can't start without bank.js. The new one is on its way by then, so load the page again, three times at most. -->
 <script>try { N; sessionStorage.removeItem('again'); } catch (e) { try { const n = +sessionStorage.again || 0; if (n < 3) { sessionStorage.again = n + 1; setTimeout(() => location.reload(), 3000); } } catch (_) {} }</script>
 </body>
