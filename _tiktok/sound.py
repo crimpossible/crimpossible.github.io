@@ -37,4 +37,4 @@ for t in np.arange(1.3, L - 1, 2.9): m = int(.25 * SR); i = int(t * SR); room[i:
 out = out[:n]; out[-960:] *= np.linspace(1, 0, 960) # only the effects stop, never the room
 out = np.tanh((out + room) * 1.5) / 1.5; out *= .84 / np.abs(out).max();
 with wave.open(f'out/{name}.wav', 'wb') as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.repeat(out[:, None], 2, 1) * 32767).astype('<i2').tobytes())
-subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', f'out/{name}.mp4', '-i', f'out/{name}.wav', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest', sys.argv[2]], check=True)
+subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', f'out/{name}.mp4', '-i', f'out/{name}.wav', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', sys.argv[2]], check=True)
