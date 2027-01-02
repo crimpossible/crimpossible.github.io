@@ -1,2 +1,4 @@
 out/
 __pycache__/
+recap/*
+!recap/sample-*.json

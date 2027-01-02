@@ -8,4 +8,5 @@ one() { s=$1; o=out/$2.mp4; f=out/$s.full.mp4; python3 sound.py $s $f
  { echo "$o $(stat -c %s $o) bytes"; ffprobe -v error -show_entries stream=codec_name,width,height,pix_fmt,avg_frame_rate,nb_frames,duration,color_space -of csv=p=0 $o
  echo "frames the same as the one before: $(ffmpeg -loglevel error -i $f -map 0:v -f framemd5 - | grep -v '^#' | awk -F, '{if($6==p)n++;p=$6}END{print n+0}')"
  ffmpeg -i $o -i $f -lavfi "ssim=stats_file=out/$s.ssim" -f null - 2>&1 | grep -o 'All:.*'; sed 's/.*All:\([0-9.]*\).*/\1/' out/$s.ssim | sort -n | head -1 | sed 's/^/worst frame: /'; python3 sound.py check $o; } > out/$s.report; }
+if [ "$1" ]; then one $1 $1-final; cat out/$1.report; exit; fi # the recap
 one 4 4-which-scores-100 & one 5 5-does-it-count & one 6 6-first-session & for j in $(jobs -p); do wait $j; done; cat out/[456].report

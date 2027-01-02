@@ -12,11 +12,11 @@ exports.open = async () => {
 };
 
 // Steps the page one frame at a time and writes what it sees. step(dt) is the page's own; it returns false when the video is over.
-exports.film = async ({ p, c }, out, { fps = 60, only, every = 1 } = {}) => {
+exports.film = async ({ p, c }, out, { fps = 60, only, every = 1, span } = {}) => {
   const cdp = await c.newCDPSession(p), ff = only ? null : spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps / every), '-c:v', 'png', '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '15', '-profile:v', 'high', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', out], { stdio: ['pipe', 'inherit', 'inherit'] });
   const shots = only ? [...only] : null; let n = 0, t0 = Date.now();
   for (;; n++) {
-    const t = n / fps, want = shots ? shots.length && t >= shots[0] - 1e-6 : n % every === 0, more = await p.evaluate(([dt, d]) => step(dt, d), [n ? 1 / fps : 0, want]); if (more === false) break; // a frame nobody will see isn't drawn
+    const t = n / fps, want = shots ? shots.length && t >= shots[0] - 1e-6 : n % every === 0 && (!span || n >= span[0]), more = await p.evaluate(([dt, d]) => step(dt, d), [n ? 1 / fps : 0, want]); if (more === false) break; if (span && n >= span[1]) break; // a frame nobody will see isn't drawn
     if (want) { const { data } = await cdp.send('Page.captureScreenshot', { format: 'png', optimizeForSpeed: true, clip: { x: 0, y: 0, width: 360, height: 640, scale: SCALE } }), b = Buffer.from(data, 'base64'); if (b.readUInt32BE(16) !== 1080 || b.readUInt32BE(20) !== 1920) throw Error('frame is ' + b.readUInt32BE(16) + ' x ' + b.readUInt32BE(20)); if (shots) fs.writeFileSync(`${out}-${shots.shift().toFixed(2).padStart(5, '0')}.png`, b); else if (!ff.stdin.write(b)) await new Promise(r => ff.stdin.once('drain', r)); }
     if (shots && !shots.length) break; if (n % 120 === 119) console.log(`${t.toFixed(1)} s of film, ${((Date.now() - t0) / n).toFixed(0)} ms a frame`);
   }

@@ -15,3 +15,4 @@ bash finish.sh
 - `sound.py` makes every sound. `finish.sh` adds it, then checks the files, and stops if any part is silent.
 - A film stops with an error if a prompt, an answer or its points no longer match the bank, or if words leave the area TikTok's buttons don't cover (estimated positions).
 - Before filming a prompt, check `schedule.json`: it shouldn't be due soon.
+- `recap.cjs`, `recap.js`, `crowd.js`: the weekly recap, with everyone on one wall. See `RECAP.md`.
